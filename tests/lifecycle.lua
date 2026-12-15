@@ -21,6 +21,7 @@ end
 local nvimcp = require("nvimcp")
 local tools = require("nvimcp.tools")
 local sanitize = require("nvimcp.sanitize")
+local orig_req = vim.lsp.buf_request_sync
 
 -- works before setup() is ever called
 local ok_list, pretools = pcall(function()
@@ -42,6 +43,80 @@ nvimcp.setup({ autostart = false })
 local cfg = require("nvimcp.config").options
 ok("config defaults correct", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 60 and cfg.terminals.enabled == false)
 
+-- Isolate all test state (socket, sessions registry, scratch cwd dirs) in a
+-- unique temp directory and restore process/config state even on failure.
+local orig_options = vim.deepcopy(cfg)
+local orig_cwd = vim.uv.cwd()
+local temp_root = vim.fn.tempname()
+local temp_root_created, temp_root_err = vim.uv.fs_mkdir(temp_root, 448)
+if temp_root_created == true then
+	temp_root = vim.uv.fs_realpath(temp_root) or temp_root
+end
+ok("isolated temp root created", temp_root_created == true and vim.fn.isdirectory(temp_root) == 1, tostring(temp_root_err))
+local stale_shard_path = nil
+local stale_shard_created = false
+local cleanup_done = false
+local function cleanup()
+	if cleanup_done then
+		return true, {}
+	end
+	cleanup_done = true
+	local errs = {}
+	local function step(name, fn)
+		local okp, err = pcall(fn)
+		if not okp then
+			errs[#errs + 1] = name .. ": " .. tostring(err)
+		end
+	end
+	step("stop", function()
+		nvimcp.stop()
+	end)
+	step("cwd", function()
+		if vim.uv.cwd() ~= orig_cwd then
+			vim.cmd("cd " .. vim.fn.fnameescape(orig_cwd))
+		end
+	end)
+	step("lsp stub", function()
+		vim.lsp.buf_request_sync = orig_req
+	end)
+	step("config", function()
+		local opts = require("nvimcp.config").options
+		for k in pairs(opts) do
+			opts[k] = nil
+		end
+		for k, v in pairs(vim.deepcopy(orig_options)) do
+			opts[k] = v
+		end
+	end)
+	step("stale shard", function()
+		if stale_shard_created and stale_shard_path and vim.uv.fs_stat(stale_shard_path) ~= nil then
+			assert(vim.uv.fs_unlink(stale_shard_path))
+		end
+	end)
+	step("temp dir", function()
+		if temp_root_created == true then
+			if vim.uv.fs_stat(temp_root) ~= nil then
+				local rc = vim.fn.delete(temp_root, "rf")
+				if rc ~= 0 then
+					error("could not remove temp root: " .. temp_root)
+				end
+			end
+			if vim.uv.fs_stat(temp_root) ~= nil then
+				error("temp root still exists: " .. temp_root)
+			end
+		end
+	end)
+	return #errs == 0, errs
+end
+local cleanup_group = vim.api.nvim_create_augroup("NvimcpLifecycleTestCleanup", { clear = true })
+vim.api.nvim_create_autocmd("VimLeavePre", {
+	group = cleanup_group,
+	callback = function()
+		cleanup()
+	end,
+})
+cfg.socket_dir = temp_root .. "/run"
+
 -- sanitization: bare keys, not just key=value context
 ok("scrub bare aws key", sanitize.scrub("value AKIAABCDEFGHIJKLMNOP here"):match("AKIA") == nil, sanitize.scrub("value AKIAABCDEFGHIJKLMNOP here"))
 ok("scrub bare gcp key", sanitize.scrub("AIzaSyD1234567890abcdefghijklmnopqrstuv"):match("AIza") == nil, sanitize.scrub("AIzaSyD1234567890abcdefghijklmnopqrstuv"))
@@ -49,11 +124,19 @@ ok("scrub hex run", sanitize.scrub(string.rep("deadbeef", 16)):match("REDACTED")
 ok("scrub gh token", sanitize.scrub("gho_abcdefghij1234567890abcdefghij1234"):match("gho_") == nil, sanitize.scrub("gho_abcdefghij1234567890abcdefghij1234"))
 
 ok("start", nvimcp.start() and nvimcp.is_running())
-local sock = require("nvimcp.server").socket_path()
+local server = require("nvimcp.server")
+local sock = server.socket_path()
 ok("socket exists", sock and vim.uv.fs_stat(sock) ~= nil, "no socket at " .. tostring(sock))
+ok("runtime dirs isolated", vim.startswith(server.socket_dir(), temp_root), tostring(server.socket_dir()))
 local perms = vim.fn.getfperm(sock)
 ok("socket perms", perms == "rw-------", "perms " .. perms)
-ok("sessions file exists", vim.uv.fs_stat(require("nvimcp.server").sessions_path()) ~= nil)
+local socket_dir_perms = vim.fn.getfperm(server.socket_dir())
+ok("socket dir perms", socket_dir_perms == "rwx------", "perms " .. tostring(socket_dir_perms))
+local sessions_dir_perms = vim.fn.getfperm(server.sessions_dir())
+ok("sessions dir perms", sessions_dir_perms == "rwx------", "perms " .. tostring(sessions_dir_perms))
+local sessions_perms = vim.fn.getfperm(server.sessions_path())
+ok("sessions shard perms", sessions_perms == "rw-------", "perms " .. tostring(sessions_perms))
+ok("sessions file exists", vim.uv.fs_stat(server.sessions_path()) ~= nil)
 
 -- session entry records pid/socket/cwd and a recency timestamp; cwd tracks
 -- :cd via DirChanged so cwd-based session matching stays honest
@@ -65,25 +148,52 @@ local entry0 = own_entry()
 ok("sessions entry fields", entry0 ~= nil and entry0.pid == vim.fn.getpid() and type(entry0.registered_at) == "number", vim.inspect(entry0))
 ok("fallback_recent published in entry", entry0.fallback_recent == false, vim.inspect(entry0))
 local prev_dir = vim.uv.cwd()
-vim.fn.mkdir(prev_dir .. "/e2e-shim", "p")
-vim.cmd("cd " .. vim.fn.fnameescape(prev_dir .. "/e2e-shim"))
-vim.wait(200)
-local entry1 = own_entry()
-ok("DirChanged refreshes session cwd", entry1 ~= nil and vim.fs.normalize(entry1.cwd) == vim.fs.normalize(prev_dir .. "/e2e-shim"), vim.inspect(entry1 and entry1.cwd))
-vim.cmd("cd " .. vim.fn.fnameescape(prev_dir))
-vim.wait(200)
-ok("DirChanged refresh returns entry", own_entry() ~= nil)
+local shim1 = temp_root .. "/e2e-shim"
+local shim2 = temp_root .. "/e2e-shim2"
+local shim1_created, shim1_err = vim.uv.fs_mkdir(shim1, 448)
+local shim2_created = false
+local shim_section_ok, shim_section_err = pcall(function()
+	if shim1_created ~= true then
+		error("could not create unique e2e-shim dir: " .. tostring(shim1_err))
+	end
+	vim.cmd("cd " .. vim.fn.fnameescape(shim1))
+	vim.wait(200)
+	local entry1 = own_entry()
+	ok("DirChanged refreshes session cwd", entry1 ~= nil and vim.fs.normalize(entry1.cwd) == vim.fs.normalize(shim1), vim.inspect(entry1 and entry1.cwd))
+	vim.cmd("cd " .. vim.fn.fnameescape(prev_dir))
+	vim.wait(200)
+	ok("DirChanged refresh returns entry", own_entry() ~= nil)
 
--- opt-in flag is re-published on refresh
-require("nvimcp.config").options.fallback_recent = true
-vim.fn.mkdir(prev_dir .. "/e2e-shim2", "p")
-vim.cmd("cd " .. vim.fn.fnameescape(prev_dir .. "/e2e-shim2"))
-vim.wait(200)
-ok("fallback_recent=true flips via refresh", (own_entry() or {}).fallback_recent == true, vim.inspect(own_entry()))
-vim.cmd("cd " .. vim.fn.fnameescape(prev_dir))
-vim.fn.delete(prev_dir .. "/e2e-shim2", "d")
+	-- opt-in flag is re-published on refresh
+	require("nvimcp.config").options.fallback_recent = true
+	local made2, err2 = vim.uv.fs_mkdir(shim2, 448)
+	if made2 ~= true then
+		error("could not create unique e2e-shim2 dir: " .. tostring(err2))
+	end
+	shim2_created = true
+	vim.cmd("cd " .. vim.fn.fnameescape(shim2))
+	vim.wait(200)
+	ok("fallback_recent=true flips via refresh", (own_entry() or {}).fallback_recent == true, vim.inspect(own_entry()))
+	vim.cmd("cd " .. vim.fn.fnameescape(prev_dir))
+end)
+-- finally-style restore: always return to the original cwd, reset the option,
+-- and remove only the unique directories this test created
+local cwd_restore_ok, cwd_restore_err = pcall(vim.cmd, "cd " .. vim.fn.fnameescape(prev_dir))
 require("nvimcp.config").options.fallback_recent = false
-vim.fn.delete(prev_dir .. "/e2e-shim", "d")
+local function remove_created_dir(path, created)
+	if created ~= true then
+		return true
+	end
+	local okdel, rc = pcall(vim.fn.delete, path, "d")
+	return okdel and rc == 0 and vim.uv.fs_stat(path) == nil
+end
+local shim2_removed = remove_created_dir(shim2, shim2_created)
+local shim1_removed = remove_created_dir(shim1, shim1_created)
+if not shim_section_ok then
+	fail("cwd refresh section", shim_section_err)
+end
+ok("e2e temp shim dirs removed", shim1_removed and shim2_removed, vim.inspect({ shim1 = shim1_removed, shim2 = shim2_removed }))
+ok("cwd restored after DirChanged section", cwd_restore_ok and vim.fs.normalize(vim.uv.cwd()) == vim.fs.normalize(prev_dir), tostring(cwd_restore_err) .. " " .. tostring(vim.uv.cwd()))
 
 local listed = tools.list()
 ok("tools listed", #listed >= 10, "only " .. #listed)
@@ -210,7 +320,6 @@ res, err = tools.call("lsp_diagnostics", {})
 ok("lsp_diagnostics no error", err == nil, tostring(err))
 
 -- stub an attached LSP to regression-test hover/definition handlers
-local orig_req = vim.lsp.buf_request_sync
 local restore_req = function()
 	vim.lsp.buf_request_sync = orig_req
 end
@@ -258,7 +367,6 @@ ok("character-only uses cursor line", perr2 == nil and pres2.hover:match("pos %d
 
 -- rate limiting / dispatch
 require("nvimcp.config").options.rate_limit = { calls = 2, window = 60 }
-local server = require("nvimcp.server")
 server.rpc("call_tool", { name = "buffer_list" })
 server.rpc("call_tool", { name = "buffer_list" })
 res = server.rpc("call_tool", { name = "buffer_list" })
@@ -330,16 +438,30 @@ require("nvimcp.tools").list()
 -- survives the stop/start cycle (per-pid files: no shared read-modify-write)
 local shard = server.sessions_path()
 local sdir = server.sessions_dir()
-local stale_shard = sdir .. "/999999999999.json"
+stale_shard_path = sdir .. "/stale-" .. tostring(vim.fn.getpid()) .. ".json"
 local okdec, sdata = pcall(vim.json.decode, table.concat(vim.fn.readfile(shard), "\n"))
 if okdec and type(sdata) == "table" and vim.fn.isdirectory(sdir) == 1 then
-	vim.fn.writefile({ vim.json.encode({ ["999999999999"] = { pid = 999999999999, socket = "/nonexistent-nvimcp-test.sock", cwd = "/tmp", config = "/tmp" } }) }, stale_shard)
-	nvimcp.stop()
-	nvimcp.start()
-	ok("stale sessions shard pruned", vim.uv.fs_stat(stale_shard) == nil, stale_shard)
-	local okdec2, after = pcall(vim.json.decode, table.concat(vim.fn.readfile(server.sessions_path()), "\n"))
-	ok("own sessions entry kept", okdec2 and after[tostring(vim.fn.getpid())] ~= nil, vim.inspect(after))
-	ok("sessions tmp file cleaned", vim.uv.fs_stat(server.sessions_path() .. "." .. vim.fn.getpid() .. ".tmp") == nil)
+	local prune_ok, prune_err = pcall(function()
+		local fh, ferr = vim.uv.fs_open(stale_shard_path, "w", 384)
+		if not fh then
+			error("could not create stale shard: " .. tostring(ferr))
+		end
+		stale_shard_created = true
+		local _, werr = vim.uv.fs_write(fh, vim.json.encode({ ["999999999999"] = { pid = 999999999999, socket = "/nonexistent-nvimcp-test.sock", cwd = "/tmp", config = "/tmp" } }) .. "\n")
+		vim.uv.fs_close(fh)
+		if werr then
+			error("could not write stale shard: " .. tostring(werr))
+		end
+		nvimcp.stop()
+		nvimcp.start()
+		ok("stale sessions shard pruned", vim.uv.fs_stat(stale_shard_path) == nil, stale_shard_path)
+		local okdec2, after = pcall(vim.json.decode, table.concat(vim.fn.readfile(server.sessions_path()), "\n"))
+		ok("own sessions entry kept", okdec2 and after[tostring(vim.fn.getpid())] ~= nil, vim.inspect(after))
+		ok("sessions tmp file cleaned", vim.uv.fs_stat(server.sessions_path() .. "." .. vim.fn.getpid() .. ".tmp") == nil)
+	end)
+	if not prune_ok then
+		fail("prune setup", prune_err)
+	end
 else
 	fail("prune setup", "could not read sessions shard")
 end
@@ -368,6 +490,10 @@ ok("status pane q closes window", not vim.api.nvim_win_is_valid(status_win))
 
 ok("stop", nvimcp.stop() and not nvimcp.is_running())
 ok("socket removed", vim.uv.fs_stat(sock) == nil)
+
+local clean_ok, clean_errs = cleanup()
+ok("isolated temp state cleaned", clean_ok and (temp_root_created ~= true or vim.uv.fs_stat(temp_root) == nil), vim.inspect(clean_errs))
+pcall(vim.api.nvim_del_augroup_by_name, cleanup_group)
 
 if n_fail > 0 then
 	vim.notify(("nvimcp tests: %d failures"):format(n_fail), vim.log.levels.ERROR)
