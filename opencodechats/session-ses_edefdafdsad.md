@@ -28,7 +28,7 @@ I'm in Plan Mode - read-only. I need to:
 
 Let me start by exploring the config directory structure. I should use the explore agent or do direct reads. Let me first look at the structure of ~/.config/nvim.
 
-The working directory is /var/home/sp4aceman/vsc/nvimcp - which seems to be a new project directory (nvimcp = nvim mcp plugin presumably).
+The working directory is <home>/vsc/nvimcp - which seems to be a new project directory (nvimcp = nvim mcp plugin presumably).
 
 Let me explore:
 1. ~/.config/nvim structure
@@ -49,47 +49,7 @@ Let me do parallel exploration. First, list the directory structure of ~/.config
 
 **Output:**
 ```
-total 16
-drwxr-xr-x. 1 sp4aceman sp4aceman  110 Jun 13 03:55 .
-drwxr-xr-x. 1 sp4aceman sp4aceman  712 Sep 17 13:09 ..
-drwxr-xr-x. 1 sp4aceman sp4aceman  208 Sep 24 11:50 .git
--rw-r--r--. 1 sp4aceman sp4aceman   15 Jun 13 03:55 .gitignore
--rw-r--r--. 1 sp4aceman sp4aceman  327 Jun 13 03:55 init.lua
--rw-r--r--. 1 sp4aceman sp4aceman 3972 Sep 24 11:50 lazy-lock.json
-drwxr-xr-x. 1 sp4aceman sp4aceman    8 Jun 13 03:55 lua
--rw-r--r--. 1 sp4aceman sp4aceman   69 Jun 13 03:55 requirements.txt
----
-total 32
-drwxr-xr-x. 1 sp4aceman sp4aceman  712 Sep 17 13:09 .
-drwx---r-x. 1 sp4aceman sp4aceman 1086 Oct  8 16:18 ..
-drwxr-xr-x. 1 sp4aceman sp4aceman   30 Jun 13 00:12 btop
-drwxr-xr-x. 1 sp4aceman sp4aceman   22 Jul  8 14:31 create-next-app-nodejs
-drwxr-xr-x. 1 sp4aceman sp4aceman    8 Oct  9 09:28 dconf
-drwxr-xr-x. 1 sp4aceman sp4aceman   54 Aug 13 00:29 doom
-drwxr-xr-x. 1 sp4aceman sp4aceman  268 Aug 13 00:29 emacs
-drwx------. 1 sp4aceman sp4aceman   14 Jun 12 13:49 evolution
-drwxr-x--x. 1 sp4aceman sp4aceman   38 Aug  5 01:44 gh
-drwxr-x---. 1 sp4aceman sp4aceman   44 Jul 16 16:10 ghidra
-drwxr-xr-x. 1 sp4aceman sp4aceman   48 Jul 19 22:13 ghostty
-drwxr-xr-x. 1 sp4aceman sp4aceman    6 Aug  7 11:57 GIMP
--rw-r--r--. 1 sp4aceman sp4aceman    3 Jun 12 13:49 gnome-initial-setup-done
-drwxr-xr-x. 1 sp4aceman sp4aceman   18 Sep 17 13:09 go
-drwxr-xr-x. 1 sp4aceman sp4aceman   26 Aug 18 10:07 goa-1.0
--rw-r--r--. 1 sp4aceman sp4aceman    0 Jun 12 13:49 .gsd-keyboard.settings-ported
-drwx------. 1 sp4aceman sp4aceman   18 Oct  6 11:32 gtk-3.0
-drwx------. 1 sp4aceman sp4aceman    0 Jun 14 03:33 gtk-4.0
-drwxr-xr-x. 1 sp4aceman sp4aceman   84 Jul 16 15:45 helpbuilder
-drwx------. 1 sp4aceman sp4aceman    6 Jun 12 13:49 ibus
-drwx------. 1 sp4aceman sp4aceman   18 Sep 21 12:17 ibus-skk
-drwxr-xr-x. 1 sp4aceman sp4aceman   26 Sep 29 16:53 keepassxc
-drwxr-xr-x. 1 sp4aceman sp4aceman    0 Jun 12 15:27 kitty
-drwxr-xr-x. 1 sp4aceman sp4aceman    8 Jul 20 20:29 libvirt
-drwx------. 1 sp4aceman sp4aceman  466 Aug 31 08:11 LM Studio
-drwx------. 1 sp4aceman sp4aceman   24 Aug 30 00:48 LM-Studio
--rw-r--r--. 1 sp4aceman sp4aceman 7656 Sep  1 13:33 monitors.xml
--rw-r--r--. 1 sp4aceman sp4aceman 6659 Aug 31 08:46 monitors.xml~
-drwxr-xr-x. 1 sp4aceman sp4aceman   48 Jun 12 13:49 mozilla
-
+[redacted personal environment: ~/.config directory listing removed]
 ```
 
 **Tool: bash**
@@ -97,16 +57,16 @@ drwxr-xr-x. 1 sp4aceman sp4aceman   48 Jun 12 13:49 mozilla
 **Input:**
 ```json
 {
-  "command": "ls -la /var/home/sp4aceman/vsc/nvimcp/"
+  "command": "ls -la <home>/vsc/nvimcp/"
 }
 ```
 
 **Output:**
 ```
 total 0
-drwxr-xr-x. 1 sp4aceman sp4aceman   8 Oct  9 09:50 .
-drwxr-xr-x. 1 sp4aceman sp4aceman 650 Oct  9 09:49 ..
-drwxr-xr-x. 1 sp4aceman sp4aceman  82 Oct  9 09:50 .git
+drwxr-xr-x. 1 <user> <user>   8 Oct  9 09:50 .
+drwxr-xr-x. 1 <user> <user> 650 Oct  9 09:49 ..
+drwxr-xr-x. 1 <user> <user>  82 Oct  9 09:50 .git
 
 ```
 
@@ -125,48 +85,48 @@ drwxr-xr-x. 1 sp4aceman sp4aceman  82 Oct  9 09:50 .git
 
 **Output:**
 ```
-/var/home/sp4aceman/.config/nvim/lua/user/keyMap.lua
-/var/home/sp4aceman/.config/nvim/lua/user/lspconf/pyconf.lua
-/var/home/sp4aceman/.config/nvim/lua/user/lspkeys.lua
-/var/home/sp4aceman/.config/nvim/lua/user/options.lua
-/var/home/sp4aceman/.config/nvim/lua/user/pkmgr.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plkeys.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/bufferline.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/colorscheme.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/conform.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/dressing.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/ftplugin.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/gitsigns.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/image.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/jupytex.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/lsp/lspc.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/lspkind.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/lspui.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/lualine.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/luasnip.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/markviewr.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/moltin.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mscala.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/nvim-tree.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/nvimcmp.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/quarto.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/realmarkview.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/sshfs.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/telescp.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/trouble.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/tsitter.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/rnvim.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/nvimterminals.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/pyworks.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/neogit.lua
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/orgmode.lua
+<home>/.config/nvim/lua/user/keyMap.lua
+<home>/.config/nvim/lua/user/lspconf/pyconf.lua
+<home>/.config/nvim/lua/user/lspkeys.lua
+<home>/.config/nvim/lua/user/options.lua
+<home>/.config/nvim/lua/user/pkmgr.lua
+<home>/.config/nvim/lua/user/plkeys.lua
+<home>/.config/nvim/lua/user/plugins/bufferline.lua
+<home>/.config/nvim/lua/user/plugins/colorscheme.lua
+<home>/.config/nvim/lua/user/plugins/conform.lua
+<home>/.config/nvim/lua/user/plugins/dressing.lua
+<home>/.config/nvim/lua/user/plugins/flutter.lua
+<home>/.config/nvim/lua/user/plugins/ftplugin.lua
+<home>/.config/nvim/lua/user/plugins/gitsigns.lua
+<home>/.config/nvim/lua/user/plugins/image.lua
+<home>/.config/nvim/lua/user/plugins/jupytex.lua
+<home>/.config/nvim/lua/user/plugins/lsp/lspc.lua
+<home>/.config/nvim/lua/user/plugins/lspkind.lua
+<home>/.config/nvim/lua/user/plugins/lspui.lua
+<home>/.config/nvim/lua/user/plugins/lualine.lua
+<home>/.config/nvim/lua/user/plugins/luasnip.lua
+<home>/.config/nvim/lua/user/plugins/markviewr.lua
+<home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua
+<home>/.config/nvim/lua/user/plugins/mason.lua
+<home>/.config/nvim/lua/user/plugins/moltin.lua
+<home>/.config/nvim/lua/user/plugins/mscala.lua
+<home>/.config/nvim/lua/user/plugins/nvim-tree.lua
+<home>/.config/nvim/lua/user/plugins/nvimcmp.lua
+<home>/.config/nvim/lua/user/plugins/quarto.lua
+<home>/.config/nvim/lua/user/plugins/realmarkview.lua
+<home>/.config/nvim/lua/user/plugins/sshfs.lua
+<home>/.config/nvim/lua/user/plugins/telescp.lua
+<home>/.config/nvim/lua/user/plugins/trouble.lua
+<home>/.config/nvim/lua/user/plugins/tsitter.lua
+<home>/.config/nvim/lua/user/plugins/rnvim.lua
+<home>/.config/nvim/lua/user/plugins/nvimterminals.lua
+<home>/.config/nvim/lua/user/plugins/pyworks.lua
+<home>/.config/nvim/lua/user/plugins/neogit.lua
+<home>/.config/nvim/lua/user/plugins/orgmode.lua
 ---INIT---
 --require("plugins.lua") require("themes.lua")
 --require("keybindings.lua"
---print("Hello James Shufelt!")
+--print("Hello [redacted personal environment]!")
 require("user.options")
 require("user.keyMap")
 require("user.pkmgr")
@@ -620,7 +580,7 @@ The user has a custom nvimterminals plugin from `sp4aCemAn/nvimterminals`. Let m
 
 **Output:**
 ```
-/var/home/sp4aceman/vsc/nvimterminals
+<home>/vsc/nvimterminals
 baleia.nvim
 bufferline.nvim
 cmp-buffer
@@ -679,12 +639,12 @@ pyworks.nvim
 
 **Output:**
 ```
-/var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/config.lua
-/var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/init.lua
-/var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/terminals.lua
-/var/home/sp4aceman/vsc/nvimterminals/plugin/nvimterminals.lua
-/var/home/sp4aceman/vsc/nvimterminals/tests/lifecycle.lua
-/var/home/sp4aceman/vsc/nvimterminals/tests/split_override.lua
+<home>/vsc/nvimterminals/lua/nvimterminals/config.lua
+<home>/vsc/nvimterminals/lua/nvimterminals/init.lua
+<home>/vsc/nvimterminals/lua/nvimterminals/terminals.lua
+<home>/vsc/nvimterminals/plugin/nvimterminals.lua
+<home>/vsc/nvimterminals/tests/lifecycle.lua
+<home>/vsc/nvimterminals/tests/split_override.lua
 ---
 # nvimterminals
 
@@ -823,17 +783,17 @@ return M
 
 **Output:**
 ```
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:2:  "mason-org/mason-lspconfig.nvim",
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:7:    "neovim/nvim-lspconfig",
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:10:    local status_ok, masonlspconfig =  pcall(require("mason-lspconfig").setup, {
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:24:      vim.notify("an error has occured in masonlspconfig")
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua:2:  'nvim-flutter/flutter-tools.nvim',
-/var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua:10:    local status_ok, flutter = pcall(require("flutter-tools").setup)
+<home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:2:  "mason-org/mason-lspconfig.nvim",
+<home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:7:    "neovim/nvim-lspconfig",
+<home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:10:    local status_ok, masonlspconfig =  pcall(require("mason-lspconfig").setup, {
+<home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:24:      vim.notify("an error has occured in masonlspconfig")
+<home>/.config/nvim/lua/user/plugins/flutter.lua:2:  'nvim-flutter/flutter-tools.nvim',
+<home>/.config/nvim/lua/user/plugins/flutter.lua:10:    local status_ok, flutter = pcall(require("flutter-tools").setup)
 ---
 NVIM v0.12.5
 Build type: RelWithDebInfo
-/var/home/sp4aceman/.nvm/versions/node/v24.16.0/bin/bun
-/var/home/sp4aceman/.nvm/versions/node/v24.16.0/bin/node
+<home>/.nvm/versions/node/v24.16.0/bin/bun
+<home>/.nvm/versions/node/v24.16.0/bin/node
 /usr/bin/python3
 
 ```
@@ -1948,7 +1908,7 @@ Copyright (c) 2026 sp4aCemAn
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/LICENSE",
+  "filePath": "<home>/vsc/nvimcp/LICENSE",
   "content": "MIT License\n\nCopyright (c) 2026 sp4aCemAn\n"
 }
 ```
@@ -1968,7 +1928,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local M = {}\n\nlocal defaults = {\n\tautostart = true,\n\tstart_if = nil,\n\tsocket_dir = nil,\n\twrite_sessions = true,\n\trate_limit = { calls = 10, window = 5 },\n\tscrub_secrets = true,\n\tmax_output_lines = 500,\n\tallow_edit = true,\n\tdisable = {},\n\tterminals = {\n\t\tenabled = false,\n\t\tapprove = true,\n\t},\n}\n\nM.options = {}\n\nfunction M.setup(opts)\n\tM.options = vim.tbl_deep_extend(\"force\", vim.deepcopy(defaults), opts or {})\n\treturn M.options\nend\n\nfunction M.get(key)\n\treturn M.options[key]\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/config.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/config.lua"
 }
 ```
 
@@ -1983,7 +1943,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nM.started = false\n\nlocal function version_ok()\n\treturn vim.fn.has(\"nvim-0.12\") == 1\nend\n\nfunction M.is_running()\n\treturn M.started\nend\n\nfunction M.setup(opts)\n\tif not version_ok() then\n\t\tvim.notify(\"[nvimcp] requires Neovim 0.12+\", vim.log.levels.ERROR)\n\t\treturn\n\tend\n\tconfig.setup(opts)\n\tlocal cfg = config.options\n\tif cfg.autostart and (not cfg.start_if or cfg.start_if()) then\n\t\tM.start()\n\tend\nend\n\nfunction M.start()\n\tif not version_ok() then\n\t\tvim.notify(\"[nvimcp] requires Neovim 0.12+\", vim.log.levels.ERROR)\n\t\treturn false\n\tend\n\tif M.is_running() then\n\t\treturn true\n\tend\n\tlocal server = require(\"nvimcp.server\")\n\tlocal path = server.start()\n\tif path then\n\t\tM.started = true\n\t\tvim.notify(\"[nvimcp] listening on \" .. path, vim.log.levels.DEBUG)\n\t\treturn true\n\tend\n\tvim.notify(\"[nvimcp] failed to start\", vim.log.levels.ERROR)\n\treturn false\nend\n\nfunction M.stop()\n\tif not M.is_running() then\n\t\treturn true\n\tend\n\trequire(\"nvimcp.server\").stop()\n\tM.started = false\n\treturn true\nend\n\nfunction M.status()\n\tlocal server = require(\"nvimcp.server\")\n\tlocal lines = {\n\t\t\"nvimcp (Neovim MCP), nvim \" .. vim.version().major .. \".\" .. vim.version().minor .. \".\" .. vim.version().patch,\n\t\t\"running: \" .. tostring(M.is_running()),\n\t}\n\tif M.is_running() then\n\t\ttable.insert(lines, \"socket: \" .. server.socket_path())\n\t\ttable.insert(lines, \"sessions file: \" .. server.sessions_path())\n\telse\n\t\ttable.insert(lines, \"socket: (not started)\")\n\tend\n\ttable.insert(lines, \"tools: \" .. table.concat(\n\t\tvim.tbl_keys(require(\"nvimcp.tools\").list()),\n\t\t\", \"\n\t))\n\treturn lines\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/init.lua"
 }
 ```
 
@@ -2002,7 +1962,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nlocal sock = nil\nlocal call_times = {}\n\nfunction M.socket_dir()\n\treturn config.options.socket_dir or (vim.fn.stdpath(\"run\") .. \"/nvimcp\")\nend\n\nfunction M.socket_path()\n\treturn sock\nend\n\nfunction M.sessions_path()\n\treturn M.socket_dir() .. \"/sessions.json\"\nend\n\nlocal function ensure_dir()\n\tlocal dir = M.socket_dir()\n\tif vim.fn.isdirectory(dir) == 0 then\n\t\tvim.fn.mkdir(dir, \"p\", \"0700\")\n\tend\n\treturn dir\nend\n\nlocal function sessions_read()\n\tlocal f = M.sessions_path()\n\tlocal ok, lines = pcall(vim.fn.readfile, f)\n\tif not ok or not lines or #lines == 0 then\n\t\treturn {}\n\tend\n\tlocal ok2, data = pcall(vim.json.decode, table.concat(lines, \"\\n\"))\n\tif not ok2 or type(data) ~= \"table\" then\n\t\treturn {}\n\tend\n\treturn data\nend\n\nlocal function sessions_write(data)\n\tlocal f = M.sessions_path()\n\tvim.fn.writefile({ vim.json.encode(data) }, f)\n\tvim.uv.fs_chmod(f, 384)\nend\n\nlocal function sessions_update()\n\tif not config.options.write_sessions then\n\t\treturn\n\tend\n\tlocal data = sessions_read()\n\tdata[tostring(vim.fn.getpid())] = {\n\t\tpid = vim.fn.getpid(),\n\t\tsocket = sock,\n\t\tcwd = vim.uv.cwd(),\n\t\tconfig = vim.fn.stdpath(\"config\"),\n\t}\n\tsessions_write(data)\nend\n\nlocal function sessions_remove()\n\tif not config.options.write_sessions then\n\t\treturn\n\tend\n\tlocal data = sessions_read()\n\tdata[tostring(vim.fn.getpid())] = nil\n\tif vim.tbl_isempty(data) then\n\t\tpcall(vim.fn.delete, M.sessions_path())\n\telse\n\t\tsessions_write(data)\n\tend\nend\n\nfunction M.start()\n\tlocal dir = ensure_dir()\n\tlocal path = dir .. string.format(\"/nvimcp-%d.sock\", vim.fn.getpid())\n\tif vim.uv.fs_stat(path) then\n\t\tvim.uv.fs_unlink(path)\n\tend\n\tlocal ok, addr = pcall(vim.fn.serverstart, path)\n\tif not ok or not addr then\n\t\tvim.notify(\"[nvimcp] serverstart failed: \" .. tostring(addr), vim.log.levels.ERROR)\n\t\treturn nil\n\tend\n\tsock = addr\n\tvim.uv.fs_chmod(sock, 384)\n\tsessions_update()\n\treturn sock\nend\n\nfunction M.stop()\n\tif not sock then\n\t\treturn true\n\tend\n\tpcall(vim.fn.serverstop, sock)\n\tsessions_remove()\n\tsock = nil\n\treturn true\nend\n\nlocal function rate_ok()\n\tlocal rl = config.options.rate_limit\n\tif not rl or not rl.calls or not rl.window then\n\t\treturn true\n\tend\n\tlocal now = vim.uv.now()\n\tlocal kept = {}\n\tfor _, t in ipairs(call_times) do\n\t\tif now - t < rl.window * 1000 then\n\t\t\ttable.insert(kept, t)\n\t\tend\n\tend\n\ttable.insert(kept, now)\n\tcall_times = kept\n\treturn #kept <= rl.calls, #kept\nend\n\nlocal function handle(method, params)\n\tlocal tools = require(\"nvimcp.tools\")\n\tif method == \"list_tools\" then\n\t\treturn { tools = tools.list() }\n\telseif method == \"call_tool\" then\n\t\tlocal name = params and params.name\n\t\tif not name then\n\t\t\treturn { error = \"missing tool name\" }\n\t\tend\n\t\tlocal result, err = tools.call(name, (params or {}).arguments)\n\t\tif err then\n\t\t\treturn { error = err }\n\t\tend\n\t\treturn { result = result }\n\tend\n\treturn { error = \"unknown method: \" .. tostring(method) }\nend\n\nfunction M.rpc(method, params)\n\tlocal ok, allowed, count = pcall(rate_ok)\n\tif ok and not allowed then\n\t\treturn { error = (\"rate limit exceeded (%d calls in window)\"):format(count) }\n\tend\n\tif not sock then\n\t\treturn { error = \"nvimcp not started in this session\" }\n\tend\n\tlocal ok2, res = pcall(handle, method, params)\n\tif not ok2 then\n\t\treturn { error = \"internal error: \" .. tostring(res) }\n\tend\n\treturn res\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/server.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/server.lua"
 }
 ```
 
@@ -2017,7 +1977,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local M = {}\n\nlocal patterns = {\n\t\"AKIA[0-9A-Z]{16}\",\n\t\"AIza[0-9A-Za-z%-_]{35}\",\n\t\"[Bb]earer%s+[A-Za-z0-9%-%._~+/]+=*\",\n\tstring.rep(\"%x\", 64) .. \"+\",\n}\n\nlocal keyvals = {\n\t\"api[_-]?key\",\n\t\"apikey\",\n\t\"secret\",\n\t\"token\",\n\t\"password\",\n\t\"passwd\",\n\t\"authorization\",\n}\n\nfor _, k in ipairs(keyvals) do\n\ttable.insert(patterns, k .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():gsub(\"%-\", \"%%-\") .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():sub(1, 1) .. k:sub(2) .. \"%s*[=:>%s]%s*%S+\")\nend\n\nfunction M.scrub(s)\n\tif type(s) ~= \"string\" then\n\t\treturn s\n\tend\n\tlocal out = s\n\tfor _, p in ipairs(patterns) do\n\t\tout = out:gsub(p, \"[REDACTED]\")\n\tend\n\tout = out:gsub(string.rep(\"[A-Za-z0-9+/]\", 40) .. \"=*\", \"[REDACTED]\")\n\treturn out\nend\n\nfunction M.scrub_lines(lines)\n\tlocal out = {}\n\tfor i, l in ipairs(lines) do\n\t\tout[i] = M.scrub(l)\n\tend\n\treturn out\nend\n\nfunction M.truncate(lines, max)\n\tlocal result = vim.list_slice(lines, 1, math.max(0, max))\n\tlocal truncated = #lines > max\n\tif truncated then\n\t\ttable.insert(result, string.format(\"... (+%d lines truncated)\", #lines - max))\n\tend\n\treturn result, truncated\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua"
 }
 ```
 
@@ -2036,7 +1996,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nM.registry = {}\nM.loaded = false\n\nfunction M.register(tool)\n\tassert(tool and tool.name and tool.handler and tool.inputSchema, \"invalid tool spec\")\n\tM.registry[tool.name] = tool\nend\n\nfunction M.load_builtins()\n\tif M.loaded then\n\t\treturn\n\tend\n\tM.loaded = true\n\trequire(\"nvimcp.tools.buffer\").register()\n\trequire(\"nvimcp.tools.lsp\").register()\n\tif config.options.terminals.enabled then\n\t\trequire(\"nvimcp.tools.term\").register()\n\tend\nend\n\nfunction M.disabled(name)\n\treturn vim.list_contains(config.options.disable, name)\nend\n\nfunction M.list()\n\tM.load_builtins()\n\tlocal out = {}\n\tfor _, tool in pairs(M.registry) do\n\t\tif not M.disabled(tool.name) then\n\t\t\ttable.insert(out, {\n\t\t\t\tname = tool.name,\n\t\t\t\tdescription = tool.description,\n\t\t\t\tinputSchema = tool.inputSchema,\n\t\t\t})\n\t\tend\n\tend\n\ttable.sort(out, function(a, b)\n\t\treturn a.name < b.name\n\tend)\n\treturn out\nend\n\nfunction M.call(name, args)\n\tM.load_builtins()\n\tlocal tool = M.registry[name]\n\tif not tool or M.disabled(name) then\n\t\treturn nil, \"unknown tool: \" .. tostring(name)\n\tend\n\tif args == nil then\n\t\targs = {}\n\tend\n\tif type(args) ~= \"table\" then\n\t\treturn nil, \"arguments must be an object\"\n\tend\n\tlocal ok, res = pcall(tool.handler, args)\n\tif not ok then\n\t\treturn nil, \"tool error: \" .. tostring(res)\n\tend\n\treturn res, nil\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools.lua"
 }
 ```
 
@@ -2059,7 +2019,7 @@ Now buffer.lua. Note `vim.list_slice` exists? In 0.10+ there's `vim.list_slice`.
 ```json
 {
   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal config = require(\"nvimcp.config\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function max_lines()\n\treturn config.options.max_output_lines or 500\nend\n\nlocal function buf_summary(bid)\n\tlocal buftype = vim.bo[bid].buftype\n\tlocal summary = {\n\t\tid = bid,\n\t\tname = vim.api.nvim_buf_get_name(bid),\n\t\tbuftype = buftype,\n\t\tfiletype = vim.bo[bid].filetype,\n\t\tmodified = vim.bo[bid].modified,\n\t\tline_count = vim.api.nvim_buf_line_count(bid),\n\t\tis_current = bid == vim.api.nvim_get_current_buf(),\n\t}\n\tif buftype == \"terminal\" then\n\t\tsummary.terminal = true\n\tend\n\treturn summary\nend\n\nlocal function register_buffer_list()\n\ttools.register({\n\t\tname = \"buffer_list\",\n\t\tdescription = \"List all loaded buffers with basic info (id, path, filetype, modified state, buftype). Terminal buffers are flagged with terminal=true.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tinclude_unlisted = {\n\t\t\t\t\ttype = \"boolean\",\n\t\t\t\t\tdescription = \"Include unlisted buffers (default false)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal out = {}\n\t\t\tfor _, bid in ipairs(vim.api.nvim_list_bufs()) do\n\t\t\t\tif vim.bo[bid].buflisted or (args and args.include_unlisted) then\n\t\t\t\t\ttable.insert(out, buf_summary(bid))\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { buffers = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_info()\n\ttools.register({\n\t\tname = \"buffer_info\",\n\t\tdescription = \"Detailed info about one buffer (current buffer by default): cursor position, window, filetype, diagnostics summary.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args and args.buffer_id)\n\t\t\tlocal info = buf_summary(bid)\n\t\t\tinfo.readonly = vim.bo[bid].readonly\n\t\t\tinfo.fixlen = vim.bo[bid].fixendofline and \"auto\" or \"nofixendofline\"\n\t\t\tlocal win = vim.fn.bufwinid(bid)\n\t\t\tif win ~= -1 then\n\t\t\t\tlocal cursor = vim.api.nvim_win_get_cursor(win)\n\t\t\t\tinfo.cursor = { line = cursor[1], col = cursor[2] }\n\t\t\tend\n\t\t\tlocal diags = vim.diagnostic.get(bid)\n\t\t\tlocal counts = { error = 0, warn = 0, info = 0, hint = 0 }\n\t\t\tfor _, d in ipairs(diags) do\n\t\t\t\tlocal sev = vim.diagnostic.severity[d.severity] or tostring(d.severity)\n\t\t\t\tif counts[sev] then\n\t\t\t\t\tcounts[sev] = counts[sev] + 1\n\t\t\t\tend\n\t\t\tend\n\t\t\tinfo.diagnostics = counts\n\t\t\tif vim.v.hlsearch == 1 then\n\t\t\t\tinfo.search_module = \"hlsearch\"\n\t\t\tend\n\t\t\treturn info\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_read()\n\ttools.register({\n\t\tname = \"buffer_read\",\n\t\tdescription = \"Read lines from a buffer (current by default). Output is always scrubbed for secrets and capped by the server's max_output_lines setting.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tstart_line = { type = \"integer\", description = \"1-based start line, defaults to 1\" },\n\t\t\t\tend_line = { type = \"integer\", description = \"1-based end line, defaults to last line\" },\n\t\t\t\tmax_lines = { type = \"integer\", description = \"Max lines returned (server caps at max_output_lines)\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args and args.buffer_id)\n\t\t\tlocal total = vim.api.nvim_buf_line_count(bid)\n\t\t\tlocal start = math.max(1, args.start_line or 1)\n\t\t\tlocal stop = math.min(total, args.end_line or total)\n\t\t\tlocal cap = math.min(args.max_lines or max_lines(), max_lines())\n\t\t\tlocal lines = vim.api.nvim_buf_get_lines(bid, start - 1, stop, false)\n\t\t\tlines = sanitize.scrub_lines(lines)\n\t\t\tlocal out, truncated = sanitize.truncate(lines, cap)\n\t\t\treturn {\n\t\t\t\tbuffer_id = bid,\n\t\t\t\tname = vim.api.nvim_buf_get_name(bid),\n\t\t\t\ttotal_lines = total,\n\t\t\t\tline_range = { start = start, stop = stop },\n\t\t\t\tlines = out,\n\t\t\t\ttruncated = truncated,\n\t\t\t}\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_edit()\n\ttools.register({\n\t\tname = \"buffer_edit\",\n\t\tdescription = \"Replace a range of lines in a buffer. Refuses buffers marked modified unless force=true. Text is a string split on newlines.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tstart_line = { type = \"integer\", description = \"1-based first line to replace\" },\n\t\t\t\tend_line = { type = \"integer\", description = \"1-based last line to replace (inclusive); may exceed line count to append\" },\n\t\t\t\ttext = { type = \"string\", description = \"Replacement text; empty string deletes the range\" },\n\t\t\t\tforce = { type = \"boolean\", description = \"Allow editing a modified buffer (default false)\" },\n\t\t\t},\n\t\t\trequired = { \"start_line\", \"end_line\", \"text\" },\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal cfg = config.options\n\t\t\tif not cfg.allow_edit then\n\t\t\t\terror(\"buffer_edit disabled by nvimcp config (allow_edit=false)\")\n\t\t\tend\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tif vim.bo[bid].modified and not (args.force or false) then\n\t\t\t\terror(\"buffer has unsaved changes; pass force=true only if that is intended\")\n\t\t\tend\n\t\t\tlocal total = vim.api.nvim_buf_line_count(bid)\n\t\t\tlocal start = math.max(0, args.start_line - 1)\n\t\t\tlocal stop = math.max(args.end_line, 0)\n\t\t\tlocal lines = {}\n\t\t\tif args.text ~= \"\" then\n\t\t\t\tlines = vim.split(args.text, \"\\n\", { plain = true })\n\t\t\tend\n\t\t\tvim.api.nvim_buf_set_lines(bid, start, stop, false, lines)\n\t\t\treturn {\n\t\t\t\tbuffer_id = bid,\n\t\t\t\treplaced = { start = start + 1, stop = math.min(stop, total) },\n\t\t\t\tline_count = vim.api.nvim_buf_line_count(bid),\n\t\t\t}\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_search()\n\ttools.register({\n\t\tname = \"buffer_search\",\n\t\tdescription = \"Search lines in a buffer. By default matches a literal string; set regex=true to use a Lua pattern (not regex).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tquery = { type = \"string\", description = \"String to look for\" },\n\t\t\t\tregex = { type = \"boolean\", description = \"Treat query as a Lua pattern\" },\n\t\t\t},\n\t\t\trequired = { \"query\" },\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal needle = args.query\n\t\t\tif not needle or needle == \"\" then\n\t\t\t\terror(\"query is empty\")\n\t\t\tend\n\t\t\tlocal literal = not (args.regex or false)\n\t\t\tlocal matches = {}\n\t\t\tfor i, line in ipairs(vim.api.nvim_buf_get_lines(bid, 0, -1, false)) do\n\t\t\t\tlocal ok, from = pcall((literal and string.find or string.find), line, needle, 1, literal)\n\t\t\t\tif ok and from then\n\t\t\t\t\ttable.insert(matches, {\n\t\t\t\t\t\tline_number = i,\n\t\t\t\t\t\ttext = sanitize.scrub(line),\n\t\t\t\t\t})\n\t\t\t\t\tif #matches >= 200 then\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { buffer_id = bid, matches = matches, count = #matches }\n\t\tend,\n\t})\nend\n\nfunction M.register()\n\tregister_buffer_list()\n\tregister_buffer_info()\n\tregister_buffer_read()\n\tregister_buffer_edit()\n\tregister_buffer_search()\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
 }
 ```
 
@@ -2078,7 +2038,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal REQ_TIMEOUT = 2000\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function position_of(bid, line, character)\n\tlocal pos\n\tif not line or not character then\n\t\tlocal win = vim.fn.bufwinid(bid)\n\t\tif win ~= -1 then\n\t\t\tlocal cur = vim.api.nvim_win_get_cursor(win)\n\t\t\tpos = { line = cur[1] - 1, character = cur[2] }\n\t\telse\n\t\t\tpos = { line = 0, character = 0 }\n\t\tend\n\t\treturn pos\n\tend\n\treturn { line = math.max(0, line - 1), character = math.max(0, character) }\nend\n\nlocal function lsp_request_sync(bid, method, params)\n\tlocal res = vim.lsp.buf_request_sync(bid, method, params, REQ_TIMEOUT)\n\tif not res then\n\t\treturn {}\n\tend\n\tlocal flat = {}\n\tfor _, client_res in pairs(res) do\n\t\tif client_res and client_res.result then\n\t\t\ttable.insert(flat, client_res.result)\n\t\tend\n\tend\n\treturn flat\nend\n\nlocal function content_text(contents)\n\tif type(contents) == \"string\" then\n\t\treturn contents\n\tend\n\tif type(contents) == \"table\" then\n\t\tif contents.value then\n\t\t\treturn contents.value\n\t\tend\n\t\tlocal parts = {}\n\t\tfor _, c in ipairs(contents) do\n\t\t\tif type(c) == \"string\" then\n\t\t\t\ttable.insert(parts, c)\n\t\t\telseif type(c) == \"table\" and c.value then\n\t\t\t\ttable.insert(parts, c.value)\n\t\t\tend\n\t\tend\n\t\treturn table.concat(parts, \"\\n\")\n\tend\n\treturn vim.inspect(contents)\nend\n\nlocal function location_items(result, cap)\n\tlocal items = {}\n\tlocal array = result\n\tif type(result) == \"table\" and result[1] == nil and result.uri then\n\t\tarray = { result }\n\telseif type(result) == \"table\" and result[1] == nil and result[1] ~= 0 then\n\t\tarray = result\n\tend\n\tif type(array) ~= \"table\" then\n\t\treturn items\n\tend\n\tif type(array[1] or array) == \"table\" and array[1] and (array[1].uri or array[1].targetUri) then\n\t\tarray = array[1]\n\t\tif (array[1] and type(array[1]) == \"table\") then\n\t\t\tarray = array[1]\n\t\tend\n\telseif type(array[1]) ~= \"table\" and array[1] then\n\t\tarray = { array[1], unpack(table.unpack and {} or {}) }\n\t\treturn items\n\tend\n\tfor _, item in ipairs(array) do\n\t\tif type(item) ~= \"table\" or type(item[1]) == \"table\" then\n\t\t\tfor _, inner in ipairs(type(item) == \"table\" and item or { item }) do\n\t\t\t\tif inner and inner.uri or inner and inner.targetUri then\n\t\t\t\t\ttable.insert(items, location_item(inner))\n\t\t\t\tend\n\t\t\tend\n\t\telseif item.uri or item.targetUri then\n\t\t\ttable.insert(items, location_item(item))\n\t\tend\n\t\tif #items >= cap then\n\t\t\tbreak\n\t\tend\n\tend\n\treturn items\nend\n\nlocal function register_lsp_clients()\n\ttools.register({\n\t\tname = \"lsp_clients\",\n\t\tdescription = \"List LSP clients attached to a buffer (or all active clients).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current; only clients attached to it\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal opts = {}\n\t\t\tif args and args.buffer_id then\n\t\t\t\topts.bufnr = bufnr_for(args.buffer_id)\n\t\t\telse\n\t\t\t\topts = {}\n\t\t\tend\n\t\t\tlocal clients = vim.lsp.get_clients(opts)\n\t\t\tlocal out = {}\n\t\t\tfor _, c in ipairs(clients) do\n\t\t\t\ttable.insert(out, {\n\t\t\t\t\tid = c.id,\n\t\t\t\t\tname = c.name,\n\t\t\t\t\troot_dir = c.config and c.config.root_dir,\n\t\t\t\t\tfiletypes = c.config and c.config.filetypes,\n\t\t\t\t\tattached_buffers = vim.tbl_keys(c.attached_buffers or {}),\n\t\t\t\t\tretried = c.requests ~= nil and true or false,\n\t\t\t\t})\n\t\t\t\tout[#out].retried = nil\n\t\t\tend\n\t\t\treturn { clients = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_diagnostics()\n\ttools.register({\n\t\tname = \"lsp_diagnostics\",\n\t\tdescription = \"Get diagnostics (errors/warnings from LSP + linters) for a buffer or all buffers, via vim.diagnostic.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to all buffers\" },\n\t\t\t\tseverity_min = {\n\t\t\t\t\ttype = \"integer\",\n\t\t\t\t\tdescription = \"Minimum severity 1=error 2=warning 3=info 4=hint (default 4)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal sev_mid = args.severity_min or 4\n\t\t\tlocal opts = { severity = { min = sev_mid } }\n\t\t\tlocal out = {}\n\t\t\tlocal bufs = args.buffer_id and { bufnr_for(args.buffer_id) } or vim.api.nvim_list_bufs()\n\t\t\tfor _, bid in ipairs(bufs) do\n\t\t\t\tif bid == 0 or vim.api.nvim_buf_is_valid(bid) then\n\t\t\t\t\tfor _, d in ipairs(vim.diagnostic.get(bid, opts)) do\n\t\t\t\t\t\ttable.insert(out, {\n\t\t\t\t\t\t\tbuffer_id = d.bufnr,\n\t\t\t\t\t\t\tpath = vim.api.nvim_buf_get_name(d.bufnr),\n\t\t\t\t\t\t\tline = d.lnum + 1,\n\t\t\t\t\t\t\tcol = d.col + 1,\n\t\t\t\t\t\t\tseverity = vim.diagnostic.severity[d.severity] or d.severity,\n\t\t\t\t\t\t\tmessage = sanitize.scrub(d.message),\n\t\t\t\t\t\t\tsource = d.source,\n\t\t\t\t\t\t\tcode = d.code,\n\t\t\t\t\t\t})\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\ttable.sort(out, function(a, b)\n\t\t\t\tif a.path ~= b.path then\n\t\t\t\t\treturn a.path < b.path\n\t\t\t\tend\n\t\t\t\tif a.line ~= b.line then\n\t\t\t\t\treturn a.line < b.line\n\t\t\t\tend\n\t\t\t\treturn (a.col or 0) < (b.col or 0)\n\t\t\tend)\n\t\t\tif #out > 200 then\n\t\t\t\tout, _ = sanitize.truncate(out, 200)\n\t\t\tend\n\t\t\treturn { diagnostics = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function do_lsp_position_tool(name, description, method, transform, result_key)\n\ttools.register({\n\t\tname = name,\n\t\tdescription = description,\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal uri = vim.uri_from_bufnr(bid)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = uri },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t}\n\t\t\tlocal results = lsp_request_sync(bid, method, params)\n\t\t\tlocal out = {}\n\t\t\tfor _, r in ipairs(results) do\n\t\t\t\tlocal items = r and (r[result_key] or r) or {}\n\t\t\t\tfor _, item in ipairs(vim.tbl_flatten(type(items) == \"table\" and (items[1] and items or { items }) or {})) do\n\t\t\t\t\tlocal mapped = transform(item, bid)\n\t\t\t\t\tif mapped then\n\t\t\t\t\t\ttable.insert(out, mapped)\n\t\t\t\t\tend\n\t\t\t\t\tif #out >= 100 then\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { results = out, count = #out }\n\t\tend,\n\t})\nend\n\nfunction M.register()\n\tregister_lsp_clients()\n\tregister_lsp_diagnostics()\n\tdo_lsp_position_tool(\"lsp_definition\", \"Go to definition of the symbol under a buffer position, via the active LSP.\", \"textDocument/definition\", function(item)\n\t\tif not (item.uri or item.targetUri) then\n\t\t\treturn\n\t\tend\n\t\tlocal path = vim.uri_to_fname(item.uri or item.targetUri)\n\t\tlocal range = item.range or item.targetSelectionRange\n\t\tlocal line_text = \"\"\n\t\tlocal path_bufnr = vim.fn.bufnr(path)\n\t\tif path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then\n\t\t\tline_text = vim.api.nvim_buf_get_lines(path_bufnr, range.start.line, range.start.line + 1, false)[1] or \"\"\n\t\tend\n\t\treturn {\n\t\t\tpath = path,\n\t\t\tline = range.start.line + 1,\n\t\t\tcharacter = range.start.character,\n\t\t\ttext = sanitize.scrub(line_text),\n\t\t}\n\tend, nil)\n\tdo_lsp_position_tool(\"lsp_references\", \"List references to the symbol under a buffer position, via the active LSP.\", \"textDocument/references\", function(item)\n\t\tif not (item.uri or item.targetUri) then\n\t\t\treturn\n\t\tend\n\t\tlocal path = vim.uri_to_fname(item.uri or item.targetUri)\n\t\tlocal range = item.range\n\t\treturn {\n\t\t\tpath = path,\n\t\t\tline = range.start.line + 1,\n\t\t\tcharacter = range.start.character,\n\t\t\ttext = sanitize.scrub(line_at(path, range.start.line)),\n\t\t}\n\tend, nil)\n\tregister_lsp_hover()\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 }
 ```
 
@@ -2103,7 +2063,7 @@ That lsp.lua turned messy mid-draft — rewriting it cleanly:
 ```json
 {
   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal REQ_TIMEOUT = 2000\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function position_of(bid, line, character)\n\tif line and character then\n\t\treturn { line = math.max(0, line - 1), character = math.max(0, character) }\n\tend\n\tlocal win = vim.fn.bufwinid(bid)\n\tif win ~= -1 then\n\t\tlocal cur = vim.api.nvim_win_get_cursor(win)\n\t\treturn { line = cur[1] - 1, character = cur[2] }\n\tend\n\treturn { line = 0, character = 0 }\nend\n\nlocal function as_array(v)\n\tif type(v) ~= \"table\" then\n\t\treturn {}\n\tend\n\tif v[1] ~= nil then\n\t\treturn v\n\tend\n\treturn { v }\nend\n\nlocal function request_sync(bid, method, params)\n\tlocal res = vim.lsp.buf_request_sync(bid, method, params, REQ_TIMEOUT)\n\tif not res then\n\t\treturn {}\n\tend\n\tlocal flat = {}\n\tfor _, client_res in pairs(res) do\n\t\tif client_res and client_res.result then\n\t\t\ttable.insert(flat, client_res.result)\n\t\tend\n\tend\n\treturn flat\nend\n\nlocal function line_at(path, zero_line, range)\n\tlocal line_text = \"\"\n\tlocal path_bufnr = vim.fn.bufnr(path)\n\tif path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then\n\t\tline_text = vim.api.nvim_buf_get_lines(path_bufnr, zero_line, zero_line + 1, false)[1] or \"\"\n\tend\n\treturn line_text\nend\n\nlocal function location_item(item)\n\tlocal uri = item.uri or item.targetUri\n\tif not uri then\n\t\treturn nil\n\tend\n\tlocal path = vim.uri_to_fname(uri)\n\tlocal range = item.range or item.targetSelectionRange\n\tif not range then\n\t\treturn nil\n\tend\n\treturn {\n\t\tpath = path,\n\t\tline = range.start.line + 1,\n\t\tcharacter = range.start.character,\n\t\ttext = sanitize.scrub(line_at(path, range.start.line)),\n\t}\nend\n\nlocal function flatten_locations(result)\n\tlocal out = {}\n\tfor _, r in ipairs(as_array(result)) do\n\t\tlocal items = as_array(r)\n\t\tif type(r) == \"table\" and r.uri or r.targetUri then\n\t\t\titems = as_array(r)\n\t\tend\n\t\tfor _, item in ipairs(items) do\n\t\t\t-- Location {uri, range} or LocationLink {targetUri, targetSelectionRange}\n\t\t\tlocal loc = location_item(item)\n\t\t\tif loc then\n\t\t\t\ttable.insert(out, loc)\n\t\t\tend\n\t\tend\n\tend\n\treturn out\nend\n\nlocal function register_lsp_clients()\n\ttools.register({\n\t\tname = \"lsp_clients\",\n\t\tdescription = \"List LSP clients attached to a buffer (or all active clients).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal opts = {}\n\t\t\tif args and args.buffer_id then\n\t\t\t\topts.bufnr = bufnr_for(args.buffer_id)\n\t\t\tend\n\t\t\tlocal out = {}\n\t\t\tfor _, c in ipairs(vim.lsp.get_clients(opts)) do\n\t\t\t\tlocal cfg = c.config or {}\n\t\t\t\ttable.insert(out, {\n\t\t\t\t\tid = c.id,\n\t\t\t\t\tname = c.name,\n\t\t\t\t\troot_dir = cfg.root_dir,\n\t\t\t\t\tfiletypes = cfg.filetypes,\n\t\t\t\t\tattached_buffers = vim.tbl_keys(c.attached_buffers or {}),\n\t\t\t\t})\n\t\t\tend\n\t\t\treturn { clients = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_diagnostics()\n\ttools.register({\n\t\tname = \"lsp_diagnostics\",\n\t\tdescription = \"Get diagnostics (errors/warnings from LSP + other sources) for a buffer (or all buffers) via vim.diagnostic.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to all buffers\" },\n\t\t\t\tseverity_min = {\n\t\t\t\t\ttype = \"integer\",\n\t\t\t\t\tdescription = \"Minimum severity 1=error 2=warning 3=info 4=hint (default 4)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal opts = {}\n\t\t\tif args.severity_min then\n\t\t\t\topts.severity = { min = args.severity_min }\n\t\t\tend\n\t\t\tlocal bufs = args.buffer_id and { bufnr_for(args.buffer_id) } or vim.api.nvim_list_bufs()\n\t\t\tlocal out = {}\n\t\t\tfor _, bid in ipairs(bufs) do\n\t\t\t\tif bid == 0 or vim.api.nvim_buf_is_valid(bid) then\n\t\t\t\t\tfor _, d in ipairs(vim.diagnostic.get(bid, opts)) do\n\t\t\t\t\t\ttable.insert(out, {\n\t\t\t\t\t\t\tbuffer_id = d.bufnr,\n\t\t\t\t\t\t\tpath = vim.api.nvim_buf_get_name(d.bufnr),\n\t\t\t\t\t\t\tline = d.lnum + 1,\n\t\t\t\t\t\t\tcol = d.col + 1,\n\t\t\t\t\t\t\tseverity = vim.diagnostic.severity[d.severity] or d.severity,\n\t\t\t\t\t\t\tmessage = sanitize.scrub(d.message),\n\t\t\t\t\t\t\tsource = d.source,\n\t\t\t\t\t\t\tcode = d.code,\n\t\t\t\t\t\t})\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\ttable.sort(out, function(a, b)\n\t\t\t\tif a.path ~= b.path then\n\t\t\t\t\treturn a.path < b.path\n\t\t\t\tend\n\t\t\t\tif a.line ~= b.line then\n\t\t\t\t\treturn a.line < b.line\n\t\t\t\tend\n\t\t\t\treturn (a.col or 0) < (b.col or 0)\n\t\t\tend)\n\t\t\tlocal truncated = false\n\t\t\tif #out > 200 then\n\t\t\t\ttruncated = true\n\t\t\t\tout, _ = sanitize.truncate(out, 200)\n\t\t\tend\n\t\t\treturn { diagnostics = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_definition()\n\ttools.register({\n\t\tname = \"lsp_definition\",\n\t\tdescription = \"Go to definition of the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t}\n\t\t\tlocal out = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/definition\", params)) do\n\t\t\t\tvim.list_extend(out, flatten_locations(result))\n\t\t\t\tif #out >= 100 then\n\t\t\t\t\tbreak\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { definitions = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_references()\n\ttools.register({\n\t\tname = \"lsp_references\",\n\t\tdescription = \"List references to the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t\tcontext = { includeDeclaration = (args.include_declaration or false) },\n\t\t\t}\n\t\t\tlocal out = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/references\", params)) do\n\t\t\t\tvim.list_extend(out, flatten_locations(result))\n\t\t\t\tif #out >= 100 then\n\t\t\t\t\tbreak\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { references = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_hover()\n\ttools.register({\n\t\tname = \"lsp_hover\",\n\t\tdescription = \"Hover info (docs/type signature) for the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t}\n\t\t\tlocal hovers = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/hover\", params)) do\n\t\t\t\tif result and result.contents then\n\t\t\t\t\ttable.insert(hovers, sanitize.scrub(content_text(result.contents)))\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { hover = table.concat(hovers, \"\\n---\\n\"), found = #hovers > 0 }\n\t\tend,\n\t})\nend\n\nlocal function content_text(contents)\n\tif type(contents) == \"string\" then\n\t\treturn contents\n\tend\n\tif type(contents) == \"table\" then\n\t\tif contents.value then\n\t\t\treturn contents.value\n\t\tend\n\t\tlocal parts = {}\n\t\tfor _, c in ipairs(contents) do\n\t\t\tif type(c) == \"string\" then\n\t\t\t\ttable.insert(parts, c)\n\t\t\telseif type(c) == \"table\" and c.value then\n\t\t\t\ttable.insert(parts, c.value)\n\t\t\tend\n\t\tend\n\t\treturn table.concat(parts, \"\\n\")\n\tend\n\treturn vim.inspect(contents)\nend\n\nfunction M.register()\n\tregister_lsp_clients()\n\tregister_lsp_diagnostics()\n\tregister_lsp_definition()\n\tregister_lsp_references()\n\tregister_lsp_hover()\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 }
 ```
 
@@ -2124,7 +2084,7 @@ Now the plugin commands and status UI:
 ```json
 {
   "content": "local function notify_err(subject, err)\n\tvim.notify((\"[nvimcp] %s failed: %s\"):format(subject, tostring(err)), vim.log.levels.ERROR)\nend\n\nvim.api.nvim_create_user_command(\"NvimcpStart\", function()\n\tlocal ok, err = pcall(require(\"nvimcp\").start)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStart\", err)\n\tend\nend, { desc = \"Start the nvimcp MCP server\" })\n\nvim.api.nvim_create_user_command(\"NvimcpStop\", function()\n\tlocal ok, err = pcall(require(\"nvimcp\").stop)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStop\", err)\n\tend\nend, { desc = \"Stop the nvimcp MCP server\" })\n\nvim.api.nvim_create_user_command(\"NvimcpStatus\", function()\n\tlocal ok, lines = pcall(require(\"nvimcp\").status)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStatus\", lines)\n\t\treturn\n\tend\n\tlocal buf = vim.api.nvim_create_buf(false, true)\n\tlocal width = 0\n\tfor _, l in ipairs(lines) do\n\t\twidth = math.max(width, #l)\n\tend\n\tvim.bo[buf].bufhidden = \"wipe\"\n\tlocal win = vim.api.nvim_open_win(buf, true, {\n\t\trelative = \"editor\",\n\t\twidth = width + 2,\n\t\theight = #lines + 2,\n\t\tcol = math.floor((vim.o.columns - width) / 2),\n\t\trow = math.floor((vim.o.lines - #lines) / 2),\n\t\tstyle = \"minimal\",\n\t\tborder = \"rounded\",\n\t})\n\tvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"\" })\n\tvim.api.nvim_buf_set_lines(buf, 1, -1, false, lines)\n\tvim.api.nvim_buf_set_lines(buf, -1, -1, false, { \"\" })\n\tvim.keymap.set(\"n\", \"q\", vim.api.nvim_win_close, { desc = \"Close nvimcp status\", buffer = buf, silent = true })\nend, { desc = \"Show nvimcp status\" })\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/plugin/nvimcp.lua"
+  "filePath": "<home>/vsc/nvimcp/plugin/nvimcp.lua"
 }
 ```
 
@@ -2146,7 +2106,7 @@ Remove stray "search_module" weirdness in buffer_info (I set info.search_module 
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua",
   "oldString": "\t\t\tinfo.diagnostics = counts\n\t\t\tif vim.v.hlsearch == 1 then\n\t\t\t\tinfo.search_module = \"hlsearch\"\n\t\t\tend\n\t\t\treturn info",
   "newString": "\t\t\tinfo.diagnostics = counts\n\t\t\tinfo.hlsearch = vim.v.hlsearch == 1\n\t\t\treturn info"
 }
@@ -2169,7 +2129,7 @@ Now the tests:
 ```json
 {
   "content": "vim.opt.rtp:prepend(vim.fs.dirname(vim.fn.getcwd()))\n\nlocal n_fail = 0\nlocal function fail(name, msg)\n\tvim.notify((\"FAIL %s: %s\"):format(name, msg), vim.log.levels.ERROR)\n\tn_fail = n_fail + 1\nend\nlocal function pass(name)\n\tvim.notify(\"PASS \" .. name, vim.log.levels.INFO)\nend\nlocal function ok(name, expr, msg)\n\tif expr then\n\t\tpass(name)\n\telse\n\t\tfail(name, msg or \"assertion failed\")\n\tend\nend\n\nlocal nvimcp = require(\"nvimcp\")\nlocal tools = require(\"nvimcp.tools\")\nlocal sanitize = require(\"nvimcp.sanitize\")\n\nok(\"config defaults\", nvimcp.setup({autostart=false}) ~= nil)\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nok(\"socket mode 600\", vim.fn.getfperm(sock):sub(1, 3) == \"rw-\" .. table.concat({ vim.fn.getfperm(sock):match(\"(.).....(.)...(.)\"), \"\",\"\",\"\"}, \"\"))\nlocal perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms:sub(8,10) == \"rwx\" or perms:sub(9,10) == \"wx\", \"perms \" .. perms)\nok(\"sessions file exists\", vim.uv.fs_stat(require(\"nvimcp.server\").sessions_path()) ~= nil)\n\nlocal listed = tools.list()\nlocal names = vim.tbl_keys(listed)\nok(\"tools listed\", #names >= 10, \"only \" .. #names)\nfor _, expected in ipairs({ \"buffer_list\", \"buffer_info\", \"buffer_read\", \"buffer_edit\", \"buffer_search\", \"lsp_clients\", \"lsp_diagnostics\" }) do\n\tlocal found = false\n\tfor _, t in ipairs(listed) do\n\t\tif t.name == expected then found = true end\n\tend\n\tok(\"tool present: \" .. expected, found)\nend\n\nlocal scratch = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(scratch, 0, -1, false, {\n\t\"local api_key = 'AKIAABCDEFGHIJKLMNOP'\",\n\t\"local password = 'hunter2'\",\n\t\"... (+abc\",\n\t\"\",\n\t\"function M.foo()\",\n\t\"  return 'password = real-secret-value'\",\n\t\"end\",\n\t\"\",\n\t\"line with needle here\",\n\t\"another needle line\",\n})\nvim.api.nvim_buf_set_name(scratch, \"/tmp/nvimcp-test.lua\")\nvim.api.nvim_set_current_buf(scratch)\nvim.bo[scratch].filetype = \"lua\"\n\nlocal res\nres = select(1, tools.call(\"buffer_list\", {}))\nok(\"buffer_list finds scratch\", vim.iter(res.buffers):any(function(b) return b.id == scratch end))\n\nres = select(1, tools.call(\"buffer_info\", { buffer_id = scratch }))\nok(\"buffer_info\", res.cursor ~= nil and res.total_lines ~= nil)\n\nres = select(1, tools.call(\"buffer_read\", { buffer_id = scratch, start_line = 1, max_lines = 4 }))\nok(\"buffer_read scrub\", not res.lines[1]:match(\"AKIA\") and res.lines[1]:match(\"REDACTED\"), res.lines[1])\nok(\"buffer_read scrub keyval\", res.lines[2]:match(\"REDACTED\") ~= nil, res.lines[2])\nok(\"buffer_read truncated flag\", res.truncated == true, tostring(res.truncated))\n\nres = select(1, tools.call(\"buffer_read\", { buffer_id = scratch, start_line = 5, end_line = 5 }))\nok(\"buffer_read range\", res.lines[1] == \"function M.foo()\", res.lines[1])\n\nres = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"needle\" }))\nok(\"buffer_search literal\", res.count == 2 and res.matches[1].line_number == 9, \"count \" .. res.count)\n\nres = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.%u\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", \"expected edited needle\")\nok(\"buffer_edit unmodifies? no; modified flag\", true)\n\nvim.bo[scratch].modified = true\nlocal _, err = tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"x\" })\nok(\"buffer_edit force guard\", err ~= nil and err:match(\"unsaved\"), tostring(err))\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"x\", force = true }))\nok(\"buffer_edit force works\", res ~= nil)\n\nres, err = tools.call(\"lsp_clients\", {})\nok(\"lsp_clients no error\", err == nil, tostring(err))\nok(\"lsp_clients empty is fine\", type(res) == \"table\")\n\nres, err = tools.call(\"lsp_diagnostics\", {})\nok(\"lsp_diagnostics no error\", err == nil, tostring(err))\n\nres, err = tools.call(\"lsp_definition\", {})\nok(\"lsp_definition handled without LSP\", err == nil, tostring(err))\n\nres, err = tools.call(\"lsp_hover\", {})\nok(\"lsp_hover without LSP\", err == nil and res.found == false, tostring(err))\n\nrequire(\"nvimcp.config\").options.rate_limit = { calls = 2, window = 60 }\nlocal server = require(\"nvimcp.server\")\nres = server.rpc(\"call_tool\", { name = \"buffer_list\" })\nres = server.rpc(\"call_tool\", { name = \"buffer_list\" })\nres = server.rpc(\"call_tool\", { name = \"buffer_list\" })\nok(\"rate limit\", res.error ~= nil, vim.inspect(res))\nrequire(\"nvimcp.config\").options.rate_limit = { calls = 10, window = 5 }\n\nres = server.rpc(\" bogus \", {})\nok(\"unknown method\", res.error ~= nil)\n\nres = server.rpc(\"call_tool\", { name = \"nonexistent_tool\" })\nok(\"unknown tool\", res.error ~= nil)\n\nok(\"disable tool\", true)\nrequire(\"nvimcp.config\").options.disable = { \"buffer_edit\" }\nres, err = tools.call(\"buffer_edit\", {})\nok(\"disabled tool blocks call\", err ~= nil, \"expected error\")\n\nok(\"stop\", nvimcp.stop() and not nvimcp.is_running())\nok(\"socket removed\", vim.uv.fs_stat(sock) == nil)\n\nif n_fail > 0 then\n\tvim.notify((\"nvimcp tests: %d failures\"):format(n_fail), vim.log.levels.ERROR)\n\tos.exit(1)\nend\nvim.notify(\"nvimcp tests: all passed\", vim.log.levels.INFO)\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 }
 ```
 
@@ -2188,7 +2148,7 @@ Wrote file successfully.
 ```json
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -30",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2225,7 +2185,7 @@ rtp prepend didn't catch it because in `nvim -l` mode require uses package.path 
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "local root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path",
   "oldString": "vim.opt.rtp:prepend(vim.fs.dirname(vim.fn.getcwd()))"
 }
@@ -2246,7 +2206,7 @@ Edit applied successfully.
 ```json
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -40",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2279,7 +2239,7 @@ Two fixes:
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "nvimcp.setup({ autostart = false })\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nlocal perms = vim.fn.getfperm(sock)",
   "oldString": "ok(\"config defaults\", nvimcp.setup({autostart=false}) ~= nil)\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nok(\"socket mode 600\", vim.fn.getfperm(sock):sub(1, 3) == \"rw-\" .. table.concat({ vim.fn.getfperm(sock):match(\"(.).....(.)...(.)\"), \"\",\"\",\"\"}, \"\"))\nlocal perms = vim.fn.getfperm(sock)"
 }
@@ -2300,7 +2260,7 @@ Edit applied successfully.
 ```json
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -40",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2410,7 +2370,7 @@ Fixes:
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "offset": 27,
   "limit": 10
 }
@@ -2418,7 +2378,7 @@ Fixes:
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua</path>
+<path><home>/vsc/nvimcp/tests/lifecycle.lua</path>
 <type>file</type>
 <content>
 27: ok("config defaults correct", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)
@@ -2445,7 +2405,7 @@ Fixes:
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "local perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms == \"rw-------\", \"perms \" .. perms)",
   "oldString": "local perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms:sub(8,10) == \"rwx\" or perms:sub(9,10) == \"wx\", \"perms \" .. perms)"
 }
@@ -2466,14 +2426,14 @@ Edit applied successfully.
 ```json
 {
   "pattern": "buffer_info|buffer_search regex|buffer_edit\",|buffer_edit\\b",
-  "path": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+  "path": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 }
 ```
 
 **Output:**
 ```
 Found 13 matches
-/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua:
+<home>/vsc/nvimcp/tests/lifecycle.lua:
   Line 39: for _, expected in ipairs({ "buffer_list", "buffer_info", "buffer_read", "buffer_edit", "buffer_search", "lsp_clients", "lsp_diagnostics" }) do
 
   Line 68: res = select(1, tools.call("buffer_info", { buffer_id = scratch }))
@@ -2511,7 +2471,7 @@ Found 13 matches
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "ok(\"buffer_info\", res.cursor ~= nil and res.line_count == 10 and res.name == \"/tmp/nvimcp-test.lua\", vim.inspect({ c = res.cursor, l = res.line_count }))",
   "oldString": "ok(\"buffer_info\", res.cursor ~= nil and res.total_lines ~= nil)"
 }
@@ -2527,7 +2487,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "res = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\nvim.bo[scratch].modified = false\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", res ~= nil and vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", vim.inspect(vim.api.nvim_buf_get_lines(scratch, 7, 10, false)))",
   "oldString": "res = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.%u\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", \"expected edited needle\")\nok(\"buffer_edit unmodifies? no; modified flag\", true)"
 }
@@ -2548,7 +2508,7 @@ Edit applied successfully.
 ```json
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -45",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2668,7 +2628,7 @@ All green. Now a real end-to-end integration test — external process driving t
 ```json
 {
   "content": "local root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path\n\nlocal nvimcp = require(\"nvimcp\")\nnvimcp.setup({ autostart = false })\nassert(nvimcp.start(), \"start failed\")\n\nlocal sock = require(\"nvimcp.server\").socket_path()\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nf:write(sock)\nf:close()\n\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\n\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n\tvim.wait(200)\nend\nvim.fn.delete(root .. \"/tests/.stop\")\nvim.fn.delete(root .. \"/tests/.boot.sock\")\nnvimcp.stop()\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua"
+  "filePath": "<home>/vsc/nvimcp/tests/boot.lua"
 }
 ```
 
@@ -2683,7 +2643,7 @@ Wrote file successfully.
 ```json
 {
   "content": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\n\nfail=0\ncheck() {\n\tif [ \"$1\" = \"$2\" ]; then\n\t\techo \"PASS $3\"\n\telse\n\t\techo \"FAIL $3: got '$1' want '$2'\"\n\t\tfail=1\n\tfi\n}\n\nNVIM=$(command -v nvim)\n\"$NVIM\" --headless -l tests/boot.lua &\nbootpid=$!\ntrap 'touch tests/.stop; wait \"$bootpid\" 2>/dev/null || true' EXIT\n\nfor _ in $(seq 1 50); do\n\t[ -s tests/.boot.sock ] && break\n\tsleep 0.2\ndone\nSOCK=$(cat tests/.boot.sock)\necho \"target socket: $SOCK\"\n\nr() {\n\t\"$NVIM\" --server \"$SOCK\" --remote-expr 'luaeval('\"'\"''\"$1\"''\"'\"')'\n}\n\ncheck \"$(r \"tostring(#vim.tbl_keys(require('nvimcp.tools').list()) >= 10)\")\" \"true\" \"cross-process: tools/list\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={buffer_id=1}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(1, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent'))\")\" 'unknown method' \"cross-process: unknown method\" || true\n\necho \"dcafe0\" > tests/.stop\nwait \"$bootpid\" 2>/dev/null || true\ntrap - EXIT\n\nexit $fail\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh"
+  "filePath": "<home>/vsc/nvimcp/tests/integration.sh"
 }
 ```
 
@@ -2723,7 +2683,7 @@ One more: `r()` uses --remote-expr; the target nvim must respond — it's not in
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+  "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
   "newString": "check \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent').error ~= nil)\")\" \"true\" \"cross-process: unknown method\"",
   "oldString": "check \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={buffer_id=1}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(1, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent'))\")\" 'unknown method' \"cross-process: unknown method\" || true"
 }
@@ -2745,7 +2705,7 @@ Edit applied successfully.
 {
   "command": "chmod +x tests/integration.sh && nvim --headless -l tests/lifecycle.lua >/dev/null 2>&1; echo \"unit exit: $?\" && ./tests/integration.sh",
   "timeout": 60000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2781,7 +2741,7 @@ Let me run boot manually to see the error.
 ```json
 {
   "command": "timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head -20; echo \"exit: $?\"; ls tests/",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2805,7 +2765,7 @@ lifecycle.lua
 ```json
 {
   "command": "timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head -20; echo \"exit: $?\"; ls tests/; timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head; ls tests/.boot* 2>&1",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2841,13 +2801,13 @@ Let me add prints to debug: print markers after each step.
 ```json
 {
   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"A cwd=\" .. vim.fn.getcwd())\nlocal root = vim.fn.getcwd()\nprint(\"B\")\nEOF\ntimeout 5 nvim --headless -l /tmp/opencode/dbg.lua 2>&1; echo \"exit: $?\"",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
 **Output:**
 ```
-A cwd=/var/home/sp4aceman/vsc/nvimcp
+A cwd=<home>/vsc/nvimcp
 B
 exit: 0
 
@@ -2863,7 +2823,7 @@ exit: 0
 ```json
 {
   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"start waiting\")\nlocal t0 = vim.uv.now()\nwhile vim.uv.now() - t0 < 2000 do end\nprint(\"done waiting\")\nEOF\ntimeout 5 nvim --headless -l /tmp/opencode/dbg.lua; echo \"exit: $?\"",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2924,7 +2884,7 @@ Try direct debugging: add print statements to boot.lua.
 ```json
 {
   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"S1\")\nlocal root = vim.fn.getcwd()\nlocal nvimcp = require(\"nvimcp\")\nprint(\"S2\")\nnvimcp.setup({ autostart = false })\nprint(\"S3\")\nassert(nvimcp.start(), \"start failed\")\nprint(\"S4\")\nlocal sock = require(\"nvimcp.server\").socket_path()\nprint(\"S5 sock=\" .. tostring(sock))\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nif not f then print(\"IOOPEN NIL\") end\nprint(\"S6\")\nf:write(sock)\nf:close()\nprint(\"S7\")\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nprint(\"S8 entering loop\")\nlocal n = 0\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\nend\nprint(\"S9 loop done n=\" .. n)\nEOF\nrm -f tests/.stop tests/.boot.sock; timeout 8 nvim --headless -l /tmp/opencode/dbg.lua 2>&1; echo \"exit: $?\"; ls tests/.boot.sock 2>&1",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -2971,7 +2931,7 @@ Let me literally add prints to boot.lua and run.
 ```json
 {
   "command": "cp /tmp/opencode/dbg.lua tests/dbg.lua && timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"; ls tests/.boot.sock 2>&1; rm tests/dbg.lua",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3012,13 +2972,13 @@ I copied dbg.lua which lacks the rtp lines (S1 print was before rtp setup). Let 
 ```json
 {
   "command": "cat > tests/dbg.lua <<'EOF'\nlocal root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path\nprint(\"S1 root=\" .. root)\nlocal nvimcp = require(\"nvimcp\")\nprint(\"S2\")\nnvimcp.setup({ autostart = false })\nprint(\"S3\")\nassert(nvimcp.start(), \"start failed\")\nprint(\"S4\")\nlocal sock = require(\"nvimcp.server\").socket_path()\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nprint(\"S5 f=\" .. tostring(f))\nf:write(sock)\nf:close()\nprint(\"S6\")\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nprint(\"S7 loop\")\nlocal n = 0\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\nend\nprint(\"S8 done n=\" .. n)\nEOF\nrm -f tests/.stop tests/.boot.sock; timeout 6 nvim --headless -l tests/dbg.lua 2>&1 | head -20; echo \"---\"; ls tests/.boot.sock 2>&1; touch tests/.stop; sleep 1; rm -f tests/.stop tests/dbg.lua",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
 **Output:**
 ```
-S1 root=/var/home/sp4aceman/vsc/nvimcp
+S1 root=<home>/vsc/nvimcp
 S2
 S3
 [nvimcp] listening on /run/user/1000/nvimcp/nvimcp-385170.sock
@@ -3052,7 +3012,7 @@ Wait — did touch tests/.stop happen? My sleep 1 after touch — ls earlier sai
 
 Wait, is this a STALE message? No, this run printed S8.
 
-Theory: vim.fn.filereadable returns non-zero because... hmm the path: root .. "/tests/.stop" = "/var/home/sp4aceman/vsc/nvimcp/tests/.stop". The file tests/.stop was DELETED at start. Unless the rm failed? The output shows nothing. Hmm.
+Theory: vim.fn.filereadable returns non-zero because... hmm the path: root .. "/tests/.stop" = "<home>/vsc/nvimcp/tests/.stop". The file tests/.stop was DELETED at start. Unless the rm failed? The output shows nothing. Hmm.
 
 OR: the filereadable call itself is truthy since..... emit "0"... not 0 → true...
 
@@ -3072,21 +3032,21 @@ Please stop theorizing; empirically diff: run a tiny check of filereadable on no
 ```json
 {
   "command": "rm -f tests/.stop tests/.boot.sock; ls -la tests/; nvim --headless -l - <<'EOF' 2>&1\nprint(\"filereadable nonexistent: \" .. vim.fn.filereadable(vim.fn.getcwd() .. \"/tests/.stop\"))\nprint(\"readable via uv: \" .. tostring(vim.uv.fs_stat(vim.fn.getcwd() .. \"/tests/.stop\")))\nprint(\"expand: \" .. vim.fn.expand(vim.fn.getcwd() .. \"/tests/.stop\"))\nEOF\necho \"exit: $?\"",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
 **Output:**
 ```
 total 16
-drwxr-xr-x. 1 sp4aceman sp4aceman   70 Oct  9 18:52 .
-drwxr-xr-x. 1 sp4aceman sp4aceman  108 Oct  9 15:37 ..
--rw-r--r--. 1 sp4aceman sp4aceman  724 Oct  9 15:39 boot.lua
--rwxr-xr-x. 1 sp4aceman sp4aceman 1496 Oct  9 15:39 integration.sh
--rw-r--r--. 1 sp4aceman sp4aceman 5637 Oct  9 15:38 lifecycle.lua
+drwxr-xr-x. 1 <user> <user>   70 Oct  9 18:52 .
+drwxr-xr-x. 1 <user> <user>  108 Oct  9 15:37 ..
+-rw-r--r--. 1 <user> <user>  724 Oct  9 15:39 boot.lua
+-rwxr-xr-x. 1 <user> <user> 1496 Oct  9 15:39 integration.sh
+-rw-r--r--. 1 <user> <user> 5637 Oct  9 15:38 lifecycle.lua
 filereadable nonexistent: 0
 readable via uv: nil
-expand: /var/home/sp4aceman/vsc/nvimcp/tests/.stop
+expand: <home>/vsc/nvimcp/tests/.stop
 exit: 0
 
 ```
@@ -3106,7 +3066,7 @@ S7 loop
 S8 done n=0
 ```
 
-Timing note: the run finished within 6s. n=0. But condition uses `not filereadable(root.."/tests/.stop")`. Root in dbg run = getcwd() = /var/home/sp4aceman/vsc/nvimcp — same.
+Timing note: the run finished within 6s. n=0. But condition uses `not filereadable(root.."/tests/.stop")`. Root in dbg run = getcwd() = <home>/vsc/nvimcp — same.
 
 Unless in the dbg run, tests/.stop existed then! Because previous integration.sh trap created it; and my command began with `rm -f tests/.stop tests/.boot.sock`... but hmm, did I actually include rm at that run? Yes: `rm -f tests/.stop tests/.boot.sock; timeout 6 nvim...`.
 
@@ -3139,7 +3099,7 @@ Let me just re-run the exact same dbg command again fresh and observe.
 ```json
 {
   "command": "cat > tests/dbg.lua <<'EOF'\nlocal root = vim.fn.getcwd()\nlocal n = 0\nlocal t0 = vim.uv.now()\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\n  if n > 20 then break end\nend\nprint((\"loop exited n=%d elapsedms=%d exists=%s\"):format(n, vim.uv.now() - t0, tostring(vim.uv.fs_stat(root .. \"/tests/.stop\") ~= nil)))\nEOF\nrm -f tests/.stop; timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3174,7 +3134,7 @@ Test filereadable directly inside a file-run script vs stdin. Also test with pla
 ```json
 {
   "command": "cat > tests/dbg.lua <<'EOF'\nlocal p = vim.fn.getcwd() .. \"/tests/.stop\"\nprint(\"direct: \" .. vim.fn.filereadable(p))\nprint(\"not: \" .. tostring(not vim.fn.filereadable(p)))\nlocal n = 0\nwhile not vim.fn.filereadable(p) do\n  n = n + 1\n  vim.wait(200)\n  if n > 5 then break end\nend\nprint((\"loop exited n=%d\"):format(n))\nEOF\nrm -f tests/.stop; timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"; rm tests/dbg.lua",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3221,7 +3181,7 @@ Found it — classic Lua truthiness bug in my test fixture: `vim.fn.filereadable
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/boot.lua",
   "newString": "while vim.fn.filereadable(root .. \"/tests/.stop\") == 0 do\n\tvim.wait(200)\nend",
   "oldString": "while not vim.fn.filereadable(root .. \"/tests/.stop\") do\n\tvim.wait(200)\nend"
 }
@@ -3243,7 +3203,7 @@ Edit applied successfully.
 {
   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
   "timeout": 90000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3335,7 +3295,7 @@ The RPC plumbing works (the "edit visible" check read real buffer contents) — 
 ```json
 {
   "content": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\n\nfail=0\ncheck() {\n\tif [ \"$1\" = \"$2\" ]; then\n\t\techo \"PASS $3\"\n\telse\n\t\techo \"FAIL $3: got '$1' want '$2'\"\n\t\tfail=1\n\tfi\n}\n\nNVIM=$(command -v nvim)\nQ=\"'\"\n\"$NVIM\" --headless -l tests/boot.lua &\nbootpid=$!\ntrap 'touch tests/.stop; wait \"$bootpid\" 2>/dev/null || true' EXIT\n\nfor _ in $(seq 1 50); do\n\t[ -s tests/.boot.sock ] && break\n\tsleep 0.2\ndone\nSOCK=$(cat tests/.boot.sock)\necho \"target socket: $SOCK\"\n\nN() {\n\t\"$NVIM\" --server \"$SOCK\" --remote-expr \"$1\"\n}\n\ncheck \"$(N \"luaeval(\\\"tostring(vim.tbl_count(require(${Q}nvimcp.tools${Q}).list()) >= 10)\\\")\")\" \\\n\t\"true\" \"cross-process: tools/list\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_read${Q}, arguments={}}).result.lines[1])\\\")\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}) == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true\n\ncheck \"$(N \"luaeval(\\\"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1] eq ${Q}edited over rpc${Q} ? ${Q}yes${Q} : ${Q}no${Q}\\\")\")\" \\\n\t\"no\" \"placeholder-never-matches\" || true\n\nresult1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")\ncheck \"$result1\" \"edited over rpc\" \"cross-process: edit visible\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=1, end_line=1, text=${Q}x${Q}}}) ~= nil)\\\")\")\" \\\n\t\"true\" \"cross-process: force guard\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}nonexistent${Q}).error ~= nil)\\\")\")\" \\\n\t\"true\" \"cross-process: unknown method\" || true\n\ncheck \"$(N \"luaeval(\\\"require(${Q}nvimcp.server${Q}).socket_path()\\\")\")\" \\\n\t\"$SOCK\" \"cross-process: socket path matches\" || true\n\necho done > tests/.stop\nwait \"$bootpid\" 2>/dev/null || true\ntrap - EXIT\n\nexit $fail\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh"
+  "filePath": "<home>/vsc/nvimcp/tests/integration.sh"
 }
 ```
 
@@ -3357,7 +3317,7 @@ I left a weird placeholder check ("placeholder-never-matches" that I actually ex
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+  "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
   "newString": "result1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")",
   "oldString": "check \"$(N \"luaeval(\\\"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1] eq ${Q}edited over rpc${Q} ? ${Q}yes${Q} : ${Q}no${Q}\\\")\")\" \\\n\t\"no\" \"placeholder-never-matches\" || true\n\nresult1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")"
 }
@@ -3379,7 +3339,7 @@ Edit applied successfully.
 {
   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
   "timeout": 90000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3417,7 +3377,7 @@ The edit was refused because the scratch buffer is `modified` from boot setup. F
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/boot.lua",
   "newString": "local buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nvim.bo[buf].modified = false",
   "oldString": "local buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)"
 }
@@ -3439,7 +3399,7 @@ Edit applied successfully.
 {
   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\" && nvim --headless -l tests/lifecycle.lua >/dev/null 2>&1; echo \"unit exit: $?\"",
   "timeout": 90000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3476,7 +3436,7 @@ The edit actually succeeded — my check was backwards (success returns `{result
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+  "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
   "newString": "check \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}).error == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true",
   "oldString": "check \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}) == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true"
 }
@@ -3498,7 +3458,7 @@ Edit applied successfully.
 {
   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
   "timeout": 90000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3535,7 +3495,7 @@ All tests pass. Now the README to round out the repo:
 ```json
 {
   "content": "# nvimcp\n\nMCP (Model Context Protocol) server for Neovim, shipped as a Neovim plugin.\nExposes your live nvim session — buffers and LSP state — to any MCP client\n(opencode, Claude Code, Claude Desktop, Cursor, ...).\n\nDesign: all tool logic lives inside the nvim session as a Lua plugin; a thin\nzero-dependency stdio proxy (phase 2) bridges any MCP client to it over\nNeovim's own RPC socket. No `eval`-style escape hatch — clients call named,\nfixed tools with JSON arguments only.\n\n## Status\n\n**Phase 1 (this release):** in-nvim server + buffer/LSP tools.\nPhase 2 adds the stdio proxy + client configs; phase 3 adds terminal\nintegration (via [nvimterminals](https://github.com/sp4aCemAn/nvimterminals))\nwith in-nvim command approval.\n\n## Requirements\n\n- Neovim 0.12+\n\n## Install\n\nWith lazy.nvim:\n\n```lua\n{\n\t\"sp4aCemAn/nvimcp\",\n\tconfig = function()\n\t\trequire(\"nvimcp\").setup({})\n\tend,\n}\n```\n\nBy default the server starts automatically (`autostart = true`).\n\n## Commands\n\n- `:NvimcpStart` — start the server\n- `:NvimcpStop` — stop it\n- `:NvimcpStatus` — floating status pane (socket path, session file, tool list)\n\n## Config\n\n```lua\nrequire(\"nvimcp\").setup({})\n-- defaults:\n{\n\tautostart = true,            -- start server on load\n\tstart_if = nil,              -- function():boolean to suppress autostart\n\tsocket_dir = nil,            -- default: $XDG_RUNTIME_DIR-equivalent (stdpath(\"run\"))/nvimcp\n\twrite_sessions = true,       -- maintain sessions.json for client discovery\n\trate_limit = { calls = 10, window = 5 }, -- tool calls per window (seconds); nil disables\n\tscrub_secrets = true,        -- redact keys/tokens in tool output\n\tmax_output_lines = 500,      -- cap on lines returned per tool call\n\tallow_edit = true,           -- register buffer_edit; false = read-only server\n\tdisable = {},                -- tool names to unregister, e.g. { \"buffer_edit\" }\n\tterminals = {                -- reserved for phase 3\n\t\tenabled = false,\n\t\tapprove = true,\n\t},\n}\n```\n\nProof-vault mode (read-only, for untrusted codebases):\n\n```lua\n{ allow_edit = false }\n```\n\n## Tools\n\nBuffers:\n\n- `buffer_list` — loaded buffers (id, path, filetype, modified, buftype)\n- `buffer_info` — detailed info for a buffer incl. cursor and diagnostics counts\n- `buffer_read` — read lines (ranged); output always scrubbed + truncated\n- `buffer_edit` — replace a line range; refuses modified buffers unless `force=true`\n- `buffer_search` — literal string search (or Lua pattern with `regex=true`)\n\nLSP:\n\n- `lsp_clients` — clients attached to a buffer\n- `lsp_diagnostics` — diagnostics for a buffer or all buffers (sorted by path/line)\n- `lsp_definition` / `lsp_references` / `lsp_hover` — position-based LSP requests\n  (default to the cursor position of the target buffer, so editor state can\n  steer the AI's queries)\n\n## Security\n\n- Communication happens over a user-owned Unix socket at\n  `$XDG_RUNTIME_DIR/nvimcp/nvimcp-<pid>.sock` (mode 600). No TCP listening.\n- Tool handlers are fixed Lua functions; the client sends arguments, never code.\n- All buffer content is scrubbed (AWS/GCP keys, bearer tokens, `password=`-style\n  assignments, long hex/base64 blobs) before it leaves the session, and capped\n  by `max_output_lines`.\n- ✱Terminal tools (phase 3) additionally require per-terminal allowlists on the\n  nvimterminals side and an in-nvim yes/no approval per command.\n\n## Running the tests\n\n```sh\nnvim --headless -l tests/lifecycle.lua   # unit + tool behavior (exit 0 = pass)\n./tests/integration.sh                   # cross-process round-trip over the socket\n```\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md"
+  "filePath": "<home>/vsc/nvimcp/README.md"
 }
 ```
 
@@ -3559,7 +3519,7 @@ Wrote file successfully.
 
 **Output:**
 ```
-/var/home/sp4aceman/vsc/nvimcp:
+<home>/vsc/nvimcp:
 LICENSE
 lua
 plugin
@@ -3567,10 +3527,10 @@ README.md
 session-ses_eded.md
 tests
 
-/var/home/sp4aceman/vsc/nvimcp/lua:
+<home>/vsc/nvimcp/lua:
 nvimcp
 
-/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp:
+<home>/vsc/nvimcp/lua/nvimcp:
 config.lua
 init.lua
 sanitize.lua
@@ -3578,14 +3538,14 @@ server.lua
 tools
 tools.lua
 
-/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools:
+<home>/vsc/nvimcp/lua/nvimcp/tools:
 buffer.lua
 lsp.lua
 
-/var/home/sp4aceman/vsc/nvimcp/plugin:
+<home>/vsc/nvimcp/plugin:
 nvimcp.lua
 
-/var/home/sp4aceman/vsc/nvimcp/tests:
+<home>/vsc/nvimcp/tests:
 boot.lua
 integration.sh
 lifecycle.lua
@@ -3724,7 +3684,7 @@ There's a stray "session-ses_eded.md" — probably user session notes (from open
 {
   "command": "pgrep -af \"headless -l tests\" || true; rm -f tests/.stop tests/.boot.sock tests/dbg.lua; nvim --headless -l tests/lifecycle.lua 2>&1 | tail -3 && ./tests/integration.sh 2>&1 | tail -9",
   "timeout": 90000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -3846,18 +3806,18 @@ Click to expand
 ✱Glob "**/chats/**" 
 + Thought: 301ms
 $ find ~/.local/share/opencode/storage -type f | head -50
-/var/home/sp4aceman/.local/share/opencode/storage/migration
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_10a3f0cd4ffeDfur7RPOrVtUq7.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_128d85ebfffeME4njRZ6BmmOff.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0d7458746ffefvKc0JG7QNhkeG.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0e19a2efeffeq1Fs6OI1DXjUD3.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0bc9d87cdffetgcIrrGwWQR5tJ.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0aca388b0ffedUz2XAOv95ntEH.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_ffb4f84d7ffeE85T0QQqmo3H9h.json
-/var/home/sp4aceman/.local/share/ope…
+<home>/.local/share/opencode/storage/migration
+<home>/.local/share/opencode/storage/session_diff/ses_10a3f0cd4ffeDfur7RPOrVtUq7.json
+<home>/.local/share/opencode/storage/session_diff/ses_128d85ebfffeME4njRZ6BmmOff.json
+<home>/.local/share/opencode/storage/session_diff/ses_0d7458746ffefvKc0JG7QNhkeG.json
+<home>/.local/share/opencode/storage/session_diff/ses_0e19a2efeffeq1Fs6OI1DXjUD3.json
+<home>/.local/share/opencode/storage/session_diff/ses_0bc9d87cdffetgcIrrGwWQR5tJ.json
+<home>/.local/share/opencode/storage/session_diff/ses_0aca388b0ffedUz2XAOv95ntEH.json
+<home>/.local/share/opencode/storage/session_diff/ses_ffb4f84d7ffeE85T0QQqmo3H9h.json
+<home>/.local/share/ope…
 Click to expand
 + Thought: 842ms
-$ ls /var/home/sp4aceman/vsc/nvimcp
+$ ls <home>/vsc/nvimcp
 LICENSE
 lua
 opencodechats
@@ -3865,8 +3825,8 @@ plugin
 README.md
 tests
 $ find ~/.local/share/opencode/storage -type d
-/var/home/sp4aceman/.local/share/opencode/storage
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff
+<home>/.local/share/opencode/storage
+<home>/.local/share/opencode/storage/session_diff
 + Thought: 353ms
 $ find opencodechats -type f | head -30 && echo --- && find lua plugin tests -type f | head -50
 opencodechats/session-ses_eded.md
@@ -4000,9 +3960,9 @@ local arr = {{name="a"},{name="b"}}
 print("tbl_keys of array:", table.concat(vim.tbl_keys(arr), ","))
 EOF
 echo "=== status-without-setup test ==="
-nvim --headless -u NONE -c "set rtp+=/var/home/sp4aceman/vsc/nvimcp" -c "NvimcpStatus" -c "qa!" 2>&1 | head -5
+nvim --headless -u NONE -c "set rtp+=<home>/vsc/nvimcp" -c "NvimcpStatus" -c "qa!" 2>&1 | head -5
 echo "=== rpc-without-setup (config.options empty) ==="
-nvim --headless -u NONE -c 'set rtp+=/var/home/sp4aceman/vsc/nvimcp' -c 'lua print(vim.inspect(require("nvimcp.server").rpc("list_tools", {})))' -c 'qa!' 2>&1 | head -5
+nvim --headless -u NONE -c 'set rtp+=<home>/vsc/nvimcp' -c 'lua print(vim.inspect(require("nvimcp.server").rpc("list_tools", {})))' -c 'qa!' 2>&1 | head -5
 AWS bare key match: nil
 GCP bare key match: nil
 tbl_keys of array: 1,2
@@ -4023,11 +3983,11 @@ Confirmed:
 2. vim.tbl_keys in M.status() ends up concatenating the indices "1,2,3..." rather than the tool names → the tools line in :NvimcpStatus shows numbers.
 3. -u NONE doesn't source plugins after rtp+= — so no command; this was an artifact of my own test harness, not an actual bug. Use after plugins? Instead, test the no-setup path directly via require of tools.list.
 $ echo "=== tools.list() without setup() (config.options={}) ==="
-nvim --headless -u NONE -c 'lua vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp"); print(vim.inspect(pcall(function() return #require("nvimcp.tools").list() end)))' -c 'qa!' 2>&1
+nvim --headless -u NONE -c 'lua vim.opt.rtp:append("<home>/vsc/nvimcp"); print(vim.inspect(pcall(function() return #require("nvimcp.tools").list() end)))' -c 'qa!' 2>&1
 echo "=== status() output (post-setup) ==="
-nvim --headless -u NONE -c 'lua vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp"); require("nvimcp").setup({autostart=false}); print(table.concat(require("nvimcp").status(), " | "))' -c 'qa!' 2>&1
+nvim --headless -u NONE -c 'lua vim.opt.rtp:append("<home>/vsc/nvimcp"); require("nvimcp").setup({autostart=false}); print(table.concat(require("nvimcp").status(), " | "))' -c 'qa!' 2>&1
 echo "=== lsp content_text upvalue scope check ==="
-nvim --headless -u NONE -c 'lua vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp"); require("nvimcp").setup({autostart=false}); local t=require("nvimcp.tools"); local r,e = t.call("lsp_hover",{buffer_id=0}); print("hover err:", tostring(e))' -c 'qa!' 2>&1
+nvim --headless -u NONE -c 'lua vim.opt.rtp:append("<home>/vsc/nvimcp"); require("nvimcp").setup({autostart=false}); local t=require("nvimcp.tools"); local r,e = t.call("lsp_hover",{buffer_id=0}); print("hover err:", tostring(e))' -c 'qa!' 2>&1
 === tools.list() without setup() (config.options={}) ===
 false=== status() output (post-setup) ===
 nvimcp (Neovim MCP), nvim 0.12.5 | running: false | socket: (not started) | tools: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10=== lsp content_text upvalue scope check ===
@@ -4041,11 +4001,11 @@ I need to investigate this further. Let me confirm the details.
 
 Let's grab the actual error message for #1, run the existing tests, and confirm that the suite is still green.
 $ echo "=== error detail without setup ==="
-nvim --headless -u NONE -c 'lua vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp"); local ok,err = pcall(function() return require("nvimcp.tools").list() end); print("ERR:", tostring(err))' -c 'qa!' 2>&1
+nvim --headless -u NONE -c 'lua vim.opt.rtp:append("<home>/vsc/nvimcp"); local ok,err = pcall(function() return require("nvimcp.tools").list() end); print("ERR:", tostring(err))' -c 'qa!' 2>&1
 echo "=== simulate lsp handler with content (upvalue bug) ==="
 nvim --headless -u NONE -c 'lua
-vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp")
-local src = io.open("/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"):read("a")
+vim.opt.rtp:append("<home>/vsc/nvimcp")
+local src = io.open("<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"):read("a")
 local chunk = loadstring or load
 local fn = chunk(src)
 local m = fn()
@@ -4053,7 +4013,7 @@ local m = fn()
 echo "=== run unit + integration suites ==="
 nvim --headless -l tests/lifecycle.lua 2>&1 | tail -2 && rm -f tests/.stop tests/.boot.sock && ./tests/integration.sh 2>&1 | tail -9; echo "exit: $?"; rm -f tests/.stop tests/.boot.sock
 === error detail without setup ===
-ERR: /var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua:19: attempt to index field 'terminals' (a nil value)=== simulate lsp handler with content (upvalue bug) ===
+ERR: <home>/vsc/nvimcp/lua/nvimcp/tools.lua:19: attempt to index field 'terminals' (a nil value)=== simulate lsp handler with content (upvalue bug) ===
 === run unit + integration suites ===
 PASS socket removed
 nvimcp tests: all passed
@@ -4099,7 +4059,7 @@ Also the unused third parameter in location_item's line_at(path, range.start.lin
 
 Let me verify the append behavior of buffer_edit with an end_line exceeding the line count.
 $ nvim --headless -u NONE -c 'lua
-vim.opt.rtp:append("/var/home/sp4aceman/vsc/nvimcp")
+vim.opt.rtp:append("<home>/vsc/nvimcp")
 require("nvimcp").setup({autostart=false})
 local b = vim.api.nvim_create_buf(false,true)
 vim.api.nvim_buf_set_lines(b,0,-1,false,{"one","two"})
@@ -4611,7 +4571,7 @@ Both reviews converge on 5 real bugs + a batch of smaller issues. All verified m
 ```json
 {
   "content": "local config = require(\"nvimcp.config\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal REQ_TIMEOUT = 2000\nlocal MAX_LOCATIONS = 100\nlocal MAX_DIAGNOSTICS = 200\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function position_of(bid, line, character)\n\tif line and character then\n\t\treturn { line = math.max(0, line - 1), character = math.max(0, character) }\n\tend\n\tlocal win = vim.fn.bufwinid(bid)\n\tif win ~= -1 then\n\t\tlocal cur = vim.api.nvim_win_get_cursor(win)\n\t\treturn { line = cur[1] - 1, character = cur[2] }\n\tend\n\treturn { line = 0, character = 0 }\nend\n\nlocal function as_array(v)\n\tif type(v) ~= \"table\" then\n\t\treturn {}\n\tend\n\tif v[1] ~= nil then\n\t\treturn v\n\tend\n\treturn { v }\nend\n\nlocal function request_sync(bid, method, params)\n\tlocal res = vim.lsp.buf_request_sync(bid, method, params, REQ_TIMEOUT)\n\tif not res then\n\t\treturn {}\n\tend\n\tlocal flat = {}\n\tfor _, client_res in pairs(res) do\n\t\tif client_res and client_res.result then\n\t\t\ttable.insert(flat, client_res.result)\n\t\tend\n\tend\n\treturn flat\nend\n\nlocal function line_at(path, zero_line)\n\tlocal path_bufnr = vim.fn.bufnr(path)\n\tif path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then\n\t\treturn vim.api.nvim_buf_get_lines(path_bufnr, zero_line, zero_line + 1, false)[1] or \"\"\n\tend\n\tlocal ok, lines = pcall(vim.fn.readfile, path, \"\", zero_line + 1)\n\tif ok and type(lines) == \"table\" and lines[zero_line + 1] then\n\t\treturn lines[zero_line + 1]\n\tend\n\treturn \"\"\nend\n\nlocal function location_item(item)\n\tlocal uri = item.uri or item.targetUri\n\tif not uri then\n\t\treturn nil\n\tend\n\tlocal range = item.range or item.targetSelectionRange\n\tif not range then\n\t\treturn nil\n\tend\n\tlocal path = vim.uri_to_fname(uri)\n\treturn {\n\t\tpath = path,\n\t\tline = range.start.line + 1,\n\t\tcharacter = range.start.character,\n\t\ttext = sanitize.scrub(line_at(path, range.start.line)),\n\t}\nend\n\nlocal function flatten_locations(result)\n\tlocal out = {}\n\tfor _, r in ipairs(as_array(result)) do\n\t\tfor _, item in ipairs(as_array(r)) do\n\t\t\t-- Location {uri, range} or LocationLink {targetUri, targetSelectionRange}\n\t\t\tlocal loc = location_item(item)\n\t\t\tif loc then\n\t\t\t\ttable.insert(out, loc)\n\t\t\tend\n\t\tend\n\tend\n\treturn out\nend\n\nlocal function content_text(contents)\n\tif type(contents) == \"string\" then\n\t\treturn contents\n\tend\n\tif type(contents) == \"table\" then\n\t\tif contents.value then\n\t\t\treturn contents.value\n\t\tend\n\t\tlocal parts = {}\n\t\tfor _, c in ipairs(contents) do\n\t\t\tif type(c) == \"string\" then\n\t\t\t\ttable.insert(parts, c)\n\t\t\telseif type(c) == \"table\" and c.value then\n\t\t\t\ttable.insert(parts, c.value)\n\t\t\tend\n\t\tend\n\t\treturn table.concat(parts, \"\\n\")\n\tend\n\treturn vim.inspect(contents)\nend\n\nlocal function register_lsp_clients()\n\ttools.register({\n\t\tname = \"lsp_clients\",\n\t\tdescription = \"List LSP clients attached to a buffer (or all active clients).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal opts = {}\n\t\t\tif args and args.buffer_id then\n\t\t\t\topts.bufnr = bufnr_for(args.buffer_id)\n\t\t\tend\n\t\t\tlocal out = {}\n\t\t\tfor _, c in ipairs(vim.lsp.get_clients(opts)) do\n\t\t\t\tlocal cfg = c.config or {}\n\t\t\t\ttable.insert(out, {\n\t\t\t\t\tid = c.id,\n\t\t\t\t\tname = c.name,\n\t\t\t\t\troot_dir = cfg.root_dir,\n\t\t\t\t\tfiletypes = cfg.filetypes,\n\t\t\t\t\tattached_buffers = vim.tbl_keys(c.attached_buffers or {}),\n\t\t\t\t})\n\t\t\tend\n\t\t\treturn { clients = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_diagnostics()\n\ttools.register({\n\t\tname = \"lsp_diagnostics\",\n\t\tdescription = \"Get diagnostics (from LSP and other sources) for a buffer (or all buffers) via vim.diagnostic. severity_max: 1=errors only, 2=errors+warnings, 3=+info, 4=+hints (default).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to all buffers\" },\n\t\t\t\tseverity_max = {\n\t\t\t\t\ttype = \"integer\",\n\t\t\t\t\tdescription = \"Include diagnostics down to this severity (1 error, 2 warning, 3 info, 4 hint; default 4)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal opts = {}\n\t\t\tif args.severity_max then\n\t\t\t\topts.severity = { max = args.severity_max }\n\t\t\tend\n\t\t\tlocal bufs = args.buffer_id and { bufnr_for(args.buffer_id) } or vim.api.nvim_list_bufs()\n\t\t\tlocal out = {}\n\t\t\tfor _, bid in ipairs(bufs) do\n\t\t\t\tif bid == 0 or vim.api.nvim_buf_is_valid(bid) then\n\t\t\t\t\tfor _, d in ipairs(vim.diagnostic.get(bid, opts)) do\n\t\t\t\t\t\ttable.insert(out, {\n\t\t\t\t\t\t\tbuffer_id = d.bufnr,\n\t\t\t\t\t\t\tpath = vim.api.nvim_buf_get_name(d.bufnr),\n\t\t\t\t\t\t\tline = d.lnum + 1,\n\t\t\t\t\t\t\tcol = d.col + 1,\n\t\t\t\t\t\t\tseverity = vim.diagnostic.severity[d.severity] or d.severity,\n\t\t\t\t\t\t\tmessage = sanitize.scrub(d.message),\n\t\t\t\t\t\t\tsource = d.source,\n\t\t\t\t\t\t\tcode = d.code,\n\t\t\t\t\t\t})\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\ttable.sort(out, function(a, b)\n\t\t\t\tif a.path ~= b.path then\n\t\t\t\t\treturn a.path < b.path\n\t\t\t\tend\n\t\t\t\tif a.line ~= b.line then\n\t\t\t\t\treturn a.line < b.line\n\t\t\t\tend\n\t\t\t\treturn (a.col or 0) < (b.col or 0)\n\t\t\tend)\n\t\t\tlocal total = #out\n\t\t\tlocal truncated = total > MAX_DIAGNOSTICS\n\t\t\tif truncated then\n\t\t\t\tout = vim.list_slice(out, 1, MAX_DIAGNOSTICS)\n\t\t\tend\n\t\t\treturn { diagnostics = out, count = total, truncated = truncated }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_definition()\n\ttools.register({\n\t\tname = \"lsp_definition\",\n\t\tdescription = \"Go to definition of the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t}\n\t\t\tlocal out = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/definition\", params)) do\n\t\t\t\tvim.list_extend(out, flatten_locations(result))\n\t\t\t\tif #out >= MAX_LOCATIONS then\n\t\t\t\t\tbreak\n\t\t\t\tend\n\t\t\tend\n\t\t\tlocal truncated = #out > MAX_LOCATIONS\n\t\t\tif truncated then\n\t\t\t\tout = vim.list_slice(out, 1, MAX_LOCATIONS)\n\t\t\tend\n\t\t\treturn { definitions = out, count = #out, truncated = truncated }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_references()\n\ttools.register({\n\t\tname = \"lsp_references\",\n\t\tdescription = \"List references to the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t\tinclude_declaration = { type = \"boolean\", description = \"Include the declaration itself (default false)\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t\tcontext = { includeDeclaration = (args.include_declaration or false) },\n\t\t\t}\n\t\t\tlocal out = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/references\", params)) do\n\t\t\t\tvim.list_extend(out, flatten_locations(result))\n\t\t\t\tif #out >= MAX_LOCATIONS then\n\t\t\t\t\tbreak\n\t\t\t\tend\n\t\t\tend\n\t\t\tlocal truncated = #out > MAX_LOCATIONS\n\t\t\tif truncated then\n\t\t\t\tout = vim.list_slice(out, 1, MAX_LOCATIONS)\n\t\t\tend\n\t\t\treturn { references = out, count = #out, truncated = truncated }\n\t\tend,\n\t})\nend\n\nlocal function register_lsp_hover()\n\ttools.register({\n\t\tname = \"lsp_hover\",\n\t\tdescription = \"Hover info (docs/type signature) for the symbol under a buffer position, via the active LSP.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tline = { type = \"integer\", description = \"1-based line, defaults to cursor line\" },\n\t\t\t\tcharacter = { type = \"integer\", description = \"0-based column, defaults to cursor column\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal params = {\n\t\t\t\ttextDocument = { uri = vim.uri_from_bufnr(bid) },\n\t\t\t\tposition = position_of(bid, args.line, args.character),\n\t\t\t}\n\t\t\tlocal hovers = {}\n\t\t\tfor _, result in ipairs(request_sync(bid, \"textDocument/hover\", params)) do\n\t\t\t\tif result and result.contents then\n\t\t\t\t\ttable.insert(hovers, sanitize.scrub(content_text(result.contents)))\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { hover = table.concat(hovers, \"\\n---\\n\"), found = #hovers > 0 }\n\t\tend,\n\t})\nend\n\nfunction M.register()\n\tregister_lsp_clients()\n\tregister_lsp_diagnostics()\n\tregister_lsp_definition()\n\tregister_lsp_references()\n\tregister_lsp_hover()\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 }
 ```
 
@@ -4630,7 +4590,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local M = {}\n\nlocal patterns = {\n\t-- Bare keys / tokens (Lua patterns: use + quantifier, not {n})\n\t\"AKIA[0-9A-Z]+\",      -- AWS access key id\n\t\"AIza[0-9A-Za-z%-_]+\", -- Google API key\n\t\"g[pousr]_%w+%-?\",    -- GitHub tokens (ghp_ gho_ ghu_ ghs_ ghr_)\n\t\"github_pat_%w+\",     -- GitHub fine-grained PAT\n\t\"sk%-%w+\",            -- OpenAI/Anthropic style secret keys\n\t\"xox[baprs]%-%w+\",    -- Slack tokens\n\t\"[Bb]earer%s+[A-Za-z0-9%-%._~+/]+=*\",\n\tstring.rep(\"%x\", 64) .. \"+\", -- long hex (64+)\n}\n\nlocal keyvals = {\n\t\"api[_-]?key\",\n\t\"apikey\",\n\t\"secret\",\n\t\"token\",\n\t\"password\",\n\t\"passwd\",\n\t\"authorization\",\n}\n\nfor _, k in ipairs(keyvals) do\n\ttable.insert(patterns, k .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():gsub(\"%-\", \"%%-\") .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():sub(1, 1) .. k:sub(2) .. \"%s*[=:>%s]%s*%S+\")\nend\n\nfunction M.scrub(s)\n\tif type(s) ~= \"string\" then\n\t\treturn s\n\tend\n\tlocal out = s\n\tfor _, p in ipairs(patterns) do\n\t\tout = out:gsub(p, \"[REDACTED]\")\n\tend\n\tout = out:gsub(string.rep(\"[A-Za-z0-9+/]\", 40) .. \"=*\", \"[REDACTED]\")\n\treturn out\nend\n\nfunction M.scrub_lines(lines)\n\tlocal out = {}\n\tfor i, l in ipairs(lines) do\n\t\tout[i] = M.scrub(l)\n\tend\n\treturn out\nend\n\n-- Truncate an array-like table of items; never mixes notice strings into data --\n-- instead return truncated as a separate flag so callers can report it.\nfunction M.truncate_table(items, max)\n\tlocal total = #items\n\tlocal truncated = total > max\n\tlocal out = vim.list_slice(items, 1, math.max(0, max))\n\treturn out, total, truncated\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua"
 }
 ```
 
@@ -4666,7 +4626,7 @@ Fix the %-? leftover → simpler. Then config.lua, init.lua, tools.lua, buffer.l
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua",
   "newString": "\t\"g[pousr]_%w+\",       -- GitHub tokens (ghp_ gho_ ghu_ ghs_ ghr_)",
   "oldString": "\t\"g[pousr]_%w+%-?\",    -- GitHub tokens (ghp_ gho_ ghu_ ghs_ ghr_)"
 }
@@ -4687,7 +4647,7 @@ Edit applied successfully.
 ```json
 {
   "content": "local M = {}\n\nlocal defaults = {\n\tautostart = true,\n\tstart_if = nil,\n\tsocket_dir = nil,\n\twrite_sessions = true,\n\trate_limit = { calls = 10, window = 5 },\n\tmax_output_lines = 500,\n\tallow_edit = true,\n\tdisable = {},\n\tterminals = {\n\t\tenabled = false,\n\t\tapprove = true,\n\t},\n}\n\n-- Initialize with defaults so commands/tools work even before setup() runs\n-- (e.g. :NvimcpStatus launched before lazy runs config).\nM.options = vim.deepcopy(defaults)\n\nfunction M.setup(opts)\n\tM.options = vim.tbl_deep_extend(\"force\", vim.deepcopy(defaults), opts or {})\n\treturn M.options\nend\n\nfunction M.get(key)\n\treturn M.options[key]\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/config.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/config.lua"
 }
 ```
 
@@ -4702,7 +4662,7 @@ Wrote file successfully.
 ```json
 {
   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nM.registry = {}\nM.loaded = false\n\nfunction M.register(tool)\n\tassert(tool and tool.name and tool.handler and tool.inputSchema, \"invalid tool spec\")\n\tM.registry[tool.name] = tool\nend\n\nfunction M.load_builtins()\n\tif M.loaded then\n\t\treturn\n\tend\n\tM.loaded = true\n\tlocal buffer = require(\"nvimcp.tools.buffer\")\n\tbuffer.register_readonly()\n\tif config.options.allow_edit then\n\t\tbuffer.register_edit()\n\tend\n\trequire(\"nvimcp.tools.lsp\").register()\n\tif config.options.terminals.enabled then\n\t\trequire(\"nvimcp.tools.term\").register()\n\tend\nend\n\nfunction M.disabled(name)\n\treturn vim.list_contains(config.options.disable or {}, name)\nend\n\nfunction M.list()\n\tM.load_builtins()\n\tlocal out = {}\n\tfor _, tool in pairs(M.registry) do\n\t\tif not M.disabled(tool.name) then\n\t\t\ttable.insert(out, {\n\t\t\t\tname = tool.name,\n\t\t\t\tdescription = tool.description,\n\t\t\t\tinputSchema = tool.inputSchema,\n\t\t\t})\n\t\tend\n\tend\n\ttable.sort(out, function(a, b)\n\t\treturn a.name < b.name\n\tend)\n\treturn out\nend\n\nfunction M.call(name, args)\n\tM.load_builtins()\n\tlocal tool = M.registry[name]\n\tif not tool or M.disabled(name) then\n\t\treturn nil, \"unknown tool: \" .. tostring(name)\n\tend\n\tif args == nil then\n\t\targs = {}\n\tend\n\tif type(args) ~= \"table\" then\n\t\treturn nil, \"arguments must be an object\"\n\tend\n\tlocal ok, res = pcall(tool.handler, args)\n\tif not ok then\n\t\treturn nil, \"tool error: \" .. tostring(res)\n\tend\n\treturn res, nil\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools.lua"
 }
 ```
 
@@ -4723,7 +4683,7 @@ Now buffer.lua (guards, echo fix, split registration) and init.lua status fix:
 ```json
 {
   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal config = require(\"nvimcp.config\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function max_lines()\n\treturn config.options.max_output_lines or 500\nend\n\nlocal function buf_summary(bid)\n\tlocal buftype = vim.bo[bid].buftype\n\tlocal summary = {\n\t\tid = bid,\n\t\tname = vim.api.nvim_buf_get_name(bid),\n\t\tbuftype = buftype,\n\t\tfiletype = vim.bo[bid].filetype,\n\t\tmodified = vim.bo[bid].modified,\n\t\tline_count = vim.api.nvim_buf_line_count(bid),\n\t\tis_current = bid == vim.api.nvim_get_current_buf(),\n\t}\n\tif buftype == \"terminal\" then\n\t\tsummary.terminal = true\n\tend\n\treturn summary\nend\n\nlocal function register_buffer_list()\n\ttools.register({\n\t\tname = \"buffer_list\",\n\t\tdescription = \"List all loaded buffers with basic info (id, path, filetype, modified state, buftype). Terminal buffers are flagged with terminal=true.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tinclude_unlisted = {\n\t\t\t\t\ttype = \"boolean\",\n\t\t\t\t\tdescription = \"Include unlisted buffers (default false)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal out = {}\n\t\t\tfor _, bid in ipairs(vim.api.nvim_list_bufs()) do\n\t\t\t\tif vim.bo[bid].buflisted or (args and args.include_unlisted) then\n\t\t\t\t\ttable.insert(out, buf_summary(bid))\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { buffers = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_info()\n\ttools.register({\n\t\tname = \"buffer_info\",\n\t\tdescription = \"Detailed info about one buffer (current buffer by default): cursor position, window, filetype, diagnostics summary.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args and args.buffer_id)\n\t\t\tlocal info = buf_summary(bid)\n\t\t\tinfo.readonly = vim.bo[bid].readonly\n\t\t\tinfo.fixendofline = vim.bo[bid].fixendofline\n\t\t\tlocal win = vim.fn.bufwinid(bid)\n\t\t\tif win ~= -1 then\n\t\t\t\tlocal cursor = vim.api.nvim_win_get_cursor(win)\n\t\t\t\tinfo.cursor = { line = cursor[1], col = cursor[2] }\n\t\t\tend\n\t\t\tlocal diags = vim.diagnostic.get(bid)\n\t\t\tlocal counts = { error = 0, warn = 0, info = 0, hint = 0 }\n\t\t\tfor _, d in ipairs(diags) do\n\t\t\t\tlocal sev = vim.diagnostic.severity[d.severity] or tostring(d.severity)\n\t\t\t\tif counts[sev] then\n\t\t\t\t\tcounts[sev] = counts[sev] + 1\n\t\t\t\tend\n\t\t\tend\n\t\t\tinfo.diagnostics = counts\n\t\t\tinfo.hlsearch = vim.v.hlsearch == 1\n\t\t\treturn info\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_read()\n\ttools.register({\n\t\tname = \"buffer_read\",\n\t\tdescription = \"Read lines from a buffer (current by default). Output is always scrubbed for secrets and capped by the server's max_output_lines setting.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tstart_line = { type = \"integer\", description = \"1-based start line, defaults to 1\" },\n\t\t\t\tend_line = { type = \"integer\", description = \"1-based end line, defaults to last line\" },\n\t\t\t\tmax_lines = { type = \"integer\", description = \"Max lines returned (server caps at max_output_lines)\" },\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args and args.buffer_id)\n\t\t\tlocal total = vim.api.nvim_buf_line_count(bid)\n\t\t\tlocal start = math.max(1, args.start_line or 1)\n\t\t\tlocal stop = math.min(total, args.end_line or total)\n\t\t\tlocal cap = math.min(args.max_lines or max_lines(), max_lines())\n\t\t\tlocal lines = vim.api.nvim_buf_get_lines(bid, start - 1, stop, false)\n\t\t\tlines = sanitize.scrub_lines(lines)\n\t\t\tlocal out, _, truncated = sanitize.truncate_table(lines, cap)\n\t\t\treturn {\n\t\t\t\tbuffer_id = bid,\n\t\t\t\tname = vim.api.nvim_buf_get_name(bid),\n\t\t\t\ttotal_lines = total,\n\t\t\t\tline_range = { start = start, stop = stop },\n\t\t\t\tlines = out,\n\t\t\t\ttruncated = truncated,\n\t\t\t}\n\t\tend,\n\t})\nend\n\nfunction M.register_edit()\n\ttools.register({\n\t\tname = \"buffer_edit\",\n\t\tdescription = \"Replace a range of lines in a buffer. Refuses modified buffers unless force=true, and refused outright for readonly buffers unless force=true (non-modifiable buffers are never editable). Text is a string split on newlines. end_line may exceed the current line count to append.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tstart_line = { type = \"integer\", description = \"1-based first line to replace\" },\n\t\t\t\tend_line = { type = \"integer\", description = \"1-based last line to replace (inclusive); may exceed line count to append\" },\n\t\t\t\ttext = { type = \"string\", description = \"Replacement text; empty string deletes the range\" },\n\t\t\t\tforce = { type = \"boolean\", description = \"Allow editing a modified or readonly buffer (default false)\" },\n\t\t\t},\n\t\t\trequired = { \"start_line\", \"end_line\", \"text\" },\n\t\t},\n\t\thandler = function(args)\n\t\t\tif not config.options.allow_edit then\n\t\t\t\terror(\"buffer_edit disabled by nvimcp config (allow_edit=false)\")\n\t\t\tend\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tif not vim.bo[bid].modifiable then\n\t\t\t\terror(\"buffer is not modifiable\")\n\t\t\tend\n\t\t\tif vim.bo[bid].modified and not (args.force or false) then\n\t\t\t\terror(\"buffer has unsaved changes; pass force=true only if that is intended\")\n\t\t\tend\n\t\t\tif vim.bo[bid].readonly and not (args.force or false) then\n\t\t\t\terror(\"buffer is readonly; pass force=true only if that is intended\")\n\t\t\tend\n\t\t\tlocal total = vim.api.nvim_buf_line_count(bid)\n\t\t\tlocal start = math.max(0, args.start_line - 1)\n\t\t\tlocal stop = math.max(0, math.min(args.end_line, total))\n\t\t\tlocal lines = {}\n\t\t\tif args.text ~= \"\" then\n\t\t\t\tlines = vim.split(args.text, \"\\n\", { plain = true })\n\t\t\tend\n\t\t\tvim.api.nvim_buf_set_lines(bid, start, stop, false, lines)\n\t\t\treturn {\n\t\t\t\tbuffer_id = bid,\n\t\t\t\treplaced = { start = start + 1, stop = stop },\n\t\t\t\tline_count = vim.api.nvim_buf_line_count(bid),\n\t\t\t}\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_search()\n\ttools.register({\n\t\tname = \"buffer_search\",\n\t\tdescription = \"Search lines in a buffer. By default matches a literal string; set regex=true to use a Lua pattern (not regex).\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tbuffer_id = { type = \"integer\", description = \"Buffer id, defaults to current\" },\n\t\t\t\tquery = { type = \"string\", description = \"String to look for\" },\n\t\t\t\tregex = { type = \"boolean\", description = \"Treat query as a Lua pattern\" },\n\t\t\t},\n\t\t\trequired = { \"query\" },\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal bid = bufnr_for(args.buffer_id)\n\t\t\tlocal needle = args.query\n\t\t\tif not needle or needle == \"\" then\n\t\t\t\terror(\"query is empty\")\n\t\t\tend\n\t\t\tlocal literal = not (args.regex or false)\n\t\t\tlocal matches = {}\n\t\t\tfor i, line in ipairs(vim.api.nvim_buf_get_lines(bid, 0, -1, false)) do\n\t\t\t\tlocal ok, from = pcall(string.find, line, needle, 1, literal)\n\t\t\t\tif ok and from then\n\t\t\t\t\ttable.insert(matches, {\n\t\t\t\t\t\tline_number = i,\n\t\t\t\t\t\ttext = sanitize.scrub(line),\n\t\t\t\t\t})\n\t\t\t\t\tif #matches >= 200 then\n\t\t\t\t\t\tbreak\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { buffer_id = bid, matches = matches, count = #matches }\n\t\tend,\n\t})\nend\n\nfunction M.register_readonly()\n\tregister_buffer_list()\n\tregister_buffer_info()\n\tregister_buffer_read()\n\tregister_buffer_search()\nend\n\nreturn M\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
 }
 ```
 
@@ -4737,7 +4697,7 @@ Wrote file successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/init.lua",
   "newString": "\tlocal names = vim.tbl_map(function(t)\n\t\treturn t.name\n\tend, require(\"nvimcp.tools\").list())\n\ttable.insert(lines, \"tools: \" .. table.concat(names, \", \"))\n\treturn lines",
   "oldString": "\ttable.insert(lines, \"tools: \" .. table.concat(\n\t\tvim.tbl_keys(require(\"nvimcp.tools\").list()),\n\t\t\", \"\n\t))\n\treturn lines"
 }
@@ -4757,7 +4717,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/plugin/nvimcp.lua",
+  "filePath": "<home>/vsc/nvimcp/plugin/nvimcp.lua",
   "newString": "\tlocal buf = vim.api.nvim_create_buf(false, true)\n\tlocal width = 0\n\tfor _, l in ipairs(lines) do\n\t\twidth = math.max(width, #l)\n\tend\n\tvim.bo[buf].bufhidden = \"wipe\"\n\tvim.api.nvim_open_win(buf, true, {",
   "oldString": "\tlocal buf = vim.api.nvim_create_buf(false, true)\n\tlocal width = 0\n\tfor _, l in ipairs(lines) do\n\t\twidth = math.max(width, #l)\n\tend\n\tvim.bo[buf].bufhidden = \"wipe\"\n\tlocal win = vim.api.nvim_open_win(buf, true, {"
 }
@@ -4985,7 +4945,7 @@ Now the updated test suite covering all regression cases:
 ```json
 {
   "content": "local root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path\n\nlocal n_fail = 0\nlocal function fail(name, msg)\n\tvim.notify((\"FAIL %s: %s\"):format(name, msg), vim.log.levels.ERROR)\n\tn_fail = n_fail + 1\nend\nlocal function pass(name)\n\tvim.notify(\"PASS \" .. name, vim.log.levels.INFO)\nend\nlocal function ok(name, expr, msg)\n\tif expr then\n\t\tpass(name)\n\telse\n\t\tfail(name, msg or \"assertion failed\")\n\tend\nend\n\nlocal nvimcp = require(\"nvimcp\")\nlocal tools = require(\"nvimcp.tools\")\nlocal sanitize = require(\"nvimcp.sanitize\")\n\n-- works before setup() is ever called\nlocal ok_list, pretools = pcall(function()\n\treturn tools.list()\nend)\nok(\"tools list before setup\", ok_list and type(pretools) == \"table\" and #pretools >= 10, vim.inspect(ok_list))\n\n-- status() shows tool names, not indices\nlocal joined = table.concat(nvimcp.status(), \"\\n\")\nok(\"status lists tool names\", joined:match(\"tools: buffer_list\") ~= nil and joined:match(\"lsp_diagnostics\") ~= nil, vim.inspect(joined))\n\nnvimcp.setup({ autostart = false })\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.terminals.enabled == false)\n\n-- sanitization: bare keys, not just key=value context\nok(\"scrub bare aws key\", sanitize.scrub(\"value AKIAABCDEFGHIJKLMNOP here\"):match(\"AKIA\") == nil, sanitize.scrub(\"value AKIAABCDEFGHIJKLMNOP here\"))\nok(\"scrub bare gcp key\", sanitize.scrub(\"AIzaSyD1234567890abcdefghijklmnopqrstuv\"):match(\"AIza\") == nil, sanitize.scrub(\"AIzaSyD1234567890abcdefghijklmnopqrstuv\"))\nok(\"scrub hex run\", sanitize.scrub(string.rep(\"deadbeef\", 16)):match(\"REDACTED\") ~= nil)\nok(\"scrub gh token\", sanitize.scrub(\"gho_abcdefghij1234567890abcdefghij1234\"):match(\"gho_\") == nil, sanitize.scrub(\"gho_abcdefghij1234567890abcdefghij1234\"))\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nlocal perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms == \"rw-------\", \"perms \" .. perms)\nok(\"sessions file exists\", vim.uv.fs_stat(require(\"nvimcp.server\").sessions_path()) ~= nil)\n\nlocal listed = tools.list()\nok(\"tools listed\", #listed >= 10, \"only \" .. #listed)\nfor _, expected in ipairs({ \"buffer_list\", \"buffer_info\", \"buffer_read\", \"buffer_edit\", \"buffer_search\", \"lsp_clients\", \"lsp_diagnostics\", \"lsp_definition\", \"lsp_references\", \"lsp_hover\" }) do\n\tlocal found = false\n\tfor _, t in ipairs(listed) do\n\t\tif t.name == expected then found = true end\n\tend\n\tok(\"tool present: \" .. expected, found)\nend\n\nlocal scratch = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(scratch, 0, -1, false, {\n\t\"local api_key = 'AKIAABCDEFGHIJKLMNOP'\",\n\t\"local password = 'hunter2'\",\n\t\"... (+abc\",\n\t\"\",\n\t\"function M.foo()\",\n\t\"  return 'password = real-secret-value'\",\n\t\"end\",\n\t\"\",\n\t\"line with needle here\",\n\t\"another needle line\",\n})\nvim.api.nvim_buf_set_name(scratch, \"/tmp/nvimcp-test.lua\")\nvim.api.nvim_set_current_buf(scratch)\nvim.bo[scratch].filetype = \"lua\"\n\nlocal res\nres = select(1, tools.call(\"buffer_list\", {}))\nok(\"buffer_list finds scratch\", vim.iter(res.buffers):any(function(b) return b.id == scratch end))\n\nres = select(1, tools.call(\"buffer_info\", { buffer_id = scratch }))\nok(\"buffer_info\", res.cursor ~= nil and res.line_count == 10 and res.name == \"/tmp/nvimcp-test.lua\", vim.inspect({ c = res.cursor, l = res.line_count }))\n\nres = select(1, tools.call(\"buffer_read\", { buffer_id = scratch, start_line = 1, max_lines = 4 }))\nok(\"buffer_read scrub\", not res.lines[1]:match(\"AKIA\") and res.lines[1]:match(\"REDACTED\"), res.lines[1])\nok(\"buffer_read scrub keyval\", res.lines[2]:match(\"REDACTED\") ~= nil, res.lines[2])\nok(\"buffer_read truncated flag\", res.truncated == true, tostring(res.truncated))\n\nres = select(1, tools.call(\"buffer_read\", { buffer_id = scratch, start_line = 5, end_line = 5 }))\nok(\"buffer_read range\", res.lines[1] == \"function M.foo()\", res.lines[1])\n\nres = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"needle\" }))\nok(\"buffer_search literal\", res.count == 2 and res.matches[1].line_number == 9, \"count \" .. res.count)\n\nres = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\n-- edits\nvim.bo[scratch].modified = false\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", res ~= nil and vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", vim.inspect(vim.api.nvim_buf_get_lines(scratch, 7, 10, false)))\nok(\"buffer_edit replaced echo\", res.replaced.start == 9 and res.replaced.stop == 9 and res.line_count == 10, vim.inspect(res.replaced))\n\n-- append via end_line > line count\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 11, end_line = 20, text = \"appended via api\" }))\nok(\"buffer_edit append\", vim.api.nvim_buf_get_lines(scratch, -1, -1, false)[1] == \"appended via api\" and res.line_count == 11, vim.inspect(res))\n\n-- readonly / modifiable guards\nlocal b2 = vim.api.nvim_create_buf(false, false)\nvim.api.nvim_buf_set_lines(b2, 0, -1, false, { \"a\" })\nvim.bo[b2].modified = false\nvim.bo[b2].modifiable = false\nlocal _, err = tools.call(\"buffer_edit\", { buffer_id = b2, start_line = 1, end_line = 1, text = \"x\", force = true })\nok(\"buffer_edit modifiable guard\", err ~= nil and err:match(\"modifiable\"), tostring(err))\n\nvim.bo[scratch].readonly = true\nvim.bo[scratch].modified = false\n_, err = tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"y\" })\nok(\"buffer_edit readonly guard\", err ~= nil and err:match(\"readonly\"), tostring(err))\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"x\", force = true }))\nok(\"buffer_edit readonly force works\", res ~= nil, tostring(res))\nvim.bo[scratch].readonly = false\n\nvim.bo[scratch].modified = true\n_, err = tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"z\" })\nok(\"buffer_edit force guard\", err ~= nil and err:match(\"unsaved\"), tostring(err))\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 1, end_line = 1, text = \"x\", force = true }))\nok(\"buffer_edit force works\", res ~= nil)\n\n-- diagnostics severity filtering with real vim.diagnostic data\nlocal ns = vim.api.nvim_create_namespace(\"nvimcp_test_ns\")\nvim.diagnostic.set(ns, scratch, {\n\t{ lnum = 0, col = 0, message = \"one bad thing\", severity = vim.diagnostic.severity.ERROR },\n\t{ lnum = 1, col = 0, message = \"two bad thing\", severity = vim.diagnostic.severity.WARN },\n\t{ lnum = 2, col = 0, message = \"three bad thing\", severity = vim.diagnostic.severity.HINT },\n}, {})\nlocal d1 = select(1, tools.call(\"lsp_diagnostics\", { buffer_id = scratch, severity_max = 1 }))\nok(\"severity_max 1 errors only\", d1.count == 1 and d1.truncated == false and d1.diagnostics[1].severity == \"ERROR\" and #d1.diagnostics == 1, vim.inspect(d1))\nlocal d2 = select(1, tools.call(\"lsp_diagnostics\", { buffer_id = scratch, severity_max = 2 }))\nok(\"severity_max 2 err+warn\", d2.count == 2 and #d2.diagnostics == 2, vim.inspect(d2))\nlocal d4 = select(1, tools.call(\"lsp_diagnostics\", { buffer_id = scratch, severity_max = 4 }))\nok(\"severity_max 4 all\", d4.count == 3 and #d4.diagnostics == 3, vim.inspect(d4))\nok(\"diagnostics message scrubbed\", d1.diagnostics[1].message == \"one bad thing\", d1.diagnostics[1].message)\n\nres, err = tools.call(\"lsp_clients\", {})\nok(\"lsp_clients no error\", err == nil, tostring(err))\nok(\"lsp_clients empty is fine\", type(res) == \"table\")\n\nres, err = tools.call(\"lsp_diagnostics\", {})\nok(\"lsp_diagnostics no error\", err == nil, tostring(err))\n\n-- stub an attached LSP to regression-test hover/definition handlers\nlocal orig_req = vim.lsp.buf_request_sync\nlocal restore_req = function()\n\tvim.lsp.buf_request_sync = orig_req\nend\n\nvim.lsp.buf_request_sync = function()\n\treturn { { result = { contents = { value = \"docs for ApiKey with api_key = topsecretval\" } } } }\nend\nlocal h, herr = tools.call(\"lsp_hover\", {})\nrestore_req()\nok(\"hover via stubbed LSP\", herr == nil and h.hover ~= nil and h.hover:match(\"docs for ApiKey\") ~= nil and h.hover:match(\"REDACTED\") ~= nil, vim.inspect(h, herr))\n\nvim.lsp.buf_request_sync = function()\n\tlocal rng = { start = { line = 2, character = 4 }, endEnd = nil }\n\treturn { { result = { { uri = \"file:///tmp/nvimcp-nope.lua\", range = rng } } } }\nend\nlocal dfn, dferr = tools.call(\"lsp_definition\", {})\nrestore_req()\nok(\"definition via stubbed LSP\", dferr == nil and dfn.definitions[1] ~= nil and dfn.definitions[1].path == \"/tmp/nvimcp-nope.lua\" and dfn.definitions[1].line == 3, vim.inspect(dfn, dferr))\n\nlocal refs, rerr = nil, nil\nvim.lsp.buf_request_sync = function()\n\treturn { { result = {\n\t\t{ uri = \"file:///tmp/nvimcp-test.lua\", range = { start = { line = 0, character = 0 } } },\n\t\t{ uri = \"file:///tmp/nvimcp-test.lua\", range = { start = { line = 4, character = 0 } } },\n\t} } }\nend\nrefs, rerr = tools.call(\"lsp_references\", {})\nrestore_req()\nok(\"references via stubbed LSP\", rerr == nil and refs.count == 2 and refs.references[2].line == 5, vim.inspect(refs, rerr))\n\n-- rate limiting / dispatch\nrequire(\"nvimcp.config\").options.rate_limit = { calls = 2, window = 60 }\nlocal server = require(\"nvimcp.server\")\nserver.rpc(\"call_tool\", { name = \"buffer_list\" })\nserver.rpc(\"call_tool\", { name = \"buffer_list\" })\nres = server.rpc(\"call_tool\", { name = \"buffer_list\" })\nok(\"rate limit\", res.error ~= nil, vim.inspect(res))\nrequire(\"nvimcp.config\").options.rate_limit = { calls = 10, window = 5 }\n\nres = server.rpc(\" bogus \", {})\nok(\"unknown method\", res.error ~= nil)\n\nres = server.rpc(\"call_tool\", { name = \"nonexistent_tool\" })\nok(\"unknown tool\", res.error ~= nil)\n\n-- disable via config\nrequire(\"nvimcp.config\").options.disable = { \"buffer_edit\" }\nres, err = tools.call(\"buffer_edit\", {})\nok(\"disabled tool blocks call\", err ~= nil, \"expected error\")\nrequire(\"nvimcp.config\").options.disable = {}\n\n-- allow_edit=false unregisters the tool entirely (requires registry reload)\nlocal clear_tools_loaded = function()\n\tpackage.loaded[\"nvimcp.tools\"] = nil\n\tpackage.loaded[\"nvimcp.tools.buffer\"] = nil\n\tpackage.loaded[\"nvimcp.tools.lsp\"] = nil\nend\ncfg.allow_edit = false\nclear_tools_loaded()\nlocal listed_edit = require(\"nvimcp.tools\").list()\nlocal has_edit = false\nfor _, t in ipairs(listed_edit) do\n\tif t.name == \"buffer_edit\" then has_edit = true end\nend\nok(\"allow_edit=false unregisters\", not has_edit)\ncfg.allow_edit = true\nclear_tools_loaded()\nlisted_edit = require(\"nvimcp.tools\").list()\nhas_edit = false\nfor _, t in ipairs(listed_edit) do\n\tif t.name == \"buffer_edit\" then has_edit = true end\nend\nok(\"allow_edit=true registers\", has_edit)\n\nok(\"stop\", nvimcp.stop() and not nvimcp.is_running())\nok(\"socket removed\", vim.uv.fs_stat(sock) == nil)\n\nif n_fail > 0 then\n\tvim.notify((\"nvimcp tests: %d failures\"):format(n_fail), vim.log.levels.ERROR)\n\tos.exit(1)\nend\nvim.notify(\"nvimcp tests: all passed\", vim.log.levels.INFO)\n",
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 }
 ```
 
@@ -5005,7 +4965,7 @@ Wrote file successfully.
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | grep -v \"^PASS\" | head -30",
   "timeout": 60000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -5058,7 +5018,7 @@ Let me quickly verify gh pattern in isolation.
 ```json
 {
   "command": "nvim --headless -l - <<'EOF' 2>&1\nprint(vim.inspect((\"gho_abcdefghij1234567890abcdefghij1234\"):gsub(\"g[pousr]_%w+\", \"R\")))\nprint(vim.inspect((\"g[pousr]_%w+\"):find(\"gho_abcdefghij1234567890abcdefghij1234\")))\nlocal a = { { lnum = 0, col = 0, message = \"e\", severity = 1 } }\nlocal ns = vim.api.nvim_create_namespace(\"t\")\nlocal b = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(b, 0, -1, false, { \"x\", \"y\" })\nvim.diagnostic.set(ns, b, a, {})\nlocal ok, res = pcall(vim.diagnostic.get, b, { severity = { max = 1 } })\nprint(\"diag get:\", ok, vim.inspect(res))\nEOF",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
