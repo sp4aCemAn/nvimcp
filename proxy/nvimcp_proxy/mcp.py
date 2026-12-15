@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from typing import Any, Callable, Dict, List
@@ -18,12 +19,89 @@ from .errors import (
     METHOD_NOT_FOUND,
     PARSE_ERROR,
 )
+from .mp import MAX_DEPTH, MAX_INT, MIN_INT
 
 # An unterminated client line larger than this is treated as a broken or
 # hostile stream: report, then close. Generous enough for any real MCP call.
 DEFAULT_MAX_LINE = 16 * 1024 * 1024
 
+# Parsed JSON documents may be a little deeper than forwarded tool params
+# (e.g. extra ignored fields), but stay far below Python's recursion limit.
+MAX_JSON_DEPTH = MAX_DEPTH * 4
+# Client params are wrapped by the bridge in three outer containers before
+# mp_encode sees them, so leave that headroom below mp.MAX_DEPTH.
+MAX_FORWARD_DEPTH = MAX_DEPTH - 8
+
 RequestMeta = Dict[str, Any]
+
+
+def _reject_json_constant(name: str) -> Any:
+    raise ValueError("invalid JSON constant %s" % name)
+
+
+def _has_lone_surrogate(s: str) -> bool:
+    for ch in s:
+        o = ord(ch)
+        if 0xD800 <= o <= 0xDFFF:
+            return True
+    return False
+
+
+def _check_json_value(value: Any, max_depth: int, label: str) -> None:
+    """Validate untrusted JSON-derived data before reflection/forwarding.
+
+    Rejects lone surrogates, integers outside msgpack's 64-bit range,
+    non-finite floats (e.g. 1e400 parsed as inf), non-string object keys,
+    unsupported types, and nesting deeper than max_depth. Iterative so the
+    validation itself never recurses.
+    """
+    stack = [(value, 0)]
+    while stack:
+        v, depth = stack.pop()
+        if v is None or isinstance(v, bool):
+            continue
+        if isinstance(v, str):
+            if _has_lone_surrogate(v):
+                raise ValueError("%s contains an invalid Unicode surrogate" % label)
+        elif isinstance(v, int):
+            if v < MIN_INT or v > MAX_INT:
+                raise ValueError("%s contains an integer outside the msgpack 64-bit range" % label)
+        elif isinstance(v, float):
+            if not math.isfinite(v):
+                raise ValueError("%s contains a non-finite number" % label)
+        elif isinstance(v, list):
+            if depth >= max_depth:
+                raise ValueError("%s exceeds maximum nesting depth of %d" % (label, max_depth))
+            for item in v:
+                stack.append((item, depth + 1))
+        elif isinstance(v, dict):
+            if depth >= max_depth:
+                raise ValueError("%s exceeds maximum nesting depth of %d" % (label, max_depth))
+            for k, item in v.items():
+                if not isinstance(k, str):
+                    raise ValueError("%s contains a non-string object key" % label)
+                if _has_lone_surrogate(k):
+                    raise ValueError("%s contains an invalid Unicode surrogate" % label)
+                stack.append((item, depth + 1))
+        else:
+            raise ValueError("%s contains an unsupported value" % label)
+
+
+def _json_depth_exceeds(value: Any, max_depth: int) -> bool:
+    stack = [(value, 0)]
+    while stack:
+        v, depth = stack.pop()
+        if isinstance(v, list):
+            if depth >= max_depth:
+                return True
+            for item in v:
+                stack.append((item, depth + 1))
+        elif isinstance(v, dict):
+            if depth >= max_depth:
+                return True
+            for item in v.values():
+                stack.append((item, depth + 1))
+    return False
 
 
 class StdioEndpoint:
@@ -45,6 +123,11 @@ class StdioEndpoint:
         self.log = log
         self.max_line = DEFAULT_MAX_LINE
 
+    def _reject_oversized_line(self) -> None:
+        self.send_error(None, INVALID_REQUEST,
+                        "stdin line exceeds %d bytes; closing" % self.max_line)
+        self.on_eof()
+
     def poll(self) -> None:
         try:
             chunk = os.read(0, 65536)
@@ -59,22 +142,29 @@ class StdioEndpoint:
             i = self.rx.find(b"\n")
             if i < 0:
                 break
+            if i > self.max_line:
+                self.rx = bytearray()
+                self._reject_oversized_line()
+                return
             line = bytes(self.rx[:i])
             del self.rx[: i + 1]
             self._on_line(line)
         if len(self.rx) > self.max_line:
-            self.send_error(None, INVALID_REQUEST,
-                            "stdin line exceeds %d bytes; closing" % self.max_line)
-            self.on_eof()
+            self.rx = bytearray()
+            self._reject_oversized_line()
 
     def _on_line(self, line: bytes) -> None:
         text = line.strip()
         if not text:
             return
         try:
-            msg = json.loads(text)
-        except ValueError as e:
+            msg = json.loads(text, parse_constant=_reject_json_constant)
+        except (ValueError, RecursionError) as e:
             self.send_error(None, PARSE_ERROR, "parse error: %s" % e)
+            return
+        if _json_depth_exceeds(msg, MAX_JSON_DEPTH):
+            self.send_error(None, PARSE_ERROR,
+                            "parse error: JSON nesting exceeds %d" % MAX_JSON_DEPTH)
             return
         if isinstance(msg, list):
             # Batching existed in exactly one (now superseded) protocol
@@ -103,6 +193,21 @@ class StdioEndpoint:
         params = msg.get("params")
         if not isinstance(params, dict):
             params = {}
+        try:
+            _check_json_value(mcp_id, MAX_JSON_DEPTH, "id")
+        except ValueError as e:
+            self.send_error(None, INVALID_REQUEST, "invalid request: %s" % e)
+            return
+        try:
+            _check_json_value(method, MAX_JSON_DEPTH, "method")
+        except ValueError as e:
+            self.send_error(mcp_id, INVALID_REQUEST, "invalid request: %s" % e)
+            return
+        try:
+            _check_json_value(params, MAX_FORWARD_DEPTH, "params")
+        except ValueError as e:
+            self.send_error(mcp_id, INVALID_PARAMS, str(e))
+            return
         if method == "initialize":
             pv = params.get("protocolVersion")
             self.send_result(mcp_id, {
@@ -156,8 +261,17 @@ class StdioEndpoint:
             tools = result.get("tools", [])
             self.send_result(meta["mcp_id"], {"tools": tools if isinstance(tools, list) else []})
         else:
+            try:
+                text = json.dumps(result.get("result"), **JSON_DUMP_KW)
+                text.encode("utf-8")
+            except (TypeError, ValueError, RecursionError, OverflowError) as e:
+                self.send_error(
+                    meta["mcp_id"], INTERNAL_ERROR,
+                    "nvimcp returned a result that could not be serialized: %s" % e,
+                )
+                return
             self.send_result(meta["mcp_id"], {
-                "content": [{"type": "text", "text": json.dumps(result.get("result"), **JSON_DUMP_KW)}]
+                "content": [{"type": "text", "text": text}]
             })
 
     def send_result(self, mcp_id: Any, result: Any) -> None:
@@ -168,7 +282,22 @@ class StdioEndpoint:
 
     def _send(self, msg: Dict[str, Any]) -> None:
         try:
-            sys.stdout.buffer.write((json.dumps(msg, **JSON_DUMP_KW) + "\n").encode("utf-8"))
+            data = (json.dumps(msg, **JSON_DUMP_KW) + "\n").encode("utf-8")
+        except (TypeError, ValueError, RecursionError, OverflowError) as e:
+            self.log("cannot serialize response: %s" % type(e).__name__)
+            fallback_id = msg.get("id") if isinstance(msg, dict) else None
+            try:
+                json.dumps(fallback_id, **JSON_DUMP_KW).encode("utf-8")
+            except (TypeError, ValueError, RecursionError, OverflowError):
+                fallback_id = None
+            fallback = {
+                "jsonrpc": "2.0",
+                "id": fallback_id,
+                "error": {"code": INTERNAL_ERROR, "message": "response serialization failed"},
+            }
+            data = (json.dumps(fallback, **JSON_DUMP_KW) + "\n").encode("utf-8")
+        try:
+            sys.stdout.buffer.write(data)
             sys.stdout.buffer.flush()
         except (BrokenPipeError, OSError):
             self.on_write_error()
