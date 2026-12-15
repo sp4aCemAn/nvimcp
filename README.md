@@ -62,10 +62,15 @@ in a subdir); else, with several live sessions left, it connects only to a
 session whose nvimcp config set `fallback_recent = true` (warned; strict
 refusal otherwise), or to the sole live session when that's the only one.
 Entries left behind by crashed
-nvim sessions are detected by pid and ignored. Sessions are discovered from
-`$XDG_RUNTIME_DIR/nvimcp` (`sessions/<pid>.json` registry shards, plus any
-legacy `sessions.json`); on macOS (where that variable is
-unset) the proxy scans `<TMPDIR>/nvim.*/<random>/nvimcp`
+nvim sessions are detected by pid and ignored. The registry is sharded per
+session: every nvim session publishes exactly one file,
+`$XDG_RUNTIME_DIR/nvimcp/sessions/<pid>.json` — a writer never touches
+another session's entry, so concurrent sessions cannot clobber each other's
+registrations (the old shared `sessions.json` read-modify-write could, which
+silently hid live sessions from discovery). The proxy reads shards plus any
+legacy `sessions.json`, so sessions started before the shard change stay
+discoverable until they restart; on macOS (where `XDG_RUNTIME_DIR` is
+unset) it scans `<TMPDIR>/nvim.*/<random>/nvimcp`
 instead, since nvim's per-process runtime directory is not a stable path
 there. It connects lazily on the first tool
 request, so nvim can be started before or after the client, and it reconnects
@@ -231,6 +236,10 @@ agent-control API):
   `stdpath("run")/nvimcp/nvimcp-<pid>.sock` (mode 600) — on Linux
   that resolves to `$XDG_RUNTIME_DIR/nvimcp/...`, on macOS to
   `<TMPDIR>/nvim.<user>/<random>/nvimcp/...`. No TCP listening.
+- The session registry lives next to the socket: `stdpath("run")/nvimcp/sessions/`
+  (dir mode 700) holding one 600-mode shard per session with pid, socket path,
+  cwd, config dir, and the `fallback_recent` opt-in flag. Nothing else is
+  written there, and no session content crosses it.
 - Tool handlers are fixed Lua functions; the client sends arguments, never code.
 - The proxy is a fixed translator: it calls one hard-coded `nvim_exec_lua`
   expression (`require('nvimcp.server').rpc`); client data only ever crosses
