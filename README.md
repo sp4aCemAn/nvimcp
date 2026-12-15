@@ -11,11 +11,14 @@ with JSON arguments only.
 
 ## Status
 
-**Phase 1 + 2 (this release):** in-nvim server + buffer/LSP tools, plus the
+**Phases 1–3 (this release):** the in-nvim server with buffer/LSP tools, the
 zero-dependency stdio proxy that lets any MCP client (opencode, Claude Code,
-Claude Desktop, Cursor, ...) drive a live nvim session. Phase 3 adds terminal
-integration (via [nvimterminals](https://github.com/sp4aCemAn/nvimterminals))
-with in-nvim command approval.
+Claude Desktop, Cursor, ...) drive a live nvim session, and terminal
+integration via [nvimterminals](https://github.com/sp4aCemAn/nvimterminals)
+(`term_list` / `term_read` / `term_send`) with agent control and command
+policy owned entirely by nvimterminals. The session registry, proxy discovery,
+rate limiting, and terminal sends are built for many live nvim sessions with
+several agents attached at once.
 
 ## Requirements
 
@@ -43,7 +46,7 @@ By default the server starts automatically (`autostart = true`).
 - `:NvimcpStop` — stop it
 - `:NvimcpStatus` — floating status pane (socket path, session shard, proxy path, tool list)
 
-## Connecting MCP clients (phase 2)
+## Connecting MCP clients
 
     MCP client <— stdio (line-delimited JSON-RPC) —> nvimcp-proxy
               <— unix socket (msgpack-RPC) —> live nvim —> nvimcp tools
@@ -151,7 +154,8 @@ require("nvimcp").setup({})
 	socket_dir = nil,            -- default: $XDG_RUNTIME_DIR-equivalent (stdpath("run"))/nvimcp
 	write_sessions = true,       -- maintain session registry shards (sessions/<pid>.json) for client discovery
 	fallback_recent = false,     -- agents opened anywhere may reach THIS session when no
-	                             -- cwd/ancestor/terminal-ancestry match exists (see Discovery)
+	                             -- cwd/ancestor/terminal-ancestry match exists (see
+	                             -- Connecting MCP clients)
 	rate_limit = { calls = 60, window = 5 }, -- tool calls per window (seconds); nil disables
 	max_output_lines = 500,      -- cap on lines returned per tool call
 	allow_edit = true,           -- register buffer_edit; false = tool not registered (read-only server)
