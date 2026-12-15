@@ -152,6 +152,7 @@ PYTHON=$(command -v python3)
 # state-machine characterization suite (parking, windows, timeouts, EOF;
 # former KNOWN-ISSUE pins were flipped with their Phase 1 fixes)
 "$PYTHON" tests/statemachine_test.py || fail=1
+"$PYTHON" tests/mcp_hardening_test.py || fail=1
 
 if ! command -v nvim >/dev/null 2>&1; then
 	echo "FAIL proxy tests: nvim not found in PATH" >&2
