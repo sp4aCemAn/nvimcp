@@ -40,6 +40,7 @@ class NvimcpProxy:
         self.next_connect_retry: float = 0.0
         self.last_connect_err: Optional[str] = None
         self.exit_code: Optional[int] = None
+        self.stdin_closed: bool = False
 
     def _log(self, msg: str) -> None:
         if self.debug:
@@ -55,14 +56,17 @@ class NvimcpProxy:
         try:
             while self.exit_code is None:
                 events = self.sel.select(self._select_timeout())
-                for key, _mask in events:
+                for key, mask in events:
+                    if self.exit_code is not None:
+                        break
                     if key.data == "stdin":
                         self.mcp.poll()
                     elif key.data == "nvim":
-                        self.bridge.poll()
+                        self.bridge.poll(mask)
                 if self.exit_code is None:
                     self._pump_connect()
                     self.bridge.check_timeouts(time.monotonic())
+                    self._finish_eof_if_drained()
         finally:
             self.bridge.close()
             self.sel.close()
@@ -73,10 +77,33 @@ class NvimcpProxy:
 
     def _on_stdin_eof(self) -> None:
         self._flush_parked_on_eof()
+        self.stdin_closed = True
+        try:
+            self.sel.unregister(0)
+        except (KeyError, ValueError, OSError):
+            pass
+        if self.exit_code is not None:
+            return
+        # If connected requests are still in flight, keep the loop alive so
+        # their responses (or a deterministic timeout/death error) reach the
+        # still-open stdout instead of being silently dropped. With only
+        # parked/local work pending, preserve the pinned immediate EOF exit.
+        if self.bridge.sock is not None and self._has_pending_mcp():
+            return
         self._shutdown(0)
 
     def _stdout_dead(self) -> None:
         self._shutdown(1)
+
+    def _has_pending_mcp(self) -> bool:
+        return any(m.get("kind") == "mcp" for m in self.bridge.pending.values())
+
+    def _finish_eof_if_drained(self) -> None:
+        if self.exit_code is not None or not self.stdin_closed:
+            return
+        if self.bridge.sock is not None and self._has_pending_mcp():
+            return
+        self._shutdown(0)
 
     def _reset_connect_window(self) -> None:
         """Clear the parked-discovery window. Every transition that ends a
@@ -94,8 +121,13 @@ class NvimcpProxy:
 
     def _nvim_ready(self) -> None:
         self._reset_connect_window()
-        parked, self.parked = self.parked, []
-        for mcp_id, what, params in parked:
+        while self.parked:
+            if self.bridge.sock is None:
+                # Connection disappeared before the replay finished; fail the
+                # remaining parked requests through the normal death path.
+                self._nvim_died("nvim session disconnected", NO_SESSION)
+                return
+            mcp_id, what, params = self.parked.pop(0)
             self.bridge.send_tool(mcp_id, what, params)
 
     def _flush_parked_on_eof(self) -> None:
@@ -165,7 +197,10 @@ class NvimcpProxy:
             try:
                 self._connect()
             except ProxyError as e:
-                self.last_connect_err = str(e)
+                if self.parked:
+                    self.last_connect_err = str(e)
+                    if self.connect_started is None:
+                        self.connect_started = now
 
     def _connect(self) -> None:
         target = self.finder.discover()
