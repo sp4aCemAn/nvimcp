@@ -161,7 +161,9 @@ require("nvimcp").setup({})
 	fallback_recent = false,     -- agents opened anywhere may reach THIS session when no
 	                             -- cwd/ancestor/terminal-ancestry match exists (see
 	                             -- Connecting MCP clients)
-	rate_limit = { calls = 60, window = 5 }, -- tool calls per window (seconds); nil disables
+	rate_limit = { calls = 60, window = 5 }, -- allowed tool calls per window (seconds),
+	                             -- per nvim session across all attached agents; denied calls
+	                             -- don't consume the budget (retries can't extend a lockout); nil disables
 	max_output_lines = 500,      -- cap on lines returned per tool call
 	allow_edit = true,           -- register buffer_edit; false = tool not registered (read-only server)
 	disable = {},                -- tool names to unregister, e.g. { "buffer_edit" }
