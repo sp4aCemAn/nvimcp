@@ -247,15 +247,17 @@ local function term_cursor(buf)
 end
 
 -- Read + post-process the lines requested: condense blank runs into span
--- markers unless raw requested; scrub always; cap always.
+-- markers unless raw requested; scrub always; cap always. Scrub BEFORE
+-- condensing so secrets are redacted in every path (condensed default too).
 local function present_lines(r, n, condensed)
 	local lines = r.lines or {}
 	local first_line = (r.line_range and r.line_range.start) and r.line_range.start or 1
+	local scrubbed = sanitize.scrub_lines(lines)
 	local out_lines
-	if condensed and has_content(lines) then
-		out_lines = condense_lines(lines, first_line)
+	if condensed and has_content(scrubbed) then
+		out_lines = condense_lines(scrubbed, first_line)
 	else
-		out_lines = sanitize.scrub_lines(lines)
+		out_lines = scrubbed
 	end
 	local out, _, truncated = sanitize.truncate_table(out_lines, n)
 	return out, truncated
@@ -354,6 +356,9 @@ local function register_term_send()
 				error(("term_send: terminal '%s' is busy (another send is in flight); retry shortly"):format(name))
 			end
 			local wait_ms = args and args.wait_ms
+			if wait_ms == nil then
+				wait_ms = 250
+			end
 			local read_lines_out = (args and args.read_lines)
 			read_lines_out = (read_lines_out == nil and 25) or math.max(0, math.floor(read_lines_out))
 			sending[name] = true

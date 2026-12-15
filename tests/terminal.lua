@@ -2,6 +2,7 @@
 -- Run from the nvimcp repo root:
 --   nvim --headless -l tests/terminal.lua
 -- Optional: NVIMTERMINALS_PATH=/path/to/nvimterminals to test a dev checkout.
+-- When set explicitly, the path and plugin must be valid or the test fails.
 
 local root = vim.fn.getcwd()
 vim.opt.rtp:prepend(root)
@@ -24,7 +25,13 @@ local function ok(name, expr, msg)
 end
 
 local tpath = os.getenv("NVIMTERMINALS_PATH")
-if tpath and vim.fn.isdirectory(tpath) == 1 then
+local explicit_tpath = tpath ~= nil
+if explicit_tpath then
+	if tpath == "" or vim.fn.isdirectory(tpath) ~= 1 then
+		fail("nvimterminals path", "NVIMTERMINALS_PATH is not a directory: " .. vim.inspect(tpath))
+		print(string.format("terminal tests: %d failures", n_fail))
+		os.exit(1)
+	end
 	vim.opt.rtp:append(tpath)
 end
 
@@ -33,6 +40,11 @@ local term_tools = require("nvimcp.tools.term")
 
 local has_terminals, terminals_init = pcall(require, "nvimterminals")
 if not has_terminals or type(terminals_init) ~= "table" then
+	if explicit_tpath then
+		fail("nvimterminals plugin", "nvimterminals not found at NVIMTERMINALS_PATH: " .. tostring(terminals_init))
+		print(string.format("terminal tests: %d failures", n_fail))
+		os.exit(1)
+	end
 	print("SKIP: nvimterminals is not on the runtimepath (install it or set NVIMTERMINALS_PATH)")
 	os.exit(0)
 end
@@ -189,12 +201,116 @@ if send_supported then
 	local unk_res, unk_err = tools.call("term_send", { name = "nope", data = "hi" })
 	ok("term_send unknown terminal",
 		unk_res == nil and tostring(unk_err):find("no_such_terminal") ~= nil, tostring(unk_err))
+
+	-- wait_ms contract: omitted wait_ms uses the documented 250ms default and
+	-- settles on cat output; explicit wait_ms=0 preserves the no-wait path.
+	local default_send, default_err = tools.call("term_send", {
+		name = "mcp-test",
+		data = "echo wait-default-marker",
+		read_lines = 10,
+	})
+	local default_text = default_send and table.concat(default_send.lines or {}, "\n") or ""
+	ok("omitted wait_ms settles on cat output",
+		default_send and default_send.sent == true and default_send.settled == true
+			and default_text:find("wait-default-marker", 1, true) ~= nil,
+		vim.inspect({ res = default_send, err = default_err }))
+	local zero_send, zero_err = tools.call("term_send", {
+		name = "mcp-test",
+		data = "echo wait-zero-marker",
+		wait_ms = 0,
+		read_lines = 0,
+	})
+	ok("explicit wait_ms=0 preserves no-settle behavior",
+		zero_send and zero_send.sent == true and zero_send.settled == false,
+		vim.inspect({ res = zero_send, err = zero_err }))
+	-- Drain the zero-wait output so it cannot satisfy the next send's settle check.
+	vim.wait(200, function()
+		local r = tools.call("term_read", { name = "mcp-test", n = 50, condensed = false })
+		return r and table.concat(r.lines or {}, "\n"):find("wait-zero-marker", 1, true) ~= nil
+	end, 20)
+
+	-- Secret scrubbing must apply in every path, including default condensed=true.
+	local secret = "AKIAABCDEFGHIJKLMNOP"
+	local secret_send, secret_send_err = tools.call("term_send", {
+		name = "mcp-test",
+		data = "echo " .. secret,
+		read_lines = 20,
+	})
+	local secret_send_text = secret_send and table.concat(secret_send.lines or {}, "\n") or ""
+	ok("term_send redacts secrets with default condensed=true",
+		secret_send and secret_send.sent == true and secret_send.condensed == true
+			and secret_send_text:find(secret, 1, true) == nil
+			and secret_send_text:find("[REDACTED]", 1, true) ~= nil,
+		vim.inspect({ res = secret_send, err = secret_send_err }))
+	local secret_send_raw, secret_send_raw_err = tools.call("term_send", {
+		name = "mcp-test",
+		data = "echo " .. secret,
+		read_lines = 20,
+		condensed = false,
+	})
+	local secret_send_raw_text = secret_send_raw and table.concat(secret_send_raw.lines or {}, "\n") or ""
+	ok("term_send redacts secrets with condensed=false",
+		secret_send_raw and secret_send_raw.sent == true and secret_send_raw.condensed == false
+			and secret_send_raw_text:find(secret, 1, true) == nil
+			and secret_send_raw_text:find("[REDACTED]", 1, true) ~= nil,
+		vim.inspect({ res = secret_send_raw, err = secret_send_raw_err }))
+
+	local read_condensed = tools.call("term_read", { name = "mcp-test", n = 50 })
+	local read_condensed_text = read_condensed and table.concat(read_condensed.lines or {}, "\n") or ""
+	ok("term_read redacts secrets with default condensed=true",
+		read_condensed and read_condensed.condensed == true
+			and read_condensed_text:find(secret, 1, true) == nil
+			and read_condensed_text:find("[REDACTED]", 1, true) ~= nil,
+		vim.inspect(read_condensed))
+	local read_raw = tools.call("term_read", { name = "mcp-test", n = 50, condensed = false })
+	local read_raw_text = read_raw and table.concat(read_raw.lines or {}, "\n") or ""
+	ok("term_read redacts secrets with condensed=false",
+		read_raw and read_raw.condensed == false
+			and read_raw_text:find(secret, 1, true) == nil
+			and read_raw_text:find("[REDACTED]", 1, true) ~= nil,
+		vim.inspect(read_raw))
 else
 	print("SKIP: agent-control surface (M.send) not present in this nvimterminals build")
 	local res_read_once = tools.call("term_read", { name = "mcp-test", n = 10 })
 	ok("term_read fallback works without agent API", res_read_once and type(res_read_once.lines) == "table",
 		vim.inspect(res_read_once))
 end
+
+-- Gate validation: explicit NVIMTERMINALS_PATH errors must fail the run, while
+-- an unconfigured/absent dependency remains a controlled skip.
+local function run_child_terminal_tests(env_path, extra_args)
+	local prev = vim.env.NVIMTERMINALS_PATH
+	vim.env.NVIMTERMINALS_PATH = env_path
+	local argv = { vim.v.progpath, "--headless", "-u", "NONE" }
+	for _, a in ipairs(extra_args or {}) do
+		table.insert(argv, a)
+	end
+	table.insert(argv, "-l")
+	table.insert(argv, "tests/terminal.lua")
+	local out = vim.fn.system(argv)
+	local code = vim.v.shell_error
+	vim.env.NVIMTERMINALS_PATH = prev
+	return code, out
+end
+
+local bad_path = root .. "/tests/terminal.lua" -- exists, but is not a directory
+local bad_code, bad_out = run_child_terminal_tests(bad_path)
+ok("invalid explicit NVIMTERMINALS_PATH fails non-zero",
+	bad_code ~= 0 and bad_out:find("FAIL nvimterminals path", 1, true) ~= nil,
+	vim.inspect({ code = bad_code, out = bad_out }))
+
+local empty_dir = vim.fn.tempname()
+vim.fn.mkdir(empty_dir, "p")
+local missing_code, missing_out = run_child_terminal_tests(empty_dir, { "--cmd", "set rtp=" })
+vim.fn.delete(empty_dir, "rf")
+ok("missing plugin at explicit NVIMTERMINALS_PATH fails non-zero",
+	missing_code ~= 0 and missing_out:find("FAIL nvimterminals plugin", 1, true) ~= nil,
+	vim.inspect({ code = missing_code, out = missing_out }))
+
+local skip_code, skip_out = run_child_terminal_tests(nil, { "--cmd", "set rtp=" })
+ok("unconfigured absent nvimterminals still skips cleanly",
+	skip_code == 0 and skip_out:find("SKIP: nvimterminals is not on the runtimepath", 1, true) ~= nil,
+	vim.inspect({ code = skip_code, out = skip_out }))
 
 if n_fail > 0 then
 	print(string.format("terminal tests: %d failures", n_fail))
