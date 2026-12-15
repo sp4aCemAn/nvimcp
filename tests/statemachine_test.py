@@ -17,8 +17,11 @@
 #
 # Run: python3 tests/statemachine_test.py
 
+import errno
 import json
 import os
+import selectors
+import signal
 import sys
 import types
 from contextlib import contextmanager
@@ -85,12 +88,37 @@ class FakeStdout:
 class FakeSelector:
 	def __init__(self):
 		self.registered = []
+		self.interests = {}
+		self.register_error = None
+		self.modify_error = None
+		self.select_script = []
 
 	def register(self, fileobj, events, data):
+		if self.register_error:
+			raise self.register_error
 		self.registered.append((fileobj, data))
+		self.interests[fileobj] = events
+
+	def modify(self, fileobj, events, data):
+		if self.modify_error:
+			raise self.modify_error
+		if fileobj not in self.interests:
+			raise KeyError(fileobj)
+		self.interests[fileobj] = events
+		self.registered = [(f, data if f is fileobj else d) for f, d in self.registered]
 
 	def unregister(self, fileobj):
 		self.registered = [r for r in self.registered if r[0] is not fileobj]
+		self.interests.pop(fileobj, None)
+
+	def events_for(self, fileobj):
+		return self.interests.get(fileobj)
+
+	def select(self, timeout=None):
+		if not self.select_script:
+			return []
+		item = self.select_script.pop(0)
+		return item() if callable(item) else item
 
 	def close(self):
 		pass
@@ -104,7 +132,11 @@ class FakeSocket:
 		self.closed = False
 		self.connect_error = None
 		self.recv_error = None
-		self.sendall_error = None
+		self.send_error = None
+		self.block_writes = False
+		self.send_limit = None
+		self.send_steps = []
+		self.send_calls = 0
 
 	def settimeout(self, t):
 		self.timeout = t
@@ -115,12 +147,29 @@ class FakeSocket:
 		self.path = path
 
 	def setblocking(self, b):
-		pass
+		self.blocking = b
+
+	def send(self, data):
+		self.send_calls += 1
+		if self.send_steps:
+			step = self.send_steps.pop(0)
+			if isinstance(step, BaseException):
+				raise step
+			n = len(data) if step is None else min(len(data), int(step))
+			if n > 0:
+				self.sent.append(bytes(data[:n]))
+			return n
+		if self.send_error:
+			raise self.send_error
+		if self.block_writes:
+			raise BlockingIOError(errno.EAGAIN, "Resource temporarily unavailable")
+		n = len(data) if self.send_limit is None else min(len(data), self.send_limit)
+		if n > 0:
+			self.sent.append(bytes(data[:n]))
+		return n
 
 	def sendall(self, data):
-		if self.sendall_error:
-			raise self.sendall_error
-		self.sent.append(bytes(data))
+		raise AssertionError("bridge must use nonblocking send(), not sendall()")
 
 	def recv(self, n):
 		if self.recv_error:
@@ -168,6 +217,43 @@ def patched_socket(s):
 		yield
 	finally:
 		bridge_mod.socket.socket = orig
+
+
+@contextmanager
+def patched_mp_encode(fn):
+	orig = bridge_mod.mp_encode
+	bridge_mod.mp_encode = fn
+	try:
+		yield
+	finally:
+		bridge_mod.mp_encode = orig
+
+
+@contextmanager
+def no_nan_json():
+	kw = bridge_mod.JSON_DUMP_KW
+	had = "allow_nan" in kw
+	old = kw.get("allow_nan")
+	kw["allow_nan"] = False
+	try:
+		yield
+	finally:
+		if had:
+			kw["allow_nan"] = old
+		else:
+			kw.pop("allow_nan", None)
+
+
+def scripted_run(p, script):
+	sel = p.sel
+	sel.select_script = list(script)
+	old_int = signal.getsignal(signal.SIGINT)
+	old_term = signal.getsignal(signal.SIGTERM)
+	try:
+		return p.run()
+	finally:
+		signal.signal(signal.SIGINT, old_int)
+		signal.signal(signal.SIGTERM, old_term)
 
 
 def responses(sink):
@@ -616,13 +702,13 @@ def t_socket_death_paths():
 				and not p.bridge.sock, (by_id(sink, 1), want))
 
 
-def t_sendall_failure():
+def t_send_failure():
 	with env() as (p, clock, sink):
 		s = FakeSocket()
 		establish(p, s)
-		s.sendall_error = OSError("write boom")
+		s.send_error = OSError("write boom")
 		client(p, 1, "tools/call", {"name": "x"})
-		ok("sendall OSError -> die with write-failed reason at -32001, pending cleared",
+		ok("send OSError -> die with write-failed reason at -32001, pending cleared",
 			err_text(by_id(sink, 1)) == "nvim socket write failed: write boom"
 			and by_id(sink, 1)["error"]["code"] == -32001
 			and not p.bridge.sock and not p.bridge.pending, (by_id(sink, 1), p.bridge.pending))
@@ -771,6 +857,439 @@ def t_stdin_line_framing_and_eof():
 			mcp_mod.os.read = orig_read
 
 
+def t_write_backpressure_buffers_until_writable():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		before = len(s.sent)
+		s.block_writes = True
+		client(p, 1, "tools/list")
+		client(p, 2, "tools/call", {"name": "x"})
+		ok("backpressure queues frames without dying or calling sendall",
+			not responses(sink) and p.bridge.connected and p.bridge.sock is s
+			and len(p.bridge.pending) == 2 and len(p.bridge.tx) > 0
+			and len(s.sent) == before,
+			(responses(sink), p.bridge.pending, bytes(p.bridge.tx), p.bridge.sock))
+		ok("queued frames add selector write interest",
+			p.sel.events_for(s) == (selectors.EVENT_READ | selectors.EVENT_WRITE),
+			p.sel.interests)
+		s.block_writes = False
+		p.bridge.poll(selectors.EVENT_WRITE)
+		ok("writable event drains queued frames and clears write interest",
+			not p.bridge.tx and p.bridge.connected and len(p.bridge.pending) == 2
+			and p.sel.events_for(s) == selectors.EVENT_READ and len(s.sent) >= before + 1,
+			(bytes(p.bridge.tx), p.sel.interests, len(s.sent)))
+		buf = b"".join(s.sent[before:])
+		frames = []
+		off = 0
+		while off < len(buf):
+			frame, off = mp_decode_one(buf, off)
+			frames.append(frame)
+		ok("flushed frames are intact and ordered",
+			len(frames) == 2
+			and frames[0] == [0, 2, "nvim_exec_lua", [NVIMCP_RPC_LUA, ["list_tools", {}]]]
+			and frames[1] == [0, 3, "nvim_exec_lua", [NVIMCP_RPC_LUA, ["call_tool", {"name": "x", "arguments": {}}]]],
+			frames)
+		feed(p, s, [1, 3, None, {"result": 2}], [1, 2, None, {"tools": []}])
+		ok("both backpressured requests resolve after flush",
+			by_id(sink, 1)["result"]["tools"] == []
+			and by_id(sink, 2)["result"]["content"][0]["text"] == "2", responses(sink))
+
+
+def t_partial_writes_resume_without_corruption():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		before = len(s.sent)
+		expected = mp_encode([0, 2, "nvim_exec_lua", [NVIMCP_RPC_LUA, ["list_tools", {}]]])
+		s.send_steps = [5, BlockingIOError(errno.EAGAIN, "Resource temporarily unavailable")]
+		client(p, 1, "tools/list")
+		ok("partial send followed by EAGAIN keeps connection and remainder",
+			p.bridge.connected and p.bridge.sock is s and len(p.bridge.pending) == 1
+			and bytes(p.bridge.tx) == expected[5:]
+			and b"".join(s.sent[before:]) == expected[:5]
+			and p.sel.events_for(s) == (selectors.EVENT_READ | selectors.EVENT_WRITE)
+			and not responses(sink),
+			(bytes(p.bridge.tx), expected[5:], s.sent[before:], p.sel.interests, responses(sink)))
+		s.send_steps = [7, None]
+		p.bridge.poll(selectors.EVENT_WRITE)
+		ok("writable event resumes partial frame across writes and removes WRITE interest",
+			not p.bridge.tx and p.bridge.connected and len(p.bridge.pending) == 1
+			and b"".join(s.sent[before:]) == expected
+			and len(s.sent) - before == 3
+			and p.sel.events_for(s) == selectors.EVENT_READ,
+			(bytes(p.bridge.tx), s.sent[before:], p.sel.interests))
+		feed(p, s, [1, 2, None, {"tools": [{"name": "t"}]}])
+		ok("request resolves after resumed partial write",
+			by_id(sink, 1)["result"]["tools"] == [{"name": "t"}], responses(sink))
+
+
+def t_partial_write_failure_cleans_pending_and_tx():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		s.send_steps = [4, OSError("write boom")]
+		client(p, 1, "tools/call", {"name": "x"})
+		r = by_id(sink, 1)
+		ok("write failure after partial frame tears down with exact reason, clears tx/pending",
+			err_text(r) == "nvim socket write failed: write boom"
+			and r["error"]["code"] == -32001 and not p.bridge.sock
+			and not p.bridge.pending and not p.bridge.tx and s.closed,
+			(r, p.bridge.pending, bytes(p.bridge.tx), s.closed))
+
+
+def t_selector_modify_failure_cleans_up():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		p.sel.modify_error = OSError("modify boom")
+		s.block_writes = True
+		client(p, 1, "tools/call", {"name": "x"})
+		r = by_id(sink, 1)
+		ok("selector modify failure dies cleanly and clears tx/pending",
+			err_text(r) == "nvim socket selector error: modify boom"
+			and r["error"]["code"] == -32001 and not p.bridge.sock
+			and not p.bridge.pending and not p.bridge.tx and s.closed,
+			(r, p.bridge.pending, bytes(p.bridge.tx), s.closed))
+
+
+def t_connect_register_failure_closes_socket():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		p.sel.register_error = OSError("register boom")
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		with patched_socket(s):
+			client(p, 1, "tools/list")
+		ok("register failure closes socket and parks with translated error text",
+			s.closed and p.bridge.sock is None and not p.bridge.connected
+			and not p.bridge.tx and not p.bridge.rx
+			and len(p.parked) == 1 and p.connect_started == 1000.0
+			and "/fake.sock" in (p.last_connect_err or "")
+			and "register boom" in (p.last_connect_err or "")
+			and "is the nvim session still alive?" in (p.last_connect_err or "")
+			and not p.sel.registered,
+			(s.closed, p.bridge.sock, p.parked, p.last_connect_err, p.sel.registered))
+
+
+def t_socket_create_failure_translates():
+	with env() as (p, clock, sink):
+		orig = bridge_mod.socket.socket
+		def boom(*a, **k):
+			raise OSError("no fds")
+		bridge_mod.socket.socket = boom
+		try:
+			p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+			client(p, 1, "tools/list")
+		finally:
+			bridge_mod.socket.socket = orig
+		ok("socket creation OSError translates to parked discovery error, no crash",
+			p.bridge.sock is None and len(p.parked) == 1
+			and p.connect_started == 1000.0
+			and "cannot connect to nvim socket /fake.sock: no fds" in (p.last_connect_err or "")
+			and "is the nvim session still alive?" in (p.last_connect_err or ""),
+			(p.bridge.sock, p.parked, p.last_connect_err))
+
+
+def t_health_send_failure_arms_window():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		s.send_error = OSError("write boom")
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		with patched_socket(s):
+			client(p, 1, "tools/list")
+		ok("health send failure parks request with armed wait window and reason",
+			p.bridge.sock is None and not p.bridge.connected and s.closed
+			and len(p.parked) == 1 and p.connect_started == 1000.0
+			and p.last_connect_err == "nvim socket write failed: write boom"
+			and p.next_connect_retry == 0.0 and not responses(sink),
+			(p.bridge.sock, p.parked, p.connect_started, p.last_connect_err, responses(sink)))
+		no_session(p, "gone")
+		p._pump_connect()
+		ok("retry after health-send failure refreshes last error within window",
+			len(p.parked) == 1 and p.connect_started == 1000.0
+			and p.last_connect_err == "gone" and p.next_connect_retry == 1000.5,
+			(p.parked, p.connect_started, p.last_connect_err, p.next_connect_retry))
+		clock.advance(10.1)
+		p._pump_connect()
+		r = by_id(sink, 1)
+		ok("window still expires boundedly after health-send failure",
+			err_text(r) == "gone (waited 10s for an nvim session)"
+			and r["error"]["code"] == -32001 and not p.parked and p.connect_started is None,
+			(r, p.parked, p.connect_started))
+
+
+def t_pump_health_send_failure_fails_parked_and_resets():
+	with env() as (p, clock, sink):
+		no_session(p, "gone")
+		client(p, 1, "tools/list")
+		s = FakeSocket()
+		s.send_error = OSError("write boom")
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		clock.advance(CONNECT_RETRY)
+		with patched_socket(s):
+			p._pump_connect()
+		r = by_id(sink, 1)
+		ok("pump health-send failure fails parked via die and resets window cleanly",
+			err_text(r) == "nvim socket write failed: write boom"
+			and r["error"]["code"] == -32001
+			and not p.parked and p.bridge.sock is None and s.closed
+			and p.connect_started is None and p.last_connect_err is None
+			and p.next_connect_retry == 0.0,
+			(r, p.parked, p.connect_started, p.last_connect_err, p.next_connect_retry))
+
+
+def t_replay_write_failure_fails_current_and_remaining_parked():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 4242}
+		with patched_socket(s):
+			client(p, 1, "tools/list")
+			client(p, 2, "tools/call", {"name": "x"})
+			client(p, 3, "tools/call", {"name": "y"})
+		ok("three requests parked while health pending",
+			len(p.parked) == 3 and len(s.sent) == 1, (p.parked, len(s.sent)))
+		s.send_steps = [None, OSError("write boom")]
+		feed(p, s, [1, 1, None, True])
+		rs = [by_id(sink, i) for i in (1, 2, 3)]
+		ok("replay death fails in-flight and remaining parked without assert",
+			all(r is not None for r in rs)
+			and all(err_text(r) == "nvim socket write failed: write boom" for r in rs)
+			and all(r["error"]["code"] == -32001 for r in rs)
+			and not p.bridge.sock and not p.bridge.pending and not p.parked
+			and p.bridge.tx == bytearray() and s.closed,
+			(responses(sink), p.bridge.pending, p.parked, p.bridge.sock))
+
+
+def t_stale_selector_events_guarded():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		p.bridge.close()
+		raised = None
+		try:
+			p.bridge.poll(selectors.EVENT_READ)
+			p.bridge.poll(selectors.EVENT_WRITE)
+			p.bridge.poll(selectors.EVENT_READ | selectors.EVENT_WRITE)
+		except Exception as e:
+			raised = e
+		ok("bridge.poll on closed socket is a safe no-op", raised is None, repr(raised))
+
+	with env() as (p, clock, sink):
+		calls = []
+		p.mcp.poll = lambda: p._on_stdin_eof()
+		p.bridge.poll = lambda mask=selectors.EVENT_READ: calls.append(mask)
+		code = scripted_run(p, [[
+			(types.SimpleNamespace(data="stdin"), selectors.EVENT_READ),
+			(types.SimpleNamespace(data="nvim"), selectors.EVENT_READ),
+		]])
+		ok("event loop stops after exit_code set (no stale nvim poll)",
+			code == 0 and calls == [] and p.exit_code == 0, (code, calls, p.exit_code))
+
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		p.mcp.poll = lambda: p.bridge.close()
+		code = scripted_run(p, [
+			[
+				(types.SimpleNamespace(data="stdin"), selectors.EVENT_READ),
+				(types.SimpleNamespace(data="nvim"), selectors.EVENT_READ),
+			],
+			lambda: (p._shutdown(0), [])[1],
+		])
+		ok("stale nvim event after stdin closed socket is ignored safely",
+			code == 0 and s.closed and p.bridge.sock is None, (code, s.closed, p.bridge.sock))
+
+
+def t_eof_drains_inflight_connected_response():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		p._on_stdin_eof()
+		ok("EOF with in-flight connected request keeps draining (no exit yet)",
+			p.exit_code is None and by_id(sink, 1) is None and p.stdin_closed
+			and p.bridge.sock is s and p._has_pending_mcp(),
+			(p.exit_code, responses(sink), p.stdin_closed))
+		feed(p, s, [1, 2, None, {"result": 7}])
+		ok("drained request response is delivered to still-open stdout",
+			by_id(sink, 1)["result"]["content"][0]["text"] == "7", responses(sink))
+		p._finish_eof_if_drained()
+		ok("EOF completes once in-flight responses drain", p.exit_code == 0, p.exit_code)
+
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		p._on_stdin_eof()
+		s._chunks.append(b"")
+		p.bridge.poll()
+		p._finish_eof_if_drained()
+		ok("EOF drain terminates deterministically when nvim dies",
+			err_text(by_id(sink, 1)) == "nvim session disconnected"
+			and by_id(sink, 1)["error"]["code"] == -32001 and p.exit_code == 0,
+			(responses(sink), p.exit_code))
+
+
+def t_malformed_deep_nested_frame_dies_cleanly():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		depth = sys.getrecursionlimit() + 100
+		s._chunks.append(b"\x91" * depth + b"\x01")
+		raised = None
+		try:
+			p.bridge.poll()
+		except Exception as e:
+			raised = e
+		r = by_id(sink, 1)
+		ok("deeply nested peer frame dies cleanly with decode error",
+			raised is None and r is not None
+			and err_text(r) == "msgpack decode error: nesting too deep"
+			and r["error"]["code"] == -32001 and not p.bridge.sock,
+			(raised, r, p.bridge.sock))
+
+
+def t_malformed_unhashable_msgid_dies_cleanly():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		s._chunks.append(mp_encode([1, [1], None, {"result": 1}]))
+		raised = None
+		try:
+			p.bridge.poll()
+		except Exception as e:
+			raised = e
+		r = by_id(sink, 1)
+		ok("unhashable msgid dies cleanly instead of raising TypeError",
+			raised is None and r is not None
+			and err_text(r) == "malformed nvim response: invalid msgid"
+			and r["error"]["code"] == -32001 and not p.bridge.sock,
+			(raised, r, p.bridge.sock))
+
+
+def t_malformed_bytes_in_error_dict_handled():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		# [1, 2, {"detail": bin("raw")}, None] (mp_encode has no bytes encoder)
+		s._chunks.append(b"\x94\x01\x02\x81\xa6detail\xc4\x03raw\xc0")
+		raised = None
+		try:
+			p.bridge.poll()
+		except Exception as e:
+			raised = e
+		r = by_id(sink, 1)
+		ok("bytes in rpc error dict serialize safely (connection kept, -32603)",
+			raised is None and r is not None
+			and r["error"]["code"] == -32603
+			and err_text(r) == "nvim rpc failed: {\"detail\":\"b'raw'\"}"
+			and p.bridge.connected and p.bridge.sock is s,
+			(raised, r, p.bridge.connected))
+
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		with patched_socket(s):
+			client(p, 1, "tools/list")
+		# [1, 1, {"detail": bin("bad")}, None]
+		s._chunks.append(b"\x94\x01\x01\x81\xa6detail\xc4\x03bad\xc0")
+		raised = None
+		try:
+			p.bridge.poll()
+		except Exception as e:
+			raised = e
+		r = by_id(sink, 1)
+		ok("bytes in health error dict die cleanly with serialized reason",
+			raised is None and r is not None
+			and r["error"]["code"] == -32001
+			and "nvim rejected the nvimcp health check" in err_text(r)
+			and "b'bad'" in err_text(r) and not p.bridge.sock,
+			(raised, r, p.bridge.sock))
+
+
+def t_nonfinite_error_dict_falls_back_safely():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		client(p, 1, "tools/call", {"name": "x"})
+		s._chunks.append(mp_encode([1, 2, {"detail": float("nan")}, None]))
+		raised = None
+		with no_nan_json():
+			try:
+				p.bridge.poll()
+			except Exception as e:
+				raised = e
+		r = by_id(sink, 1)
+		ok("non-finite error dict falls back safely under allow_nan=False (connection kept, -32603)",
+			raised is None and r is not None
+			and r["error"]["code"] == -32603
+			and err_text(r) == "nvim rpc failed: {'detail': nan}"
+			and p.bridge.connected and p.bridge.sock is s,
+			(raised, r, p.bridge.connected))
+
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		with patched_socket(s):
+			client(p, 1, "tools/list")
+		s._chunks.append(mp_encode([1, 1, {"detail": float("inf")}, None]))
+		raised = None
+		with no_nan_json():
+			try:
+				p.bridge.poll()
+			except Exception as e:
+				raised = e
+		r = by_id(sink, 1)
+		ok("non-finite health error dict dies cleanly under allow_nan=False",
+			raised is None and r is not None
+			and r["error"]["code"] == -32001
+			and "nvim rejected the nvimcp health check" in err_text(r)
+			and "{'detail': inf}" in err_text(r) and not p.bridge.sock,
+			(raised, r, p.bridge.sock))
+
+
+def t_request_encode_failure_cleans_up_and_maps_error():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		establish(p, s)
+		sent_before = len(s.sent)
+		def boom(*a, **k):
+			raise ValueError("out of range integer")
+		with patched_mp_encode(boom):
+			client(p, 1, "tools/call", {"name": "x"})
+			r = by_id(sink, 1)
+			ok("mcp encode failure maps to safe -32603 error, leaves no pending/tx/frame",
+				r is not None and r["error"]["code"] == -32603
+				and err_text(r) == "nvim rpc encode failed: out of range integer"
+				and not p.bridge.pending and not p.bridge.tx
+				and len(s.sent) == sent_before
+				and p.bridge.connected and p.bridge.sock is s,
+				(r, p.bridge.pending, bytes(p.bridge.tx), len(s.sent) - sent_before, p.bridge.connected))
+		client(p, 2, "tools/list")
+		frame, _off = mp_decode_one(s.sent[-1])
+		feed(p, s, [1, frame[1], None, {"tools": [{"name": "t"}]}])
+		ok("connection remains usable after encode failure",
+			by_id(sink, 2)["result"]["tools"] == [{"name": "t"}], responses(sink))
+
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		p.finder.discover = lambda: {"socket": "/fake.sock", "pid": 1}
+		def boom(*a, **k):
+			raise RecursionError("too deep")
+		with patched_mp_encode(boom), patched_socket(s):
+			client(p, 1, "tools/list")
+		ok("health encode failure tears down socket and arms parked window",
+			s.closed and p.bridge.sock is None and not p.bridge.pending and not p.bridge.tx
+			and len(p.parked) == 1 and p.connect_started == 1000.0
+			and p.last_connect_err == "nvim rpc encode failed: too deep"
+			and not responses(sink),
+			(s.closed, p.bridge.sock, p.parked,
+				p.connect_started, p.last_connect_err, responses(sink)))
+
+
 def main():
 	for t in [
 		t_initialize_local,
@@ -797,7 +1316,7 @@ def main():
 		t_partial_frames,
 		t_concatenated_frames,
 		t_socket_death_paths,
-		t_sendall_failure,
+		t_send_failure,
 		t_died_fails_parked_and_pending,
 		t_reconnect_after_death,
 		t_connect_error_translation,
@@ -807,6 +1326,22 @@ def main():
 		t_stdout_broken_pipe_exits_1,
 		t_select_timeout_math,
 		t_stdin_line_framing_and_eof,
+		t_write_backpressure_buffers_until_writable,
+		t_partial_writes_resume_without_corruption,
+		t_partial_write_failure_cleans_pending_and_tx,
+		t_selector_modify_failure_cleans_up,
+		t_connect_register_failure_closes_socket,
+		t_socket_create_failure_translates,
+		t_health_send_failure_arms_window,
+		t_pump_health_send_failure_fails_parked_and_resets,
+		t_replay_write_failure_fails_current_and_remaining_parked,
+		t_stale_selector_events_guarded,
+		t_eof_drains_inflight_connected_response,
+		t_malformed_deep_nested_frame_dies_cleanly,
+		t_malformed_unhashable_msgid_dies_cleanly,
+		t_malformed_bytes_in_error_dict_handled,
+		t_nonfinite_error_dict_falls_back_safely,
+		t_request_encode_failure_cleans_up_and_maps_error,
 	]:
 		t()
 	if n_fail > 0:
