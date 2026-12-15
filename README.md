@@ -11,9 +11,9 @@ with JSON arguments only.
 
 ## Status
 
-**Phases 1–3 (this release):** the in-nvim server with buffer/LSP tools, the
+**Current release:** the in-nvim server with buffer/LSP tools, the
 zero-dependency stdio proxy that lets any MCP client (opencode, Claude Code,
-Claude Desktop, Cursor, ...) drive a live nvim session, and terminal
+Claude Desktop, Cursor, ...) drive a live nvim session, and opt-in terminal
 integration via [nvimterminals](https://github.com/sp4aCemAn/nvimterminals)
 (`term_list` / `term_read` / `term_send`) with agent control and command
 policy owned entirely by nvimterminals. The session registry, proxy discovery,
@@ -44,7 +44,7 @@ By default the server starts automatically (`autostart = true`).
 
 - `:NvimcpStart` — start the server
 - `:NvimcpStop` — stop it
-- `:NvimcpStatus` — floating status pane (socket path, session shard, proxy path, tool list)
+- `:NvimcpStatus` — floating status pane (when running: socket path and session shard; proxy path; tool list)
 
 ## Connecting MCP clients
 
@@ -164,17 +164,17 @@ require("nvimcp").setup({})
 	rate_limit = { calls = 60, window = 5 }, -- allowed tool calls per window (seconds),
 	                             -- per nvim session across all attached agents; denied calls
 	                             -- don't consume the budget (retries can't extend a lockout); nil disables
-	max_output_lines = 500,      -- cap on lines returned per tool call
-	allow_edit = true,           -- register buffer_edit; false = tool not registered (read-only server)
+	max_output_lines = 500,      -- cap on line output from buffer_read/term_read/term_send
+	allow_edit = true,           -- register buffer_edit on first registry load; false = read-only server (restart to change)
 	disable = {},                -- tool names to unregister, e.g. { "buffer_edit" }
-	terminals = {                -- phase 3; opt-in — policy lives in nvimterminals
+	terminals = {                -- opt-in — policy lives in nvimterminals
 		enabled = false,
 		approve = true,
 	},
 }
 ```
 
-Proof-vault mode (read-only, for untrusted codebases):
+Proof-vault mode (read-only, for untrusted codebases; start nvim with this):
 
 ```lua
 { allow_edit = false }
@@ -186,7 +186,7 @@ Buffers:
 
 - `buffer_list` — loaded buffers (id, path, filetype, modified, buftype)
 - `buffer_info` — detailed info for a buffer incl. cursor and diagnostics counts
-- `buffer_read` — read lines (ranged); output always scrubbed + truncated
+- `buffer_read` — read lines (ranged); line content always scrubbed and capped by `max_output_lines`
 - `buffer_edit` — replace a line range; refuses modified or readonly buffers
   unless `force=true`, never touches non-modifiable buffers; `end_line` may
   exceed the line count to append
@@ -210,10 +210,12 @@ agent-control API):
 - `term_list` — named terminals (name, running/dead, pid, exit code, agent
   permission, line count); `include_dead: true` adds exited terminals, which
   keep their scrollback
-- `term_read` — read a terminal's scrollback: last n lines by default, or a
-  `[start_line, start_line+n)` window with `start_line` (scrubbed + capped
-  like `buffer_read`); read-only, always available, works on running and
-  exited terminals
+- `term_read` — read a terminal's scrollback: last `n` lines by default
+  (`n` defaults to `max_output_lines`), or a `[start_line, start_line+n)`
+  window with `start_line` (scrubbed + capped like `buffer_read`); `condensed`
+  (default true) collapses long blank runs into row-span markers — pass
+  `condensed=false` for the raw grid rows; read-only, always available, works
+  on running and exited terminals
 - `term_send` — send a line of input to a terminal; **authorization lives
   entirely in nvimterminals**: the terminal needs agent control enabled
   (`:TermAgent`) and its command policy (`:TermPolicy`) must allow the line
@@ -224,10 +226,12 @@ agent-control API):
     output anywhere (fresh shells paint at the top of the screen, so a
     tail-only check would miss it), then reads back a small tail
   - `read_lines` (default 25) includes the output in the result itself:
-    `settled` (did output arrive inside the window), `lines` (scrubbed),
-    `line_range` where it landed, and `read_from` (`end` or `start`); a
-    long-running command returns `settled: false` — re-read later with
-    `term_read`; `read_lines: 0` skips the read entirely
+    `settled` (did output arrive inside the window), `lines` (scrubbed;
+    `condensed` defaults to true and collapses long blank runs — pass
+    `condensed=false` for raw grid rows), `line_range` where it landed, and
+    `read_from` (`end` or `start`); a long-running command returns
+    `settled: false` — re-read later with `term_read`; `read_lines: 0` skips
+    the read entirely
   - one send at a time per terminal: the call claims the terminal for the
     duration of send + settle + read, so a second agent sending to the same
     name while the first is mid-flight gets a fast `busy` tool error instead
@@ -247,21 +251,38 @@ agent-control API):
   (dir mode 700) holding one 600-mode shard per session with pid, socket path,
   cwd, config dir, and the `fallback_recent` opt-in flag. Nothing else is
   written there, and no session content crosses it.
+- Runtime directory/socket permissions are best-effort: modes 700/600 are set
+  on paths nvimcp creates, but pre-existing runtime directories are not
+  re-verified and pre-created symlinks at nvimcp paths are not specially
+  guarded against — keep `stdpath("run")`/`XDG_RUNTIME_DIR` private.
 - Tool handlers are fixed Lua functions; the client sends arguments, never code.
-- The proxy is a fixed translator: it calls one hard-coded `nvim_exec_lua`
-  expression (`require('nvimcp.server').rpc`); client data only ever crosses
-  as tool arguments, never as code.
-- All tool output is scrubbed unconditionally (AWS/GCP/GitHub/OpenAI/Slack
-  keys, bearer tokens, `password=`-style assignments, long hex/base64 blobs)
-  and capped by `max_output_lines`; there is no config toggle to disable it.
-- `allow_edit` is read when the tool registry first loads; changing it in a
-  live session only affects new registrations (a running server that already
-  registered `buffer_edit` still refuses calls while `allow_edit=false`).
-- ✱Terminal tools (phase 3) are read-only by default; `term_send` is authorized
-  exclusively by nvimterminals (global `agent.enabled` + per-terminal agent
-  toggle + command policy, deny-first; denials never run the command).
-  nvimcp never overrides that policy. Terminal output returned by any tool is
-  scrubbed through the same pipeline as buffer output.
+- The proxy is a fixed translator: it calls two hard-coded `nvim_exec_lua`
+  expressions — `require('nvimcp.server').rpc(...)` for tool calls and a
+  health probe (`require('nvimcp.server').socket_path() ~= nil`); client
+  data only ever crosses as tool arguments, never as code.
+- Secret scrubbing is always on for content-bearing text fields (no config
+  toggle): `buffer_read`/`buffer_search`/`term_read`/`term_send` line content,
+  LSP diagnostic messages, definition/reference source lines, and hover text
+  pass through `sanitize.scrub`. Terminal output is scrubbed before
+  condensing, so both `condensed=true` and `condensed=false` paths are
+  covered. `max_output_lines` caps line output from `buffer_read`,
+  `term_read`, and `term_send` readbacks; `buffer_search` caps at 200
+  matches, diagnostics at 200, and definition/reference locations at 100.
+  Limitations: metadata fields, tool/proxy error strings, and some
+  non-content fields are not centrally scrubbed, and `lsp_hover` text is
+  scrubbed but not line-capped — treat error text and metadata as potentially
+  sensitive.
+- `allow_edit` is sampled once when the tool registry first loads. Changing
+  `false→true` in a live session does not register `buffer_edit` until the
+  server/registry reloads (restart nvim); changing `true→false` makes an
+  already-registered `buffer_edit` refuse calls immediately with an
+  `allow_edit=false` error.
+- Terminal tools are opt-in and read-only by default; `term_send` is
+  authorized exclusively by nvimterminals (global `agent.enabled` +
+  per-terminal agent toggle + command policy, deny-first; denials never run
+  the command). nvimcp never overrides that policy. Terminal output returned
+  by any tool is scrubbed through the same pipeline as buffer output, in both
+  condensed and raw paths.
 
 ## Agent workflows (interactive programs)
 
@@ -285,9 +306,17 @@ deploy` with patterns (`^scp`, `^ssh ...`); deny-first, so add explicit
 ## Running the tests
 
 ```sh
-nvim --headless -l tests/lifecycle.lua   # unit + tool behavior (exit 0 = pass)
-./tests/integration.sh                   # cross-process round-trip over the socket
-./tests/proxy.sh                         # phase 2: msgpack unit + MCP-over-stdio e2e (needs python3)
-nvim --headless -l tests/terminal.lua    # phase 3: term_* tools e2e (needs nvimterminals on
-                                         # the runtimepath or NVIMTERMINALS_PATH set)
+nvim --headless -l tests/sanitize_test.lua # sanitize unit tests
+nvim --headless -l tests/lifecycle.lua     # unit + tool behavior (exit 0 = pass)
+./tests/integration.sh                     # cross-process round-trip over the socket
+./tests/proxy.sh                           # msgpack/discovery/statemachine + MCP hardening units,
+                                           # plus MCP-over-stdio e2e (needs python3 + nvim)
+nvim --headless -l tests/terminal.lua      # term_* tools e2e (skips unless nvimterminals is on
+                                           # the runtimepath; NVIMTERMINALS_PATH=/path/to/nvimterminals
+                                           # tests a dev checkout, and an explicit invalid path fails)
 ```
+
+`tests/proxy_test.py` is the live-session e2e driver run by `tests/proxy.sh`,
+which starts an isolated fixture nvim and sets `NVIMCP_E2E_FIXTURE_TOKEN`.
+Running it standalone requires that fixture guard token plus a matching
+fixture session; it refuses to run against an unverified session.
