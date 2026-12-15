@@ -5,18 +5,31 @@ from typing import Any, Union
 
 Buffer = Union[bytes, bytearray]
 
+# Hard limits for untrusted msgpack data. Integers must fit msgpack's 64-bit
+# signed/unsigned wire types; containers are capped well below Python's
+# recursion limit so deeply nested input fails with a handled ValueError.
+MAX_DEPTH = 128
+MAX_INT = 0xFFFFFFFFFFFFFFFF
+MIN_INT = -0x8000000000000000
+
 
 class Incomplete(Exception):
     pass
 
 
 def mp_encode(value: Any) -> bytes:
+    """Encode value as msgpack.
+
+    Raises ValueError for integers outside msgpack's 64-bit range, strings
+    containing lone surrogates, and nesting deeper than MAX_DEPTH. Raises
+    TypeError for unsupported Python types.
+    """
     out = bytearray()
-    _enc(value, out)
+    _enc(value, out, 0)
     return bytes(out)
 
 
-def _enc(v: Any, out: bytearray) -> None:
+def _enc(v: Any, out: bytearray, depth: int) -> None:
     if v is None:
         out.append(0xC0)
     elif v is True:
@@ -31,14 +44,16 @@ def _enc(v: Any, out: bytearray) -> None:
     elif isinstance(v, str):
         _enc_str(v, out)
     elif isinstance(v, list):
-        _enc_array(v, out)
+        _enc_array(v, out, depth)
     elif isinstance(v, dict):
-        _enc_dict(v, out)
+        _enc_dict(v, out, depth)
     else:
         raise TypeError("cannot encode %s" % type(v).__name__)
 
 
 def _enc_int(v: int, out: bytearray) -> None:
+    if v > MAX_INT or v < MIN_INT:
+        raise ValueError("integer outside msgpack 64-bit range")
     if v >= 0:
         if v < 0x80:
             out.append(v)
@@ -71,7 +86,10 @@ def _enc_int(v: int, out: bytearray) -> None:
 
 
 def _enc_str(v: str, out: bytearray) -> None:
-    b = v.encode("utf-8")
+    try:
+        b = v.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("string contains an invalid Unicode surrogate") from None
     n = len(b)
     if n < 32:
         out.append(0xA0 | n)
@@ -87,7 +105,9 @@ def _enc_str(v: str, out: bytearray) -> None:
     out += b
 
 
-def _enc_array(v: list[Any], out: bytearray) -> None:
+def _enc_array(v: list[Any], out: bytearray, depth: int) -> None:
+    if depth >= MAX_DEPTH:
+        raise ValueError("msgpack nesting exceeds limit of %d" % MAX_DEPTH)
     n = len(v)
     if n < 0x10:
         out.append(0x90 | n)
@@ -98,10 +118,12 @@ def _enc_array(v: list[Any], out: bytearray) -> None:
         out.append(0xDD)
         out += struct.pack(">I", n)
     for item in v:
-        _enc(item, out)
+        _enc(item, out, depth + 1)
 
 
-def _enc_dict(v: dict[str, Any], out: bytearray) -> None:
+def _enc_dict(v: dict[str, Any], out: bytearray, depth: int) -> None:
+    if depth >= MAX_DEPTH:
+        raise ValueError("msgpack nesting exceeds limit of %d" % MAX_DEPTH)
     keys = list(v.keys())
     n = len(keys)
     if n < 0x10:
@@ -114,7 +136,7 @@ def _enc_dict(v: dict[str, Any], out: bytearray) -> None:
         out += struct.pack(">I", n)
     for k in keys:
         _enc_str(k, out)
-        _enc(v[k], out)
+        _enc(v[k], out, depth + 1)
 
 
 class _Cur:
@@ -126,8 +148,15 @@ class _Cur:
 
 
 def mp_decode_one(buf: Buffer, off: int = 0) -> tuple[Any, int]:
+    """Decode one msgpack value starting at off.
+
+    Raises Incomplete if the buffer does not yet hold a full value, ValueError
+    for malformed bytes, negative offsets, or nesting deeper than MAX_DEPTH.
+    """
+    if off < 0:
+        raise ValueError("msgpack offset must be non-negative")
     cur = _Cur(buf, off)
-    value = _dec(cur)
+    value = _dec(cur, 0)
     return value, cur.off
 
 
@@ -143,7 +172,7 @@ def _be_int(cur: _Cur, n: int) -> int:
     return v
 
 
-def _dec(cur: _Cur) -> Any:
+def _dec(cur: _Cur, depth: int) -> Any:
     _need(cur, 1)
     b = cur.buf[cur.off]
     cur.off += 1
@@ -154,9 +183,9 @@ def _dec(cur: _Cur) -> Any:
     if 0xA0 <= b <= 0xBF:
         return _dec_str(cur, b & 0x1F)
     if 0x90 <= b <= 0x9F:
-        return _dec_array(cur, b & 0x0F)
+        return _dec_array(cur, b & 0x0F, depth)
     if 0x80 <= b <= 0x8F:
-        return _dec_dict(cur, b & 0x0F)
+        return _dec_dict(cur, b & 0x0F, depth)
     if b == 0xC0:
         return None
     if b == 0xC2:
@@ -222,13 +251,13 @@ def _dec(cur: _Cur) -> Any:
     if b == 0xDB:
         return _dec_str(cur, _be_int(cur, 4))
     if b == 0xDC:
-        return _dec_array(cur, _be_int(cur, 2))
+        return _dec_array(cur, _be_int(cur, 2), depth)
     if b == 0xDD:
-        return _dec_array(cur, _be_int(cur, 4))
+        return _dec_array(cur, _be_int(cur, 4), depth)
     if b == 0xDE:
-        return _dec_dict(cur, _be_int(cur, 2))
+        return _dec_dict(cur, _be_int(cur, 2), depth)
     if b == 0xDF:
-        return _dec_dict(cur, _be_int(cur, 4))
+        return _dec_dict(cur, _be_int(cur, 4), depth)
     raise ValueError("bad msgpack byte 0x%02x" % b)
 
 
@@ -254,13 +283,17 @@ def _dec_ext(cur: _Cur, n: int) -> dict[str, Any]:
     return {"__nvimcp_ext": t, "data": data.hex()}
 
 
-def _dec_array(cur: _Cur, n: int) -> list[Any]:
-    return [_dec(cur) for _ in range(n)]
+def _dec_array(cur: _Cur, n: int, depth: int) -> list[Any]:
+    if depth >= MAX_DEPTH:
+        raise ValueError("msgpack nesting exceeds limit of %d" % MAX_DEPTH)
+    return [_dec(cur, depth + 1) for _ in range(n)]
 
 
-def _dec_dict(cur: _Cur, n: int) -> dict[Any, Any]:
+def _dec_dict(cur: _Cur, n: int, depth: int) -> dict[Any, Any]:
+    if depth >= MAX_DEPTH:
+        raise ValueError("msgpack nesting exceeds limit of %d" % MAX_DEPTH)
     d: dict[Any, Any] = {}
     for _ in range(n):
-        k = _dec(cur)
-        d[k if isinstance(k, (str, int)) else str(k)] = _dec(cur)
+        k = _dec(cur, depth + 1)
+        d[k if isinstance(k, (str, int)) else str(k)] = _dec(cur, depth + 1)
     return d
