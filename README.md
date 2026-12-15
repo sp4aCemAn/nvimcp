@@ -220,14 +220,19 @@ agent-control API):
   (deny rules win, `*` allows all, empty policy denies everything). Denials
   come back as tool errors carrying the reason string verbatim.
   - `wait_ms` (default 250) makes the send settle before returning: the
-    proxy yields into nvim's event loop until the terminal buffer commits
+    tool call yields into nvim's event loop until the terminal buffer commits
     output anywhere (fresh shells paint at the top of the screen, so a
-    tail-only check would miss it), then a small tail
+    tail-only check would miss it), then reads back a small tail
   - `read_lines` (default 25) includes the output in the result itself:
     `settled` (did output arrive inside the window), `lines` (scrubbed),
     `line_range` where it landed, and `read_from` (`end` or `start`); a
     long-running command returns `settled: false` — re-read later with
     `term_read`; `read_lines: 0` skips the read entirely
+  - one send at a time per terminal: the call claims the terminal for the
+    duration of send + settle + read, so a second agent sending to the same
+    name while the first is mid-flight gets a fast `busy` tool error instead
+    of interleaving output — retry shortly; reads and other terminals are
+    unaffected, and denials/failures release the claim immediately
 - the three tools register when `terminals.enabled = true` and nvimterminals
   is loaded; `term_send` additionally requires the agent-control API,
   `term_read`/`term_list` work with older builds too
@@ -268,7 +273,9 @@ installers) hang or fail there — that's what the terminal tools are for:
 deploy` with patterns (`^scp`, `^ssh ...`); deny-first, so add explicit
   `deny <pattern>` lines for anything the agent should never send
 - send/observe runs through `term_send` (output inline via the settle window)
-  and `term_read` — **credentials you type into a password prompt never land
+  and `term_read` — one send claims its terminal until settled, so parallel
+  agents sharing a terminal get a `busy` error and should retry; **credentials
+  you type into a password prompt never land
   in the terminal buffer** (echo off), but the agent can feed any command the
   policy allows; do not pattern-allow whatever the agent should not type
 - for passwordless agent-only flows (e.g. ssh/scp to a VM), bootstrap a key
