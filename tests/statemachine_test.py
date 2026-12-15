@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "proxy"))
 from nvimcp_proxy import app as app_mod
 from nvimcp_proxy import bridge as bridge_mod
 from nvimcp_proxy import mcp as mcp_mod
+from nvimcp_proxy import mp as mp_mod
 from nvimcp_proxy.app import NvimcpProxy, CONNECT_RETRY, SELECT_TICK
 from nvimcp_proxy.bridge import HEALTH_LUA, NVIMCP_RPC_LUA
 from nvimcp_proxy.errors import NoSessionError, ProxyError
@@ -1135,7 +1136,7 @@ def t_malformed_deep_nested_frame_dies_cleanly():
 		s = FakeSocket()
 		establish(p, s)
 		client(p, 1, "tools/call", {"name": "x"})
-		depth = sys.getrecursionlimit() + 100
+		depth = mp_mod.MAX_DEPTH + 16
 		s._chunks.append(b"\x91" * depth + b"\x01")
 		raised = None
 		try:
@@ -1145,7 +1146,7 @@ def t_malformed_deep_nested_frame_dies_cleanly():
 		r = by_id(sink, 1)
 		ok("deeply nested peer frame dies cleanly with decode error",
 			raised is None and r is not None
-			and err_text(r) == "msgpack decode error: nesting too deep"
+			and err_text(r) == "msgpack decode error: msgpack nesting exceeds limit of %d" % mp_mod.MAX_DEPTH
 			and r["error"]["code"] == -32001 and not p.bridge.sock,
 			(raised, r, p.bridge.sock))
 
