@@ -45,11 +45,51 @@ eq("yaml quoted value", scrub('password: "hunter2"'), 'password: "[REDACTED]"')
 eq("yaml unquoted value", scrub("password: hunter2"), "password: [REDACTED]")
 eq("json authorization bearer", scrub('{"authorization": "Bearer abc123"}'), '{"authorization": "[REDACTED]"}')
 
+-- Whitespace-separated quoted values (including flag-prefixed keys).
+eq("whitespace quoted double", scrub('password "hunter2"'), 'password "[REDACTED]"')
+eq("whitespace quoted single", scrub("password 'hunter2'"), "password '[REDACTED]'")
+eq("flag whitespace quoted", scrub('--password "hunter2"'), '--password "[REDACTED]"')
+
+-- => compound operator treated as a separator.
+eq("arrow quoted no space", scrub('password=>"hunter2"'), 'password=>"[REDACTED]"')
+eq("arrow quoted spaced", scrub('password => "hunter2"'), 'password => "[REDACTED]"')
+eq("arrow secret spaced", scrub('secret => "abc"'), 'secret => "[REDACTED]"')
+eq("arrow unquoted", scrub("password=>hunter2"), "password=>[REDACTED]")
+
+-- Escaped quotes do not terminate quoted-value redaction early.
+eq("json escaped quote value", scrub('{"password": "abc\\"def"}'), '{"password": "[REDACTED]"}')
+eq("yaml escaped quote value", scrub('password: "abc\\"def"'), 'password: "[REDACTED]"')
+eq("lua-ish escaped single quote value", scrub("password = 'abc\\'def'"), "password = '[REDACTED]'")
+eq("yaml doubled single quote value", scrub("password: 'abc''def'"), "password: '[REDACTED]'")
+
+-- Unquoted values stop before structural delimiters.
+eq("json unquoted closing brace", scrub('{"token": 12345}'), '{"token": [REDACTED]}')
+eq(
+	"json unquoted comma",
+	scrub('{"token": 12345, "ok": true}'),
+	'{"token": [REDACTED], "ok": true}'
+)
+eq("unquoted semicolon", scrub("password=hunter2; next"), "password=[REDACTED]; next")
+eq("unquoted comma", scrub("password=hunter2, next"), "password=[REDACTED], next")
+eq("unquoted parens", scrub("(password=hunter2)"), "(password=[REDACTED])")
+eq("unquoted bracket", scrub("[token=abc123]"), "[token=[REDACTED]]")
+
+-- Basic auth credentials are redacted without matching ordinary prose.
+eq("basic authorization", scrub("Authorization: Basic dXNlcjpwYXNz"), "Authorization: [REDACTED]")
+eq("basic authorization lowercase", scrub("authorization: basic dXNlcjpwYXNz"), "authorization: [REDACTED]")
+eq("basic authorization uppercase", scrub("AUTHORIZATION: BASIC dXNlcjpwYXNz"), "AUTHORIZATION: [REDACTED]")
+eq("basic prose preserved", scrub("basic setup and basic auth docs"), "basic setup and basic auth docs")
+eq("redacted header idempotent", scrub("Authorization: [REDACTED]"), "Authorization: [REDACTED]")
+
 -- Modern token families: full span including internal _ and -.
 eq("openai project token", scrub("sk-proj-abc_DEF-123xyz"), "[REDACTED]")
 eq("anthropic token", scrub("sk-ant-api03-abc_DEF-123xyz"), "[REDACTED]")
 eq("slack bot token", scrub("xoxb-1234-5678-abcdef_XYZ"), "[REDACTED]")
 eq("slack user token", scrub("xoxp-1234-5678-abcdef"), "[REDACTED]")
+eq("slack refresh token", scrub("xoxe-1234-5678-abcdef_XYZ"), "[REDACTED]")
+eq("slack app token", scrub("xapp-1-A123-456-abcdef_XYZ"), "[REDACTED]")
+eq("slack refresh token embedded", scrub("prefix xoxe-1-2 suffix"), "prefix [REDACTED] suffix")
+eq("slack app token embedded", scrub("prefix xapp-1-A123-456-abcdef suffix"), "prefix [REDACTED] suffix")
 eq("github fine-grained token", scrub("github_pat_11ABCDEF_abcdef123456"), "[REDACTED]")
 eq("github classic token", scrub("ghp_abcdefghij1234567890abcdefghij1234"), "[REDACTED]")
 eq("token embedded preserved", scrub("token=sk-proj-abc_def-123 done"), "token=[REDACTED] done")
