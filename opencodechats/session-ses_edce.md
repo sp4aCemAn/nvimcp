@@ -88,15 +88,15 @@ I'll check the chat in the storage directory.
 
 **Output:**
 ```
-/var/home/sp4aceman/.local/share/opencode/storage/migration
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_10a3f0cd4ffeDfur7RPOrVtUq7.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_128d85ebfffeME4njRZ6BmmOff.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0d7458746ffefvKc0JG7QNhkeG.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0e19a2efeffeq1Fs6OI1DXjUD3.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0bc9d87cdffetgcIrrGwWQR5tJ.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_0aca388b0ffedUz2XAOv95ntEH.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_ffb4f84d7ffeE85T0QQqmo3H9h.json
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff/ses_fc553a000ffe0UpFTMdk7lzgGU.json
+<home>/.local/share/opencode/storage/migration
+<home>/.local/share/opencode/storage/session_diff/ses_10a3f0cd4ffeDfur7RPOrVtUq7.json
+<home>/.local/share/opencode/storage/session_diff/ses_128d85ebfffeME4njRZ6BmmOff.json
+<home>/.local/share/opencode/storage/session_diff/ses_0d7458746ffefvKc0JG7QNhkeG.json
+<home>/.local/share/opencode/storage/session_diff/ses_0e19a2efeffeq1Fs6OI1DXjUD3.json
+<home>/.local/share/opencode/storage/session_diff/ses_0bc9d87cdffetgcIrrGwWQR5tJ.json
+<home>/.local/share/opencode/storage/session_diff/ses_0aca388b0ffedUz2XAOv95ntEH.json
+<home>/.local/share/opencode/storage/session_diff/ses_ffb4f84d7ffeE85T0QQqmo3H9h.json
+<home>/.local/share/opencode/storage/session_diff/ses_fc553a000ffe0UpFTMdk7lzgGU.json
 
 ```
 
@@ -113,7 +113,7 @@ The user is talking about "chat context under opencode chats." Maybe there's a d
 **Input:**
 ```json
 {
-  "command": "ls /var/home/sp4aceman/vsc/nvimcp"
+  "command": "ls <home>/vsc/nvimcp"
 }
 ```
 
@@ -139,8 +139,8 @@ tests
 
 **Output:**
 ```
-/var/home/sp4aceman/.local/share/opencode/storage
-/var/home/sp4aceman/.local/share/opencode/storage/session_diff
+<home>/.local/share/opencode/storage
+<home>/.local/share/opencode/storage/session_diff
 
 ```
 
@@ -192,13 +192,13 @@ A simple coding question, no codebase context needed. Just answer directly.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md"
+  "filePath": "<home>/vsc/nvimcp/opencodechats/session-ses_eded.md"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
+<path><home>/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
 <type>file</type>
 <content>
 1: # Custom nvim MCP plugin planning
@@ -231,7 +231,7 @@ A simple coding question, no codebase context needed. Just answer directly.
 28: 
 29: Let me start by exploring the config directory structure. I should use the explore agent or do direct reads. Let me first look at the structure of ~/.config/nvim.
 30: 
-31: The working directory is /var/home/sp4aceman/vsc/nvimcp - which seems to be a new project directory (nvimcp = nvim mcp plugin presumably).
+31: The working directory is <home>/vsc/nvimcp - which seems to be a new project directory (nvimcp = nvim mcp plugin presumably).
 32: 
 33: Let me explore:
 34: 1. ~/.config/nvim structure
@@ -252,47 +252,7 @@ A simple coding question, no codebase context needed. Just answer directly.
 49: 
 50: **Output:**
 51: ```
-52: total 16
-53: drwxr-xr-x. 1 sp4aceman sp4aceman  110 Jun 13 03:55 .
-54: drwxr-xr-x. 1 sp4aceman sp4aceman  712 Sep 17 13:09 ..
-55: drwxr-xr-x. 1 sp4aceman sp4aceman  208 Sep 24 11:50 .git
-56: -rw-r--r--. 1 sp4aceman sp4aceman   15 Jun 13 03:55 .gitignore
-57: -rw-r--r--. 1 sp4aceman sp4aceman  327 Jun 13 03:55 init.lua
-58: -rw-r--r--. 1 sp4aceman sp4aceman 3972 Sep 24 11:50 lazy-lock.json
-59: drwxr-xr-x. 1 sp4aceman sp4aceman    8 Jun 13 03:55 lua
-60: -rw-r--r--. 1 sp4aceman sp4aceman   69 Jun 13 03:55 requirements.txt
-61: ---
-62: total 32
-63: drwxr-xr-x. 1 sp4aceman sp4aceman  712 Sep 17 13:09 .
-64: drwx---r-x. 1 sp4aceman sp4aceman 1086 Oct  8 16:18 ..
-65: drwxr-xr-x. 1 sp4aceman sp4aceman   30 Jun 13 00:12 btop
-66: drwxr-xr-x. 1 sp4aceman sp4aceman   22 Jul  8 14:31 create-next-app-nodejs
-67: drwxr-xr-x. 1 sp4aceman sp4aceman    8 Oct  9 09:28 dconf
-68: drwxr-xr-x. 1 sp4aceman sp4aceman   54 Aug 13 00:29 doom
-69: drwxr-xr-x. 1 sp4aceman sp4aceman  268 Aug 13 00:29 emacs
-70: drwx------. 1 sp4aceman sp4aceman   14 Jun 12 13:49 evolution
-71: drwxr-x--x. 1 sp4aceman sp4aceman   38 Aug  5 01:44 gh
-72: drwxr-x---. 1 sp4aceman sp4aceman   44 Jul 16 16:10 ghidra
-73: drwxr-xr-x. 1 sp4aceman sp4aceman   48 Jul 19 22:13 ghostty
-74: drwxr-xr-x. 1 sp4aceman sp4aceman    6 Aug  7 11:57 GIMP
-75: -rw-r--r--. 1 sp4aceman sp4aceman    3 Jun 12 13:49 gnome-initial-setup-done
-76: drwxr-xr-x. 1 sp4aceman sp4aceman   18 Sep 17 13:09 go
-77: drwxr-xr-x. 1 sp4aceman sp4aceman   26 Aug 18 10:07 goa-1.0
-78: -rw-r--r--. 1 sp4aceman sp4aceman    0 Jun 12 13:49 .gsd-keyboard.settings-ported
-79: drwx------. 1 sp4aceman sp4aceman   18 Oct  6 11:32 gtk-3.0
-80: drwx------. 1 sp4aceman sp4aceman    0 Jun 14 03:33 gtk-4.0
-81: drwxr-xr-x. 1 sp4aceman sp4aceman   84 Jul 16 15:45 helpbuilder
-82: drwx------. 1 sp4aceman sp4aceman    6 Jun 12 13:49 ibus
-83: drwx------. 1 sp4aceman sp4aceman   18 Sep 21 12:17 ibus-skk
-84: drwxr-xr-x. 1 sp4aceman sp4aceman   26 Sep 29 16:53 keepassxc
-85: drwxr-xr-x. 1 sp4aceman sp4aceman    0 Jun 12 15:27 kitty
-86: drwxr-xr-x. 1 sp4aceman sp4aceman    8 Jul 20 20:29 libvirt
-87: drwx------. 1 sp4aceman sp4aceman  466 Aug 31 08:11 LM Studio
-88: drwx------. 1 sp4aceman sp4aceman   24 Aug 30 00:48 LM-Studio
-89: -rw-r--r--. 1 sp4aceman sp4aceman 7656 Sep  1 13:33 monitors.xml
-90: -rw-r--r--. 1 sp4aceman sp4aceman 6659 Aug 31 08:46 monitors.xml~
-91: drwxr-xr-x. 1 sp4aceman sp4aceman   48 Jun 12 13:49 mozilla
-92: 
+52-92: [redacted personal environment: ~/.config directory listing removed]
 93: ```
 94: 
 95: **Tool: bash**
@@ -300,16 +260,16 @@ A simple coding question, no codebase context needed. Just answer directly.
 97: **Input:**
 98: ```json
 99: {
-100:   "command": "ls -la /var/home/sp4aceman/vsc/nvimcp/"
+100:   "command": "ls -la <home>/vsc/nvimcp/"
 101: }
 102: ```
 103: 
 104: **Output:**
 105: ```
 106: total 0
-107: drwxr-xr-x. 1 sp4aceman sp4aceman   8 Oct  9 09:50 .
-108: drwxr-xr-x. 1 sp4aceman sp4aceman 650 Oct  9 09:49 ..
-109: drwxr-xr-x. 1 sp4aceman sp4aceman  82 Oct  9 09:50 .git
+107: drwxr-xr-x. 1 <user> <user>   8 Oct  9 09:50 .
+108: drwxr-xr-x. 1 <user> <user> 650 Oct  9 09:49 ..
+109: drwxr-xr-x. 1 <user> <user>  82 Oct  9 09:50 .git
 110: 
 111: ```
 112: 
@@ -328,48 +288,48 @@ A simple coding question, no codebase context needed. Just answer directly.
 125: 
 126: **Output:**
 127: ```
-128: /var/home/sp4aceman/.config/nvim/lua/user/keyMap.lua
-129: /var/home/sp4aceman/.config/nvim/lua/user/lspconf/pyconf.lua
-130: /var/home/sp4aceman/.config/nvim/lua/user/lspkeys.lua
-131: /var/home/sp4aceman/.config/nvim/lua/user/options.lua
-132: /var/home/sp4aceman/.config/nvim/lua/user/pkmgr.lua
-133: /var/home/sp4aceman/.config/nvim/lua/user/plkeys.lua
-134: /var/home/sp4aceman/.config/nvim/lua/user/plugins/bufferline.lua
-135: /var/home/sp4aceman/.config/nvim/lua/user/plugins/colorscheme.lua
-136: /var/home/sp4aceman/.config/nvim/lua/user/plugins/conform.lua
-137: /var/home/sp4aceman/.config/nvim/lua/user/plugins/dressing.lua
-138: /var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua
-139: /var/home/sp4aceman/.config/nvim/lua/user/plugins/ftplugin.lua
-140: /var/home/sp4aceman/.config/nvim/lua/user/plugins/gitsigns.lua
-141: /var/home/sp4aceman/.config/nvim/lua/user/plugins/image.lua
-142: /var/home/sp4aceman/.config/nvim/lua/user/plugins/jupytex.lua
-143: /var/home/sp4aceman/.config/nvim/lua/user/plugins/lsp/lspc.lua
-144: /var/home/sp4aceman/.config/nvim/lua/user/plugins/lspkind.lua
-145: /var/home/sp4aceman/.config/nvim/lua/user/plugins/lspui.lua
-146: /var/home/sp4aceman/.config/nvim/lua/user/plugins/lualine.lua
-147: /var/home/sp4aceman/.config/nvim/lua/user/plugins/luasnip.lua
-148: /var/home/sp4aceman/.config/nvim/lua/user/plugins/markviewr.lua
-149: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua
-150: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason.lua
-151: /var/home/sp4aceman/.config/nvim/lua/user/plugins/moltin.lua
-152: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mscala.lua
-153: /var/home/sp4aceman/.config/nvim/lua/user/plugins/nvim-tree.lua
-154: /var/home/sp4aceman/.config/nvim/lua/user/plugins/nvimcmp.lua
-155: /var/home/sp4aceman/.config/nvim/lua/user/plugins/quarto.lua
-156: /var/home/sp4aceman/.config/nvim/lua/user/plugins/realmarkview.lua
-157: /var/home/sp4aceman/.config/nvim/lua/user/plugins/sshfs.lua
-158: /var/home/sp4aceman/.config/nvim/lua/user/plugins/telescp.lua
-159: /var/home/sp4aceman/.config/nvim/lua/user/plugins/trouble.lua
-160: /var/home/sp4aceman/.config/nvim/lua/user/plugins/tsitter.lua
-161: /var/home/sp4aceman/.config/nvim/lua/user/plugins/rnvim.lua
-162: /var/home/sp4aceman/.config/nvim/lua/user/plugins/nvimterminals.lua
-163: /var/home/sp4aceman/.config/nvim/lua/user/plugins/pyworks.lua
-164: /var/home/sp4aceman/.config/nvim/lua/user/plugins/neogit.lua
-165: /var/home/sp4aceman/.config/nvim/lua/user/plugins/orgmode.lua
+128: <home>/.config/nvim/lua/user/keyMap.lua
+129: <home>/.config/nvim/lua/user/lspconf/pyconf.lua
+130: <home>/.config/nvim/lua/user/lspkeys.lua
+131: <home>/.config/nvim/lua/user/options.lua
+132: <home>/.config/nvim/lua/user/pkmgr.lua
+133: <home>/.config/nvim/lua/user/plkeys.lua
+134: <home>/.config/nvim/lua/user/plugins/bufferline.lua
+135: <home>/.config/nvim/lua/user/plugins/colorscheme.lua
+136: <home>/.config/nvim/lua/user/plugins/conform.lua
+137: <home>/.config/nvim/lua/user/plugins/dressing.lua
+138: <home>/.config/nvim/lua/user/plugins/flutter.lua
+139: <home>/.config/nvim/lua/user/plugins/ftplugin.lua
+140: <home>/.config/nvim/lua/user/plugins/gitsigns.lua
+141: <home>/.config/nvim/lua/user/plugins/image.lua
+142: <home>/.config/nvim/lua/user/plugins/jupytex.lua
+143: <home>/.config/nvim/lua/user/plugins/lsp/lspc.lua
+144: <home>/.config/nvim/lua/user/plugins/lspkind.lua
+145: <home>/.config/nvim/lua/user/plugins/lspui.lua
+146: <home>/.config/nvim/lua/user/plugins/lualine.lua
+147: <home>/.config/nvim/lua/user/plugins/luasnip.lua
+148: <home>/.config/nvim/lua/user/plugins/markviewr.lua
+149: <home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua
+150: <home>/.config/nvim/lua/user/plugins/mason.lua
+151: <home>/.config/nvim/lua/user/plugins/moltin.lua
+152: <home>/.config/nvim/lua/user/plugins/mscala.lua
+153: <home>/.config/nvim/lua/user/plugins/nvim-tree.lua
+154: <home>/.config/nvim/lua/user/plugins/nvimcmp.lua
+155: <home>/.config/nvim/lua/user/plugins/quarto.lua
+156: <home>/.config/nvim/lua/user/plugins/realmarkview.lua
+157: <home>/.config/nvim/lua/user/plugins/sshfs.lua
+158: <home>/.config/nvim/lua/user/plugins/telescp.lua
+159: <home>/.config/nvim/lua/user/plugins/trouble.lua
+160: <home>/.config/nvim/lua/user/plugins/tsitter.lua
+161: <home>/.config/nvim/lua/user/plugins/rnvim.lua
+162: <home>/.config/nvim/lua/user/plugins/nvimterminals.lua
+163: <home>/.config/nvim/lua/user/plugins/pyworks.lua
+164: <home>/.config/nvim/lua/user/plugins/neogit.lua
+165: <home>/.config/nvim/lua/user/plugins/orgmode.lua
 166: ---INIT---
 167: --require("plugins.lua") require("themes.lua")
 168: --require("keybindings.lua"
-169: --print("Hello James Shufelt!")
+169: --print("Hello [redacted personal environment]!")
 170: require("user.options")
 171: require("user.keyMap")
 172: require("user.pkmgr")
@@ -823,7 +783,7 @@ A simple coding question, no codebase context needed. Just answer directly.
 620: 
 621: **Output:**
 622: ```
-623: /var/home/sp4aceman/vsc/nvimterminals
+623: <home>/vsc/nvimterminals
 624: baleia.nvim
 625: bufferline.nvim
 626: cmp-buffer
@@ -882,12 +842,12 @@ A simple coding question, no codebase context needed. Just answer directly.
 679: 
 680: **Output:**
 681: ```
-682: /var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/config.lua
-683: /var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/init.lua
-684: /var/home/sp4aceman/vsc/nvimterminals/lua/nvimterminals/terminals.lua
-685: /var/home/sp4aceman/vsc/nvimterminals/plugin/nvimterminals.lua
-686: /var/home/sp4aceman/vsc/nvimterminals/tests/lifecycle.lua
-687: /var/home/sp4aceman/vsc/nvimterminals/tests/split_override.lua
+682: <home>/vsc/nvimterminals/lua/nvimterminals/config.lua
+683: <home>/vsc/nvimterminals/lua/nvimterminals/init.lua
+684: <home>/vsc/nvimterminals/lua/nvimterminals/terminals.lua
+685: <home>/vsc/nvimterminals/plugin/nvimterminals.lua
+686: <home>/vsc/nvimterminals/tests/lifecycle.lua
+687: <home>/vsc/nvimterminals/tests/split_override.lua
 688: ---
 689: # nvimterminals
 690: 
@@ -1026,17 +986,17 @@ A simple coding question, no codebase context needed. Just answer directly.
 823: 
 824: **Output:**
 825: ```
-826: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:2:  "mason-org/mason-lspconfig.nvim",
-827: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:7:    "neovim/nvim-lspconfig",
-828: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:10:    local status_ok, masonlspconfig =  pcall(require("mason-lspconfig").setup, {
-829: /var/home/sp4aceman/.config/nvim/lua/user/plugins/mason-lspconfig.lua:24:      vim.notify("an error has occured in masonlspconfig")
-830: /var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua:2:  'nvim-flutter/flutter-tools.nvim',
-831: /var/home/sp4aceman/.config/nvim/lua/user/plugins/flutter.lua:10:    local status_ok, flutter = pcall(require("flutter-tools").setup)
+826: <home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:2:  "mason-org/mason-lspconfig.nvim",
+827: <home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:7:    "neovim/nvim-lspconfig",
+828: <home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:10:    local status_ok, masonlspconfig =  pcall(require("mason-lspconfig").setup, {
+829: <home>/.config/nvim/lua/user/plugins/mason-lspconfig.lua:24:      vim.notify("an error has occured in masonlspconfig")
+830: <home>/.config/nvim/lua/user/plugins/flutter.lua:2:  'nvim-flutter/flutter-tools.nvim',
+831: <home>/.config/nvim/lua/user/plugins/flutter.lua:10:    local status_ok, flutter = pcall(require("flutter-tools").setup)
 832: ---
 833: NVIM v0.12.5
 834: Build type: RelWithDebInfo
-835: /var/home/sp4aceman/.nvm/versions/node/v24.16.0/bin/bun
-836: /var/home/sp4aceman/.nvm/versions/node/v24.16.0/bin/node
+835: <home>/.nvm/versions/node/v24.16.0/bin/bun
+836: <home>/.nvm/versions/node/v24.16.0/bin/node
 837: /usr/bin/python3
 838: 
 839: ```
@@ -1437,14 +1397,14 @@ I need to investigate this further. Let me check the details. This file is long 
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md",
+  "filePath": "<home>/vsc/nvimcp/opencodechats/session-ses_eded.md",
   "offset": 1219
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
+<path><home>/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
 <type>file</type>
 <content>
 1219: This design is elegant because your Lua terminal plugin remains entirely independent, and your python-based MCP server acts as an efficient translator that securely exposes your custom buffers to Claude and OpenCode without introducing lag or freezing your editor!
@@ -2179,7 +2139,7 @@ I need to investigate this further. Let me check the details. This file is long 
 1948: **Input:**
 1949: ```json
 1950: {
-1951:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/LICENSE",
+1951:   "filePath": "<home>/vsc/nvimcp/LICENSE",
 1952:   "content": "MIT License\n\nCopyright (c) 2026 sp4aCemAn\n"
 1953: }
 1954: ```
@@ -2199,7 +2159,7 @@ I need to investigate this further. Let me check the details. This file is long 
 1968: ```json
 1969: {
 1970:   "content": "local M = {}\n\nlocal defaults = {\n\tautostart = true,\n\tstart_if = nil,\n\tsocket_dir = nil,\n\twrite_sessions = true,\n\trate_limit = { calls = 10, window = 5 },\n\tscrub_secrets = true,\n\tmax_output_lines = 500,\n\tallow_edit = true,\n\tdisable = {},\n\tterminals = {\n\t\tenabled = false,\n\t\tapprove = true,\n\t},\n}\n\nM.options = {}\n\nfunction M.setup(opts)\n\tM.options = vim.tbl_deep_extend(\"force\", vim.deepcopy(defaults), opts or {})\n\treturn M.options\nend\n\nfunction M.get(key)\n\treturn M.options[key]\nend\n\nreturn M\n",
-1971:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/config.lua"
+1971:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/config.lua"
 1972: }
 1973: ```
 1974: 
@@ -2214,7 +2174,7 @@ I need to investigate this further. Let me check the details. This file is long 
 1983: ```json
 1984: {
 1985:   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nM.started = false\n\nlocal function version_ok()\n\treturn vim.fn.has(\"nvim-0.12\") == 1\nend\n\nfunction M.is_running()\n\treturn M.started\nend\n\nfunction M.setup(opts)\n\tif not version_ok() then\n\t\tvim.notify(\"[nvimcp] requires Neovim 0.12+\", vim.log.levels.ERROR)\n\t\treturn\n\tend\n\tconfig.setup(opts)\n\tlocal cfg = config.options\n\tif cfg.autostart and (not cfg.start_if or cfg.start_if()) then\n\t\tM.start()\n\tend\nend\n\nfunction M.start()\n\tif not version_ok() then\n\t\tvim.notify(\"[nvimcp] requires Neovim 0.12+\", vim.log.levels.ERROR)\n\t\treturn false\n\tend\n\tif M.is_running() then\n\t\treturn true\n\tend\n\tlocal server = require(\"nvimcp.server\")\n\tlocal path = server.start()\n\tif path then\n\t\tM.started = true\n\t\tvim.notify(\"[nvimcp] listening on \" .. path, vim.log.levels.DEBUG)\n\t\treturn true\n\tend\n\tvim.notify(\"[nvimcp] failed to start\", vim.log.levels.ERROR)\n\treturn false\nend\n\nfunction M.stop()\n\tif not M.is_running() then\n\t\treturn true\n\tend\n\trequire(\"nvimcp.server\").stop()\n\tM.started = false\n\treturn true\nend\n\nfunction M.status()\n\tlocal server = require(\"nvimcp.server\")\n\tlocal lines = {\n\t\t\"nvimcp (Neovim MCP), nvim \" .. vim.version().major .. \".\" .. vim.version().minor .. \".\" .. vim.version().patch,\n\t\t\"running: \" .. tostring(M.is_running()),\n\t}\n\tif M.is_running() then\n\t\ttable.insert(lines, \"socket: \" .. server.socket_path())\n\t\ttable.insert(lines, \"sessions file: \" .. server.sessions_path())\n\telse\n\t\ttable.insert(lines, \"socket: (not started)\")\n\tend\n\ttable.insert(lines, \"tools: \" .. table.concat(\n\t\tvim.tbl_keys(require(\"nvimcp.tools\").list()),\n\t\t\", \"\n\t))\n\treturn lines\nend\n\nreturn M\n",
-1986:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua"
+1986:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/init.lua"
 1987: }
 1988: ```
 1989: 
@@ -2233,7 +2193,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2002: ```json
 2003: {
 2004:   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nlocal sock = nil\nlocal call_times = {}\n\nfunction M.socket_dir()\n\treturn config.options.socket_dir or (vim.fn.stdpath(\"run\") .. \"/nvimcp\")\nend\n\nfunction M.socket_path()\n\treturn sock\nend\n\nfunction M.sessions_path()\n\treturn M.socket_dir() .. \"/sessions.json\"\nend\n\nlocal function ensure_dir()\n\tlocal dir = M.socket_dir()\n\tif vim.fn.isdirectory(dir) == 0 then\n\t\tvim.fn.mkdir(dir, \"p\", \"0700\")\n\tend\n\treturn dir\nend\n\nlocal function sessions_read()\n\tlocal f = M.sessions_path()\n\tlocal ok, lines = pcall(vim.fn.readfile, f)\n\tif not ok or not lines or #lines == 0 then\n\t\treturn {}\n\tend\n\tlocal ok2, data = pcall(vim.json.decode, table.concat(lines, \"\\n\"))\n\tif not ok2 or type(data) ~= \"table\" then\n\t\treturn {}\n\tend\n\treturn data\nend\n\nlocal function sessions_write(data)\n\tlocal f = M.sessions_path()\n\tvim.fn.writefile({ vim.json.encode(data) }, f)\n\tvim.uv.fs_chmod(f, 384)\nend\n\nlocal function sessions_update()\n\tif not config.options.write_sessions then\n\t\treturn\n\tend\n\tlocal data = sessions_read()\n\tdata[tostring(vim.fn.getpid())] = {\n\t\tpid = vim.fn.getpid(),\n\t\tsocket = sock,\n\t\tcwd = vim.uv.cwd(),\n\t\tconfig = vim.fn.stdpath(\"config\"),\n\t}\n\tsessions_write(data)\nend\n\nlocal function sessions_remove()\n\tif not config.options.write_sessions then\n\t\treturn\n\tend\n\tlocal data = sessions_read()\n\tdata[tostring(vim.fn.getpid())] = nil\n\tif vim.tbl_isempty(data) then\n\t\tpcall(vim.fn.delete, M.sessions_path())\n\telse\n\t\tsessions_write(data)\n\tend\nend\n\nfunction M.start()\n\tlocal dir = ensure_dir()\n\tlocal path = dir .. string.format(\"/nvimcp-%d.sock\", vim.fn.getpid())\n\tif vim.uv.fs_stat(path) then\n\t\tvim.uv.fs_unlink(path)\n\tend\n\tlocal ok, addr = pcall(vim.fn.serverstart, path)\n\tif not ok or not addr then\n\t\tvim.notify(\"[nvimcp] serverstart failed: \" .. tostring(addr), vim.log.levels.ERROR)\n\... (line truncated to 2000 chars)
-2005:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/server.lua"
+2005:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/server.lua"
 2006: }
 2007: ```
 2008: 
@@ -2248,7 +2208,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2017: ```json
 2018: {
 2019:   "content": "local M = {}\n\nlocal patterns = {\n\t\"AKIA[0-9A-Z]{16}\",\n\t\"AIza[0-9A-Za-z%-_]{35}\",\n\t\"[Bb]earer%s+[A-Za-z0-9%-%._~+/]+=*\",\n\tstring.rep(\"%x\", 64) .. \"+\",\n}\n\nlocal keyvals = {\n\t\"api[_-]?key\",\n\t\"apikey\",\n\t\"secret\",\n\t\"token\",\n\t\"password\",\n\t\"passwd\",\n\t\"authorization\",\n}\n\nfor _, k in ipairs(keyvals) do\n\ttable.insert(patterns, k .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():gsub(\"%-\", \"%%-\") .. \"%s*[=:>%s]%s*%S+\")\n\ttable.insert(patterns, k:upper():sub(1, 1) .. k:sub(2) .. \"%s*[=:>%s]%s*%S+\")\nend\n\nfunction M.scrub(s)\n\tif type(s) ~= \"string\" then\n\t\treturn s\n\tend\n\tlocal out = s\n\tfor _, p in ipairs(patterns) do\n\t\tout = out:gsub(p, \"[REDACTED]\")\n\tend\n\tout = out:gsub(string.rep(\"[A-Za-z0-9+/]\", 40) .. \"=*\", \"[REDACTED]\")\n\treturn out\nend\n\nfunction M.scrub_lines(lines)\n\tlocal out = {}\n\tfor i, l in ipairs(lines) do\n\t\tout[i] = M.scrub(l)\n\tend\n\treturn out\nend\n\nfunction M.truncate(lines, max)\n\tlocal result = vim.list_slice(lines, 1, math.max(0, max))\n\tlocal truncated = #lines > max\n\tif truncated then\n\t\ttable.insert(result, string.format(\"... (+%d lines truncated)\", #lines - max))\n\tend\n\treturn result, truncated\nend\n\nreturn M\n",
-2020:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua"
+2020:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua"
 2021: }
 2022: ```
 2023: 
@@ -2267,7 +2227,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2036: ```json
 2037: {
 2038:   "content": "local config = require(\"nvimcp.config\")\nlocal M = {}\n\nM.registry = {}\nM.loaded = false\n\nfunction M.register(tool)\n\tassert(tool and tool.name and tool.handler and tool.inputSchema, \"invalid tool spec\")\n\tM.registry[tool.name] = tool\nend\n\nfunction M.load_builtins()\n\tif M.loaded then\n\t\treturn\n\tend\n\tM.loaded = true\n\trequire(\"nvimcp.tools.buffer\").register()\n\trequire(\"nvimcp.tools.lsp\").register()\n\tif config.options.terminals.enabled then\n\t\trequire(\"nvimcp.tools.term\").register()\n\tend\nend\n\nfunction M.disabled(name)\n\treturn vim.list_contains(config.options.disable, name)\nend\n\nfunction M.list()\n\tM.load_builtins()\n\tlocal out = {}\n\tfor _, tool in pairs(M.registry) do\n\t\tif not M.disabled(tool.name) then\n\t\t\ttable.insert(out, {\n\t\t\t\tname = tool.name,\n\t\t\t\tdescription = tool.description,\n\t\t\t\tinputSchema = tool.inputSchema,\n\t\t\t})\n\t\tend\n\tend\n\ttable.sort(out, function(a, b)\n\t\treturn a.name < b.name\n\tend)\n\treturn out\nend\n\nfunction M.call(name, args)\n\tM.load_builtins()\n\tlocal tool = M.registry[name]\n\tif not tool or M.disabled(name) then\n\t\treturn nil, \"unknown tool: \" .. tostring(name)\n\tend\n\tif args == nil then\n\t\targs = {}\n\tend\n\tif type(args) ~= \"table\" then\n\t\treturn nil, \"arguments must be an object\"\n\tend\n\tlocal ok, res = pcall(tool.handler, args)\n\tif not ok then\n\t\treturn nil, \"tool error: \" .. tostring(res)\n\tend\n\treturn res, nil\nend\n\nreturn M\n",
-2039:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua"
+2039:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools.lua"
 2040: }
 2041: ```
 2042: 
@@ -2290,7 +2250,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2059: ```json
 2060: {
 2061:   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal config = require(\"nvimcp.config\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function max_lines()\n\treturn config.options.max_output_lines or 500\nend\n\nlocal function buf_summary(bid)\n\tlocal buftype = vim.bo[bid].buftype\n\tlocal summary = {\n\t\tid = bid,\n\t\tname = vim.api.nvim_buf_get_name(bid),\n\t\tbuftype = buftype,\n\t\tfiletype = vim.bo[bid].filetype,\n\t\tmodified = vim.bo[bid].modified,\n\t\tline_count = vim.api.nvim_buf_line_count(bid),\n\t\tis_current = bid == vim.api.nvim_get_current_buf(),\n\t}\n\tif buftype == \"terminal\" then\n\t\tsummary.terminal = true\n\tend\n\treturn summary\nend\n\nlocal function register_buffer_list()\n\ttools.register({\n\t\tname = \"buffer_list\",\n\t\tdescription = \"List all loaded buffers with basic info (id, path, filetype, modified state, buftype). Terminal buffers are flagged with terminal=true.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\t\t\tproperties = {\n\t\t\t\tinclude_unlisted = {\n\t\t\t\t\ttype = \"boolean\",\n\t\t\t\t\tdescription = \"Include unlisted buffers (default false)\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\thandler = function(args)\n\t\t\tlocal out = {}\n\t\t\tfor _, bid in ipairs(vim.api.nvim_list_bufs()) do\n\t\t\t\tif vim.bo[bid].buflisted or (args and args.include_unlisted) then\n\t\t\t\t\ttable.insert(out, buf_summary(bid))\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn { buffers = out, count = #out }\n\t\tend,\n\t})\nend\n\nlocal function register_buffer_info()\n\ttools.register({\n\t\tname = \"buffer_info\",\n\t\tdescription = \"Detailed info about one buffer (current buffer by default): cursor position, window, filetype, diagnostics summary.\",\n\t\tinputSchema = {\n\t\t\ttype = \"object\",\n\... (line truncated to 2000 chars)
-2062:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
+2062:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
 2063: }
 2064: ```
 2065: 
@@ -2309,7 +2269,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2078: ```json
 2079: {
 2080:   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal REQ_TIMEOUT = 2000\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function position_of(bid, line, character)\n\tlocal pos\n\tif not line or not character then\n\t\tlocal win = vim.fn.bufwinid(bid)\n\t\tif win ~= -1 then\n\t\t\tlocal cur = vim.api.nvim_win_get_cursor(win)\n\t\t\tpos = { line = cur[1] - 1, character = cur[2] }\n\t\telse\n\t\t\tpos = { line = 0, character = 0 }\n\t\tend\n\t\treturn pos\n\tend\n\treturn { line = math.max(0, line - 1), character = math.max(0, character) }\nend\n\nlocal function lsp_request_sync(bid, method, params)\n\tlocal res = vim.lsp.buf_request_sync(bid, method, params, REQ_TIMEOUT)\n\tif not res then\n\t\treturn {}\n\tend\n\tlocal flat = {}\n\tfor _, client_res in pairs(res) do\n\t\tif client_res and client_res.result then\n\t\t\ttable.insert(flat, client_res.result)\n\t\tend\n\tend\n\treturn flat\nend\n\nlocal function content_text(contents)\n\tif type(contents) == \"string\" then\n\t\treturn contents\n\tend\n\tif type(contents) == \"table\" then\n\t\tif contents.value then\n\t\t\treturn contents.value\n\t\tend\n\t\tlocal parts = {}\n\t\tfor _, c in ipairs(contents) do\n\t\t\tif type(c) == \"string\" then\n\t\t\t\ttable.insert(parts, c)\n\t\t\telseif type(c) == \"table\" and c.value then\n\t\t\t\ttable.insert(parts, c.value)\n\t\t\tend\n\t\tend\n\t\treturn table.concat(parts, \"\\n\")\n\tend\n\treturn vim.inspect(contents)\nend\n\nlocal function location_items(result, cap)\n\tlocal items = {}\n\tlocal array = result\n\tif type(result) == \"table\" and result[1] == nil and result.uri then\n\t\tarray = { result }\n\telseif type(result) == \"table\" and result[1] == nil and result[1] ~= 0 then\n\t\tarray = result\n\tend\n\tif type(array) ~... (line truncated to 2000 chars)
-2081:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+2081:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 2082: }
 2083: ```
 2084: 
@@ -2334,7 +2294,7 @@ I need to investigate this further. Let me check the details. This file is long 
 2103: ```json
 2104: {
 2105:   "content": "local sanitize = require(\"nvimcp.sanitize\")\nlocal tools = require(\"nvimcp.tools\")\n\nlocal M = {}\n\nlocal REQ_TIMEOUT = 2000\n\nlocal function bufnr_for(bid)\n\tbid = bid or vim.api.nvim_get_current_buf()\n\tif not vim.api.nvim_buf_is_valid(bid) then\n\t\terror(\"buffer_id does not exist: \" .. tostring(bid))\n\tend\n\treturn bid\nend\n\nlocal function position_of(bid, line, character)\n\tif line and character then\n\t\treturn { line = math.max(0, line - 1), character = math.max(0, character) }\n\tend\n\tlocal win = vim.fn.bufwinid(bid)\n\tif win ~= -1 then\n\t\tlocal cur = vim.api.nvim_win_get_cursor(win)\n\t\treturn { line = cur[1] - 1, character = cur[2] }\n\tend\n\treturn { line = 0, character = 0 }\nend\n\nlocal function as_array(v)\n\tif type(v) ~= \"table\" then\n\t\treturn {}\n\tend\n\tif v[1] ~= nil then\n\t\treturn v\n\tend\n\treturn { v }\nend\n\nlocal function request_sync(bid, method, params)\n\tlocal res = vim.lsp.buf_request_sync(bid, method, params, REQ_TIMEOUT)\n\tif not res then\n\t\treturn {}\n\tend\n\tlocal flat = {}\n\tfor _, client_res in pairs(res) do\n\t\tif client_res and client_res.result then\n\t\t\ttable.insert(flat, client_res.result)\n\t\tend\n\tend\n\treturn flat\nend\n\nlocal function line_at(path, zero_line, range)\n\tlocal line_text = \"\"\n\tlocal path_bufnr = vim.fn.bufnr(path)\n\tif path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then\n\t\tline_text = vim.api.nvim_buf_get_lines(path_bufnr, zero_line, zero_line + 1, false)[1] or \"\"\n\tend\n\treturn line_text\nend\n\nlocal function location_item(item)\n\tlocal uri = item.uri or item.targetUri\n\tif not uri then\n\t\treturn nil\n\tend\n\tlocal path = vim.uri_to_fname(uri)\n\tlocal range = item.range or item.targetSelectionRange\n\tif not range then\n\t\treturn nil\n\tend\n\treturn {\n\t\tpath = path,\n\t\tline = range.start.line + 1,\n\t\tcharacter = range.start.character,\n\t\ttext = sanitize.scrub(line_at(path, range.start.line)),\n\t}\nend\n\nloc... (line truncated to 2000 chars)
-2106:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+2106:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 2107: }
 2108: ```
 2109: 
@@ -2375,17 +2335,17 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 ```json
 {
   "offset": 2126,
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md"
+  "filePath": "<home>/vsc/nvimcp/opencodechats/session-ses_eded.md"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
+<path><home>/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
 <type>file</type>
 <content>
 2126:   "content": "local function notify_err(subject, err)\n\tvim.notify((\"[nvimcp] %s failed: %s\"):format(subject, tostring(err)), vim.log.levels.ERROR)\nend\n\nvim.api.nvim_create_user_command(\"NvimcpStart\", function()\n\tlocal ok, err = pcall(require(\"nvimcp\").start)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStart\", err)\n\tend\nend, { desc = \"Start the nvimcp MCP server\" })\n\nvim.api.nvim_create_user_command(\"NvimcpStop\", function()\n\tlocal ok, err = pcall(require(\"nvimcp\").stop)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStop\", err)\n\tend\nend, { desc = \"Stop the nvimcp MCP server\" })\n\nvim.api.nvim_create_user_command(\"NvimcpStatus\", function()\n\tlocal ok, lines = pcall(require(\"nvimcp\").status)\n\tif not ok then\n\t\tnotify_err(\"NvimcpStatus\", lines)\n\t\treturn\n\tend\n\tlocal buf = vim.api.nvim_create_buf(false, true)\n\tlocal width = 0\n\tfor _, l in ipairs(lines) do\n\t\twidth = math.max(width, #l)\n\tend\n\tvim.bo[buf].bufhidden = \"wipe\"\n\tlocal win = vim.api.nvim_open_win(buf, true, {\n\t\trelative = \"editor\",\n\t\twidth = width + 2,\n\t\theight = #lines + 2,\n\t\tcol = math.floor((vim.o.columns - width) / 2),\n\t\trow = math.floor((vim.o.lines - #lines) / 2),\n\t\tstyle = \"minimal\",\n\t\tborder = \"rounded\",\n\t})\n\tvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"\" })\n\tvim.api.nvim_buf_set_lines(buf, 1, -1, false, lines)\n\tvim.api.nvim_buf_set_lines(buf, -1, -1, false, { \"\" })\n\tvim.keymap.set(\"n\", \"q\", vim.api.nvim_win_close, { desc = \"Close nvimcp status\", buffer = buf, silent = true })\nend, { desc = \"Show nvimcp status\" })\n",
-2127:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/plugin/nvimcp.lua"
+2127:   "filePath": "<home>/vsc/nvimcp/plugin/nvimcp.lua"
 2128: }
 2129: ```
 2130: 
@@ -2407,7 +2367,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2146: **Input:**
 2147: ```json
 2148: {
-2149:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua",
+2149:   "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua",
 2150:   "oldString": "\t\t\tinfo.diagnostics = counts\n\t\t\tif vim.v.hlsearch == 1 then\n\t\t\t\tinfo.search_module = \"hlsearch\"\n\t\t\tend\n\t\t\treturn info",
 2151:   "newString": "\t\t\tinfo.diagnostics = counts\n\t\t\tinfo.hlsearch = vim.v.hlsearch == 1\n\t\t\treturn info"
 2152: }
@@ -2430,7 +2390,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2169: ```json
 2170: {
 2171:   "content": "vim.opt.rtp:prepend(vim.fs.dirname(vim.fn.getcwd()))\n\nlocal n_fail = 0\nlocal function fail(name, msg)\n\tvim.notify((\"FAIL %s: %s\"):format(name, msg), vim.log.levels.ERROR)\n\tn_fail = n_fail + 1\nend\nlocal function pass(name)\n\tvim.notify(\"PASS \" .. name, vim.log.levels.INFO)\nend\nlocal function ok(name, expr, msg)\n\tif expr then\n\t\tpass(name)\n\telse\n\t\tfail(name, msg or \"assertion failed\")\n\tend\nend\n\nlocal nvimcp = require(\"nvimcp\")\nlocal tools = require(\"nvimcp.tools\")\nlocal sanitize = require(\"nvimcp.sanitize\")\n\nok(\"config defaults\", nvimcp.setup({autostart=false}) ~= nil)\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nok(\"socket mode 600\", vim.fn.getfperm(sock):sub(1, 3) == \"rw-\" .. table.concat({ vim.fn.getfperm(sock):match(\"(.).....(.)...(.)\"), \"\",\"\",\"\"}, \"\"))\nlocal perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms:sub(8,10) == \"rwx\" or perms:sub(9,10) == \"wx\", \"perms \" .. perms)\nok(\"sessions file exists\", vim.uv.fs_stat(require(\"nvimcp.server\").sessions_path()) ~= nil)\n\nlocal listed = tools.list()\nlocal names = vim.tbl_keys(listed)\nok(\"tools listed\", #names >= 10, \"only \" .. #names)\nfor _, expected in ipairs({ \"buffer_list\", \"buffer_info\", \"buffer_read\", \"buffer_edit\", \"buffer_search\", \"lsp_clients\", \"lsp_diagnostics\" }) do\n\tlocal found = false\n\tfor _, t in ipairs(listed) do\n\t\tif t.name == expected then found = true end\n\tend\n\tok(\"tool present: \" .. expected, found)\nend\n\nlocal scratch = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(scratch, 0, -1, false, {\n\t\"local api_key = 'AKIAABCDEFGHIJKLMNOP... (line truncated to 2000 chars)
-2172:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+2172:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 2173: }
 2174: ```
 2175: 
@@ -2449,7 +2409,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2188: ```json
 2189: {
 2190:   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -30",
-2191:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2191:   "workdir": "<home>/vsc/nvimcp"
 2192: }
 2193: ```
 2194: 
@@ -2486,7 +2446,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2225: **Input:**
 2226: ```json
 2227: {
-2228:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2228:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2229:   "newString": "local root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path",
 2230:   "oldString": "vim.opt.rtp:prepend(vim.fs.dirname(vim.fn.getcwd()))"
 2231: }
@@ -2507,7 +2467,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2246: ```json
 2247: {
 2248:   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -40",
-2249:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2249:   "workdir": "<home>/vsc/nvimcp"
 2250: }
 2251: ```
 2252: 
@@ -2540,7 +2500,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2279: **Input:**
 2280: ```json
 2281: {
-2282:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2282:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2283:   "newString": "nvimcp.setup({ autostart = false })\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nlocal perms = vim.fn.getfperm(sock)",
 2284:   "oldString": "ok(\"config defaults\", nvimcp.setup({autostart=false}) ~= nil)\nlocal cfg = require(\"nvimcp.config\").options\nok(\"config defaults correct\", cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)\n\nok(\"start\", nvimcp.start() and nvimcp.is_running())\nlocal sock = require(\"nvimcp.server\").socket_path()\nok(\"socket exists\", sock and vim.uv.fs_stat(sock) ~= nil, \"no socket at \" .. tostring(sock))\nok(\"socket mode 600\", vim.fn.getfperm(sock):sub(1, 3) == \"rw-\" .. table.concat({ vim.fn.getfperm(sock):match(\"(.).....(.)...(.)\"), \"\",\"\",\"\"}, \"\"))\nlocal perms = vim.fn.getfperm(sock)"
 2285: }
@@ -2561,7 +2521,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2300: ```json
 2301: {
 2302:   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -40",
-2303:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2303:   "workdir": "<home>/vsc/nvimcp"
 2304: }
 2305: ```
 2306: 
@@ -2671,7 +2631,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2410: **Input:**
 2411: ```json
 2412: {
-2413:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2413:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2414:   "offset": 27,
 2415:   "limit": 10
 2416: }
@@ -2679,7 +2639,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2418: 
 2419: **Output:**
 2420: ```
-2421: <path>/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua</path>
+2421: <path><home>/vsc/nvimcp/tests/lifecycle.lua</path>
 2422: <type>file</type>
 2423: <content>
 2424: 27: ok("config defaults correct", cfg.autostart == false and cfg.allow_edit == true and cfg.rate_limit.calls == 10 and cfg.scrub_secrets == true)
@@ -2706,7 +2666,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2445: **Input:**
 2446: ```json
 2447: {
-2448:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2448:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2449:   "newString": "local perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms == \"rw-------\", \"perms \" .. perms)",
 2450:   "oldString": "local perms = vim.fn.getfperm(sock)\nok(\"socket perms\", perms:sub(8,10) == \"rwx\" or perms:sub(9,10) == \"wx\", \"perms \" .. perms)"
 2451: }
@@ -2727,14 +2687,14 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2466: ```json
 2467: {
 2468:   "pattern": "buffer_info|buffer_search regex|buffer_edit\",|buffer_edit\\b",
-2469:   "path": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+2469:   "path": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 2470: }
 2471: ```
 2472: 
 2473: **Output:**
 2474: ```
 2475: Found 13 matches
-2476: /var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua:
+2476: <home>/vsc/nvimcp/tests/lifecycle.lua:
 2477:   Line 39: for _, expected in ipairs({ "buffer_list", "buffer_info", "buffer_read", "buffer_edit", "buffer_search", "lsp_clients", "lsp_diagnostics" }) do
 2478: 
 2479:   Line 68: res = select(1, tools.call("buffer_info", { buffer_id = scratch }))
@@ -2772,7 +2732,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2511: **Input:**
 2512: ```json
 2513: {
-2514:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2514:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2515:   "newString": "ok(\"buffer_info\", res.cursor ~= nil and res.line_count == 10 and res.name == \"/tmp/nvimcp-test.lua\", vim.inspect({ c = res.cursor, l = res.line_count }))",
 2516:   "oldString": "ok(\"buffer_info\", res.cursor ~= nil and res.total_lines ~= nil)"
 2517: }
@@ -2788,7 +2748,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2527: **Input:**
 2528: ```json
 2529: {
-2530:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+2530:   "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
 2531:   "newString": "res = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\nvim.bo[scratch].modified = false\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", res ~= nil and vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", vim.inspect(vim.api.nvim_buf_get_lines(scratch, 7, 10, false)))",
 2532:   "oldString": "res = select(1, tools.call(\"buffer_search\", { buffer_id = scratch, query = \"M%.%u\", regex = true }))\nok(\"buffer_search regex\", res.count == 1 and res.matches[1].line_number == 5, \"count \" .. res.count)\n\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 9, end_line = 9, text = \"edited needle\" }))\nok(\"buffer_edit\", vim.api.nvim_buf_get_lines(scratch, 8, 9, false)[1] == \"edited needle\", \"expected edited needle\")\nok(\"buffer_edit unmodifies? no; modified flag\", true)"
 2533: }
@@ -2809,7 +2769,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2548: ```json
 2549: {
 2550:   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | tail -45",
-2551:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2551:   "workdir": "<home>/vsc/nvimcp"
 2552: }
 2553: ```
 2554: 
@@ -2929,7 +2889,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2668: ```json
 2669: {
 2670:   "content": "local root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path\n\nlocal nvimcp = require(\"nvimcp\")\nnvimcp.setup({ autostart = false })\nassert(nvimcp.start(), \"start failed\")\n\nlocal sock = require(\"nvimcp.server\").socket_path()\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nf:write(sock)\nf:close()\n\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\n\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n\tvim.wait(200)\nend\nvim.fn.delete(root .. \"/tests/.stop\")\nvim.fn.delete(root .. \"/tests/.boot.sock\")\nnvimcp.stop()\n",
-2671:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua"
+2671:   "filePath": "<home>/vsc/nvimcp/tests/boot.lua"
 2672: }
 2673: ```
 2674: 
@@ -2944,7 +2904,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2683: ```json
 2684: {
 2685:   "content": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\n\nfail=0\ncheck() {\n\tif [ \"$1\" = \"$2\" ]; then\n\t\techo \"PASS $3\"\n\telse\n\t\techo \"FAIL $3: got '$1' want '$2'\"\n\t\tfail=1\n\tfi\n}\n\nNVIM=$(command -v nvim)\n\"$NVIM\" --headless -l tests/boot.lua &\nbootpid=$!\ntrap 'touch tests/.stop; wait \"$bootpid\" 2>/dev/null || true' EXIT\n\nfor _ in $(seq 1 50); do\n\t[ -s tests/.boot.sock ] && break\n\tsleep 0.2\ndone\nSOCK=$(cat tests/.boot.sock)\necho \"target socket: $SOCK\"\n\nr() {\n\t\"$NVIM\" --server \"$SOCK\" --remote-expr 'luaeval('\"'\"''\"$1\"''\"'\"')'\n}\n\ncheck \"$(r \"tostring(#vim.tbl_keys(require('nvimcp.tools').list()) >= 10)\")\" \"true\" \"cross-process: tools/list\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={buffer_id=1}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(1, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent'))\")\" 'unknown method' \"cross-process: unknown method\" || true\n\necho \"dcafe0\" > tests/.stop\nwait \"$bootpid\" 2>/dev/null || true\ntrap - EXIT\n\nexit $fail\n",
-2686:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh"
+2686:   "filePath": "<home>/vsc/nvimcp/tests/integration.sh"
 2687: }
 2688: ```
 2689: 
@@ -2984,7 +2944,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2723: **Input:**
 2724: ```json
 2725: {
-2726:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+2726:   "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
 2727:   "newString": "check \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent').error ~= nil)\")\" \"true\" \"cross-process: unknown method\"",
 2728:   "oldString": "check \"$(r \"tostring(require('nvimcp.server').rpc('call_tool', {name='buffer_read', arguments={buffer_id=1}}).result.lines[1])\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=2, end_line=2, text='edited over rpc'}}) == nil\")\" \\\n\t\"true\" \"cross-process: buffer_edit\"\ncheck \"$(r \"vim.api.nvim_buf_get_lines(1, 1, 2, false)[1]\")\" \"edited over rpc\" \"cross-process: edit visible\"\ncheck \"$(r \"require('nvimcp.server').rpc('call_tool', {name='buffer_edit', arguments={start_line=1, end_line=1, text='x'}}) ~= nil\")\" \\\n\t\"true\" \"cross-process: force guard\"\ncheck \"$(r \"tostring(require('nvimcp.server').rpc('nonexistent'))\")\" 'unknown method' \"cross-process: unknown method\" || true"
 2729: }
@@ -3006,7 +2966,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2745: {
 2746:   "command": "chmod +x tests/integration.sh && nvim --headless -l tests/lifecycle.lua >/dev/null 2>&1; echo \"unit exit: $?\" && ./tests/integration.sh",
 2747:   "timeout": 60000,
-2748:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2748:   "workdir": "<home>/vsc/nvimcp"
 2749: }
 2750: ```
 2751: 
@@ -3042,7 +3002,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2781: ```json
 2782: {
 2783:   "command": "timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head -20; echo \"exit: $?\"; ls tests/",
-2784:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2784:   "workdir": "<home>/vsc/nvimcp"
 2785: }
 2786: ```
 2787: 
@@ -3066,7 +3026,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2805: ```json
 2806: {
 2807:   "command": "timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head -20; echo \"exit: $?\"; ls tests/; timeout 5 nvim --headless -l tests/boot.lua 2>&1 | head; ls tests/.boot* 2>&1",
-2808:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2808:   "workdir": "<home>/vsc/nvimcp"
 2809: }
 2810: ```
 2811: 
@@ -3102,13 +3062,13 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2841: ```json
 2842: {
 2843:   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"A cwd=\" .. vim.fn.getcwd())\nlocal root = vim.fn.getcwd()\nprint(\"B\")\nEOF\ntimeout 5 nvim --headless -l /tmp/opencode/dbg.lua 2>&1; echo \"exit: $?\"",
-2844:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2844:   "workdir": "<home>/vsc/nvimcp"
 2845: }
 2846: ```
 2847: 
 2848: **Output:**
 2849: ```
-2850: A cwd=/var/home/sp4aceman/vsc/nvimcp
+2850: A cwd=<home>/vsc/nvimcp
 2851: B
 2852: exit: 0
 2853: 
@@ -3124,7 +3084,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2863: ```json
 2864: {
 2865:   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"start waiting\")\nlocal t0 = vim.uv.now()\nwhile vim.uv.now() - t0 < 2000 do end\nprint(\"done waiting\")\nEOF\ntimeout 5 nvim --headless -l /tmp/opencode/dbg.lua; echo \"exit: $?\"",
-2866:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2866:   "workdir": "<home>/vsc/nvimcp"
 2867: }
 2868: ```
 2869: 
@@ -3185,7 +3145,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2924: ```json
 2925: {
 2926:   "command": "cat > /tmp/opencode/dbg.lua <<'EOF'\nprint(\"S1\")\nlocal root = vim.fn.getcwd()\nlocal nvimcp = require(\"nvimcp\")\nprint(\"S2\")\nnvimcp.setup({ autostart = false })\nprint(\"S3\")\nassert(nvimcp.start(), \"start failed\")\nprint(\"S4\")\nlocal sock = require(\"nvimcp.server\").socket_path()\nprint(\"S5 sock=\" .. tostring(sock))\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nif not f then print(\"IOOPEN NIL\") end\nprint(\"S6\")\nf:write(sock)\nf:close()\nprint(\"S7\")\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nprint(\"S8 entering loop\")\nlocal n = 0\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\nend\nprint(\"S9 loop done n=\" .. n)\nEOF\nrm -f tests/.stop tests/.boot.sock; timeout 8 nvim --headless -l /tmp/opencode/dbg.lua 2>&1; echo \"exit: $?\"; ls tests/.boot.sock 2>&1",
-2927:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2927:   "workdir": "<home>/vsc/nvimcp"
 2928: }
 2929: ```
 2930: 
@@ -3232,7 +3192,7 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 2971: ```json
 2972: {
 2973:   "command": "cp /tmp/opencode/dbg.lua tests/dbg.lua && timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"; ls tests/.boot.sock 2>&1; rm tests/dbg.lua",
-2974:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+2974:   "workdir": "<home>/vsc/nvimcp"
 2975: }
 2976: ```
 2977: 
@@ -3273,13 +3233,13 @@ The chat log is long. Let's keep reading to get a handle on the entire session, 
 3012: ```json
 3013: {
 3014:   "command": "cat > tests/dbg.lua <<'EOF'\nlocal root = vim.fn.getcwd()\nvim.opt.rtp:prepend(root)\npackage.path = root .. \"/lua/?.lua;\" .. root .. \"/lua/?/init.lua;\" .. package.path\nprint(\"S1 root=\" .. root)\nlocal nvimcp = require(\"nvimcp\")\nprint(\"S2\")\nnvimcp.setup({ autostart = false })\nprint(\"S3\")\nassert(nvimcp.start(), \"start failed\")\nprint(\"S4\")\nlocal sock = require(\"nvimcp.server\").socket_path()\nlocal f = io.open(root .. \"/tests/.boot.sock\", \"w\")\nprint(\"S5 f=\" .. tostring(f))\nf:write(sock)\nf:close()\nprint(\"S6\")\nlocal buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nprint(\"S7 loop\")\nlocal n = 0\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\nend\nprint(\"S8 done n=\" .. n)\nEOF\nrm -f tests/.stop tests/.boot.sock; timeout 6 nvim --headless -l tests/dbg.lua 2>&1 | head -20; echo \"---\"; ls tests/.boot.sock 2>&1; touch tests/.stop; sleep 1; rm -f tests/.stop tests/dbg.lua",
-3015:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3015:   "workdir": "<home>/vsc/nvimcp"
 3016: }
 3017: ```
 3018: 
 3019: **Output:**
 3020: ```
-3021: S1 root=/var/home/sp4aceman/vsc/nvimcp
+3021: S1 root=<home>/vsc/nvimcp
 3022: S2
 3023: S3
 3024: [nvimcp] listening on /run/user/1000/nvimcp/nvimcp-385170.sock
@@ -3344,14 +3304,14 @@ Let me investigate this in more detail. I need to check the specifics.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md",
+  "filePath": "<home>/vsc/nvimcp/opencodechats/session-ses_eded.md",
   "offset": 3042
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
+<path><home>/vsc/nvimcp/opencodechats/session-ses_eded.md</path>
 <type>file</type>
 <content>
 3042: 
@@ -3367,7 +3327,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3052: 
 3053: Wait, is this a STALE message? No, this run printed S8.
 3054: 
-3055: Theory: vim.fn.filereadable returns non-zero because... hmm the path: root .. "/tests/.stop" = "/var/home/sp4aceman/vsc/nvimcp/tests/.stop". The file tests/.stop was DELETED at start. Unless the rm failed? The output shows nothing. Hmm.
+3055: Theory: vim.fn.filereadable returns non-zero because... hmm the path: root .. "/tests/.stop" = "<home>/vsc/nvimcp/tests/.stop". The file tests/.stop was DELETED at start. Unless the rm failed? The output shows nothing. Hmm.
 3056: 
 3057: OR: the filereadable call itself is truthy since..... emit "0"... not 0 → true...
 3058: 
@@ -3387,21 +3347,21 @@ Let me investigate this in more detail. I need to check the specifics.
 3072: ```json
 3073: {
 3074:   "command": "rm -f tests/.stop tests/.boot.sock; ls -la tests/; nvim --headless -l - <<'EOF' 2>&1\nprint(\"filereadable nonexistent: \" .. vim.fn.filereadable(vim.fn.getcwd() .. \"/tests/.stop\"))\nprint(\"readable via uv: \" .. tostring(vim.uv.fs_stat(vim.fn.getcwd() .. \"/tests/.stop\")))\nprint(\"expand: \" .. vim.fn.expand(vim.fn.getcwd() .. \"/tests/.stop\"))\nEOF\necho \"exit: $?\"",
-3075:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3075:   "workdir": "<home>/vsc/nvimcp"
 3076: }
 3077: ```
 3078: 
 3079: **Output:**
 3080: ```
 3081: total 16
-3082: drwxr-xr-x. 1 sp4aceman sp4aceman   70 Oct  9 18:52 .
-3083: drwxr-xr-x. 1 sp4aceman sp4aceman  108 Oct  9 15:37 ..
-3084: -rw-r--r--. 1 sp4aceman sp4aceman  724 Oct  9 15:39 boot.lua
-3085: -rwxr-xr-x. 1 sp4aceman sp4aceman 1496 Oct  9 15:39 integration.sh
-3086: -rw-r--r--. 1 sp4aceman sp4aceman 5637 Oct  9 15:38 lifecycle.lua
+3082: drwxr-xr-x. 1 <user> <user>   70 Oct  9 18:52 .
+3083: drwxr-xr-x. 1 <user> <user>  108 Oct  9 15:37 ..
+3084: -rw-r--r--. 1 <user> <user>  724 Oct  9 15:39 boot.lua
+3085: -rwxr-xr-x. 1 <user> <user> 1496 Oct  9 15:39 integration.sh
+3086: -rw-r--r--. 1 <user> <user> 5637 Oct  9 15:38 lifecycle.lua
 3087: filereadable nonexistent: 0
 3088: readable via uv: nil
-3089: expand: /var/home/sp4aceman/vsc/nvimcp/tests/.stop
+3089: expand: <home>/vsc/nvimcp/tests/.stop
 3090: exit: 0
 3091: 
 3092: ```
@@ -3421,7 +3381,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3106: S8 done n=0
 3107: ```
 3108: 
-3109: Timing note: the run finished within 6s. n=0. But condition uses `not filereadable(root.."/tests/.stop")`. Root in dbg run = getcwd() = /var/home/sp4aceman/vsc/nvimcp — same.
+3109: Timing note: the run finished within 6s. n=0. But condition uses `not filereadable(root.."/tests/.stop")`. Root in dbg run = getcwd() = <home>/vsc/nvimcp — same.
 3110: 
 3111: Unless in the dbg run, tests/.stop existed then! Because previous integration.sh trap created it; and my command began with `rm -f tests/.stop tests/.boot.sock`... but hmm, did I actually include rm at that run? Yes: `rm -f tests/.stop tests/.boot.sock; timeout 6 nvim...`.
 3112: 
@@ -3454,7 +3414,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3139: ```json
 3140: {
 3141:   "command": "cat > tests/dbg.lua <<'EOF'\nlocal root = vim.fn.getcwd()\nlocal n = 0\nlocal t0 = vim.uv.now()\nwhile not vim.fn.filereadable(root .. \"/tests/.stop\") do\n  n = n + 1\n  vim.wait(200)\n  if n > 20 then break end\nend\nprint((\"loop exited n=%d elapsedms=%d exists=%s\"):format(n, vim.uv.now() - t0, tostring(vim.uv.fs_stat(root .. \"/tests/.stop\") ~= nil)))\nEOF\nrm -f tests/.stop; timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"",
-3142:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3142:   "workdir": "<home>/vsc/nvimcp"
 3143: }
 3144: ```
 3145: 
@@ -3489,7 +3449,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3174: ```json
 3175: {
 3176:   "command": "cat > tests/dbg.lua <<'EOF'\nlocal p = vim.fn.getcwd() .. \"/tests/.stop\"\nprint(\"direct: \" .. vim.fn.filereadable(p))\nprint(\"not: \" .. tostring(not vim.fn.filereadable(p)))\nlocal n = 0\nwhile not vim.fn.filereadable(p) do\n  n = n + 1\n  vim.wait(200)\n  if n > 5 then break end\nend\nprint((\"loop exited n=%d\"):format(n))\nEOF\nrm -f tests/.stop; timeout 8 nvim --headless -l tests/dbg.lua 2>&1; echo \"exit: $?\"; rm tests/dbg.lua",
-3177:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3177:   "workdir": "<home>/vsc/nvimcp"
 3178: }
 3179: ```
 3180: 
@@ -3536,7 +3496,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3221: **Input:**
 3222: ```json
 3223: {
-3224:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua",
+3224:   "filePath": "<home>/vsc/nvimcp/tests/boot.lua",
 3225:   "newString": "while vim.fn.filereadable(root .. \"/tests/.stop\") == 0 do\n\tvim.wait(200)\nend",
 3226:   "oldString": "while not vim.fn.filereadable(root .. \"/tests/.stop\") do\n\tvim.wait(200)\nend"
 3227: }
@@ -3558,7 +3518,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3243: {
 3244:   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
 3245:   "timeout": 90000,
-3246:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3246:   "workdir": "<home>/vsc/nvimcp"
 3247: }
 3248: ```
 3249: 
@@ -3650,7 +3610,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3335: ```json
 3336: {
 3337:   "content": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\n\nfail=0\ncheck() {\n\tif [ \"$1\" = \"$2\" ]; then\n\t\techo \"PASS $3\"\n\telse\n\t\techo \"FAIL $3: got '$1' want '$2'\"\n\t\tfail=1\n\tfi\n}\n\nNVIM=$(command -v nvim)\nQ=\"'\"\n\"$NVIM\" --headless -l tests/boot.lua &\nbootpid=$!\ntrap 'touch tests/.stop; wait \"$bootpid\" 2>/dev/null || true' EXIT\n\nfor _ in $(seq 1 50); do\n\t[ -s tests/.boot.sock ] && break\n\tsleep 0.2\ndone\nSOCK=$(cat tests/.boot.sock)\necho \"target socket: $SOCK\"\n\nN() {\n\t\"$NVIM\" --server \"$SOCK\" --remote-expr \"$1\"\n}\n\ncheck \"$(N \"luaeval(\\\"tostring(vim.tbl_count(require(${Q}nvimcp.tools${Q}).list()) >= 10)\\\")\")\" \\\n\t\"true\" \"cross-process: tools/list\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_read${Q}, arguments={}}).result.lines[1])\\\")\")\" \\\n\t\"original line one\" \"cross-process: buffer_read\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}) == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true\n\ncheck \"$(N \"luaeval(\\\"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1] eq ${Q}edited over rpc${Q} ? ${Q}yes${Q} : ${Q}no${Q}\\\")\")\" \\\n\t\"no\" \"placeholder-never-matches\" || true\n\nresult1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")\ncheck \"$result1\" \"edited over rpc\" \"cross-process: edit visible\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=1, end_line=1, text=${Q}x${Q}}}) ~= nil)\\\")\")\" \\\n\t\"true\" \"cross-process: force guard\" || true\n\ncheck \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${... (line truncated to 2000 chars)
-3338:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh"
+3338:   "filePath": "<home>/vsc/nvimcp/tests/integration.sh"
 3339: }
 3340: ```
 3341: 
@@ -3672,7 +3632,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3357: **Input:**
 3358: ```json
 3359: {
-3360:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+3360:   "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
 3361:   "newString": "result1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")",
 3362:   "oldString": "check \"$(N \"luaeval(\\\"vim.api.nvim_buf_get_lines(0, 1, 2, false)[1] eq ${Q}edited over rpc${Q} ? ${Q}yes${Q} : ${Q}no${Q}\\\")\")\" \\\n\t\"no\" \"placeholder-never-matches\" || true\n\nresult1=$(N \"luaeval(\\\"(function() local ok, res = pcall(vim.api.nvim_buf_get_lines, 0, 1, 2, false) if ok then return res[1] end return 'ERR' end)()\\\")\")"
 3363: }
@@ -3694,7 +3654,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3379: {
 3380:   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
 3381:   "timeout": 90000,
-3382:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3382:   "workdir": "<home>/vsc/nvimcp"
 3383: }
 3384: ```
 3385: 
@@ -3732,7 +3692,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3417: **Input:**
 3418: ```json
 3419: {
-3420:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/boot.lua",
+3420:   "filePath": "<home>/vsc/nvimcp/tests/boot.lua",
 3421:   "newString": "local buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)\nvim.bo[buf].modified = false",
 3422:   "oldString": "local buf = vim.api.nvim_create_buf(true, false)\nvim.api.nvim_buf_set_lines(buf, 0, -1, false, { \"original line one\", \"original line two\" })\nvim.api.nvim_set_current_buf(buf)"
 3423: }
@@ -3754,7 +3714,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3439: {
 3440:   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\" && nvim --headless -l tests/lifecycle.lua >/dev/null 2>&1; echo \"unit exit: $?\"",
 3441:   "timeout": 90000,
-3442:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3442:   "workdir": "<home>/vsc/nvimcp"
 3443: }
 3444: ```
 3445: 
@@ -3791,7 +3751,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3476: **Input:**
 3477: ```json
 3478: {
-3479:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/integration.sh",
+3479:   "filePath": "<home>/vsc/nvimcp/tests/integration.sh",
 3480:   "newString": "check \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}).error == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true",
 3481:   "oldString": "check \"$(N \"luaeval(\\\"tostring(require(${Q}nvimcp.server${Q}).rpc(${Q}call_tool${Q}, {name=${Q}buffer_edit${Q}, arguments={start_line=2, end_line=2, text=${Q}edited over rpc${Q}}}) == nil)\\\")\")\" \\\n\t\"true\" \"cross-process: buffer_edit\" || true"
 3482: }
@@ -3813,7 +3773,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3498: {
 3499:   "command": "rm -f tests/.stop tests/.boot.sock; ./tests/integration.sh; echo \"integration exit: $?\"",
 3500:   "timeout": 90000,
-3501:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3501:   "workdir": "<home>/vsc/nvimcp"
 3502: }
 3503: ```
 3504: 
@@ -3850,7 +3810,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3535: ```json
 3536: {
 3537:   "content": "# nvimcp\n\nMCP (Model Context Protocol) server for Neovim, shipped as a Neovim plugin.\nExposes your live nvim session — buffers and LSP state — to any MCP client\n(opencode, Claude Code, Claude Desktop, Cursor, ...).\n\nDesign: all tool logic lives inside the nvim session as a Lua plugin; a thin\nzero-dependency stdio proxy (phase 2) bridges any MCP client to it over\nNeovim's own RPC socket. No `eval`-style escape hatch — clients call named,\nfixed tools with JSON arguments only.\n\n## Status\n\n**Phase 1 (this release):** in-nvim server + buffer/LSP tools.\nPhase 2 adds the stdio proxy + client configs; phase 3 adds terminal\nintegration (via [nvimterminals](https://github.com/sp4aCemAn/nvimterminals))\nwith in-nvim command approval.\n\n## Requirements\n\n- Neovim 0.12+\n\n## Install\n\nWith lazy.nvim:\n\n```lua\n{\n\t\"sp4aCemAn/nvimcp\",\n\tconfig = function()\n\t\trequire(\"nvimcp\").setup({})\n\tend,\n}\n```\n\nBy default the server starts automatically (`autostart = true`).\n\n## Commands\n\n- `:NvimcpStart` — start the server\n- `:NvimcpStop` — stop it\n- `:NvimcpStatus` — floating status pane (socket path, session file, tool list)\n\n## Config\n\n```lua\nrequire(\"nvimcp\").setup({})\n-- defaults:\n{\n\tautostart = true,            -- start server on load\n\tstart_if = nil,              -- function():boolean to suppress autostart\n\tsocket_dir = nil,            -- default: $XDG_RUNTIME_DIR-equivalent (stdpath(\"run\"))/nvimcp\n\twrite_sessions = true,       -- maintain sessions.json for client discovery\n\trate_limit = { calls = 10, window = 5 }, -- tool calls per window (seconds); nil disables\n\tscrub_secrets = true,        -- redact keys/tokens in tool output\n\tmax_output_lines = 500,      -- cap on lines returned per tool call\n\tallow_edit = true,           -- register buffer_edit; false = read-only server\n\tdisable = {},                -- tool names to unregister, e.g. { \"buffer_edit\" }\n\tterminals = {                -- reserved f... (line truncated to 2000 chars)
-3538:   "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md"
+3538:   "filePath": "<home>/vsc/nvimcp/README.md"
 3539: }
 3540: ```
 3541: 
@@ -3874,7 +3834,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3559: 
 3560: **Output:**
 3561: ```
-3562: /var/home/sp4aceman/vsc/nvimcp:
+3562: <home>/vsc/nvimcp:
 3563: LICENSE
 3564: lua
 3565: plugin
@@ -3882,10 +3842,10 @@ Let me investigate this in more detail. I need to check the specifics.
 3567: session-ses_eded.md
 3568: tests
 3569: 
-3570: /var/home/sp4aceman/vsc/nvimcp/lua:
+3570: <home>/vsc/nvimcp/lua:
 3571: nvimcp
 3572: 
-3573: /var/home/sp4aceman/vsc/nvimcp/lua/nvimcp:
+3573: <home>/vsc/nvimcp/lua/nvimcp:
 3574: config.lua
 3575: init.lua
 3576: sanitize.lua
@@ -3893,14 +3853,14 @@ Let me investigate this in more detail. I need to check the specifics.
 3578: tools
 3579: tools.lua
 3580: 
-3581: /var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools:
+3581: <home>/vsc/nvimcp/lua/nvimcp/tools:
 3582: buffer.lua
 3583: lsp.lua
 3584: 
-3585: /var/home/sp4aceman/vsc/nvimcp/plugin:
+3585: <home>/vsc/nvimcp/plugin:
 3586: nvimcp.lua
 3587: 
-3588: /var/home/sp4aceman/vsc/nvimcp/tests:
+3588: <home>/vsc/nvimcp/tests:
 3589: boot.lua
 3590: integration.sh
 3591: lifecycle.lua
@@ -4039,7 +3999,7 @@ Let me investigate this in more detail. I need to check the specifics.
 3724: {
 3725:   "command": "pgrep -af \"headless -l tests\" || true; rm -f tests/.stop tests/.boot.sock tests/dbg.lua; nvim --headless -l tests/lifecycle.lua 2>&1 | tail -3 && ./tests/integration.sh 2>&1 | tail -9",
 3726:   "timeout": 90000,
-3727:   "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+3727:   "workdir": "<home>/vsc/nvimcp"
 3728: }
 3729: ```
 3730: 
@@ -4137,13 +4097,13 @@ NO proxy dir
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/init.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/init.lua</path>
 <type>file</type>
 <content>
 1: local config = require("nvimcp.config")
@@ -4229,13 +4189,13 @@ NO proxy dir
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/config.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/config.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/config.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/config.lua</path>
 <type>file</type>
 <content>
 1: local M = {}
@@ -4286,13 +4246,13 @@ Interesting point: git log showed nothing (no commits). The file matches the cha
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/server.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/server.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/server.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/server.lua</path>
 <type>file</type>
 <content>
 1: local config = require("nvimcp.config")
@@ -4455,13 +4415,13 @@ Interesting point: git log showed nothing (no commits). The file matches the cha
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/tools.lua</path>
 <type>file</type>
 <content>
 1: local config = require("nvimcp.config")
@@ -4539,13 +4499,13 @@ Interesting point: git log showed nothing (no commits). The file matches the cha
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/sanitize.lua</path>
 <type>file</type>
 <content>
 1: local M = {}
@@ -4641,13 +4601,13 @@ Next let me read tools/buffer.lua, tools/lsp.lua, plugin, tests, README.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/buffer.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/tools/buffer.lua</path>
 <type>file</type>
 <content>
 1: local sanitize = require("nvimcp.sanitize")
@@ -4877,13 +4837,13 @@ Next let me read tools/buffer.lua, tools/lsp.lua, plugin, tests, README.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua</path>
 <type>file</type>
 <content>
 1: local sanitize = require("nvimcp.sanitize")
@@ -5263,13 +5223,13 @@ Next read plugin/nvimcp.lua, tests, README, .gitignore. Then run tests. Also ver
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/plugin/nvimcp.lua"
+  "filePath": "<home>/vsc/nvimcp/plugin/nvimcp.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/plugin/nvimcp.lua</path>
+<path><home>/vsc/nvimcp/plugin/nvimcp.lua</path>
 <type>file</type>
 <content>
 1: local function notify_err(subject, err)
@@ -5326,13 +5286,13 @@ Next read plugin/nvimcp.lua, tests, README, .gitignore. Then run tests. Also ver
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua"
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua</path>
+<path><home>/vsc/nvimcp/tests/lifecycle.lua</path>
 <type>file</type>
 <content>
 1: local root = vim.fn.getcwd()
@@ -5498,7 +5458,7 @@ Also quickly check README, tests/boot.lua, integration.sh. Then run the test sui
 **Input:**
 ```json
 {
-  "command": "nvim --headless -l - <<'EOF' 2>&1\nprint(\"AWS bare key match:\", string.find(\"AKIAABCDEFGHIJKLMNOP\", \"AKIA[0-9A-Z]{16}\"))\nprint(\"GCP bare key match:\", string.find(\"AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ0123456\", \"AIza[0-9A-Za-z%-_]{35}\"))\nlocal arr = {{name=\"a\"},{name=\"b\"}}\nprint(\"tbl_keys of array:\", table.concat(vim.tbl_keys(arr), \",\"))\nEOF\necho \"=== status-without-setup test ===\"\nnvim --headless -u NONE -c \"set rtp+=/var/home/sp4aceman/vsc/nvimcp\" -c \"NvimcpStatus\" -c \"qa!\" 2>&1 | head -5\necho \"=== rpc-without-setup (config.options empty) ===\"\nnvim --headless -u NONE -c 'set rtp+=/var/home/sp4aceman/vsc/nvimcp' -c 'lua print(vim.inspect(require(\"nvimcp.server\").rpc(\"list_tools\", {})))' -c 'qa!' 2>&1 | head -5",
+  "command": "nvim --headless -l - <<'EOF' 2>&1\nprint(\"AWS bare key match:\", string.find(\"AKIAABCDEFGHIJKLMNOP\", \"AKIA[0-9A-Z]{16}\"))\nprint(\"GCP bare key match:\", string.find(\"AIzaSyABCDEFGHIJKLMNOPQRSTUVWXYZ0123456\", \"AIza[0-9A-Za-z%-_]{35}\"))\nlocal arr = {{name=\"a\"},{name=\"b\"}}\nprint(\"tbl_keys of array:\", table.concat(vim.tbl_keys(arr), \",\"))\nEOF\necho \"=== status-without-setup test ===\"\nnvim --headless -u NONE -c \"set rtp+=<home>/vsc/nvimcp\" -c \"NvimcpStatus\" -c \"qa!\" 2>&1 | head -5\necho \"=== rpc-without-setup (config.options empty) ===\"\nnvim --headless -u NONE -c 'set rtp+=<home>/vsc/nvimcp' -c 'lua print(vim.inspect(require(\"nvimcp.server\").rpc(\"list_tools\", {})))' -c 'qa!' 2>&1 | head -5",
   "timeout": 60000
 }
 ```
@@ -5537,7 +5497,7 @@ Confirmed:
 **Input:**
 ```json
 {
-  "command": "echo \"=== tools.list() without setup() (config.options={}) ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\"); print(vim.inspect(pcall(function() return #require(\"nvimcp.tools\").list() end)))' -c 'qa!' 2>&1\necho \"=== status() output (post-setup) ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\"); require(\"nvimcp\").setup({autostart=false}); print(table.concat(require(\"nvimcp\").status(), \" | \"))' -c 'qa!' 2>&1\necho \"=== lsp content_text upvalue scope check ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\"); require(\"nvimcp\").setup({autostart=false}); local t=require(\"nvimcp.tools\"); local r,e = t.call(\"lsp_hover\",{buffer_id=0}); print(\"hover err:\", tostring(e))' -c 'qa!' 2>&1",
+  "command": "echo \"=== tools.list() without setup() (config.options={}) ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"<home>/vsc/nvimcp\"); print(vim.inspect(pcall(function() return #require(\"nvimcp.tools\").list() end)))' -c 'qa!' 2>&1\necho \"=== status() output (post-setup) ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"<home>/vsc/nvimcp\"); require(\"nvimcp\").setup({autostart=false}); print(table.concat(require(\"nvimcp\").status(), \" | \"))' -c 'qa!' 2>&1\necho \"=== lsp content_text upvalue scope check ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"<home>/vsc/nvimcp\"); require(\"nvimcp\").setup({autostart=false}); local t=require(\"nvimcp.tools\"); local r,e = t.call(\"lsp_hover\",{buffer_id=0}); print(\"hover err:\", tostring(e))' -c 'qa!' 2>&1",
   "timeout": 60000
 }
 ```
@@ -5569,16 +5529,16 @@ Let's grab the actual error message for #1, run the existing tests, and confirm 
 **Input:**
 ```json
 {
-  "command": "echo \"=== error detail without setup ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\"); local ok,err = pcall(function() return require(\"nvimcp.tools\").list() end); print(\"ERR:\", tostring(err))' -c 'qa!' 2>&1\necho \"=== simulate lsp handler with content (upvalue bug) ===\"\nnvim --headless -u NONE -c 'lua\nvim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\")\nlocal src = io.open(\"/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua\"):read(\"a\")\nlocal chunk = loadstring or load\nlocal fn = chunk(src)\nlocal m = fn()\n' -c 'qa!' 2>&1 | head -3\necho \"=== run unit + integration suites ===\"\nnvim --headless -l tests/lifecycle.lua 2>&1 | tail -2 && rm -f tests/.stop tests/.boot.sock && ./tests/integration.sh 2>&1 | tail -9; echo \"exit: $?\"; rm -f tests/.stop tests/.boot.sock",
+  "command": "echo \"=== error detail without setup ===\"\nnvim --headless -u NONE -c 'lua vim.opt.rtp:append(\"<home>/vsc/nvimcp\"); local ok,err = pcall(function() return require(\"nvimcp.tools\").list() end); print(\"ERR:\", tostring(err))' -c 'qa!' 2>&1\necho \"=== simulate lsp handler with content (upvalue bug) ===\"\nnvim --headless -u NONE -c 'lua\nvim.opt.rtp:append(\"<home>/vsc/nvimcp\")\nlocal src = io.open(\"<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua\"):read(\"a\")\nlocal chunk = loadstring or load\nlocal fn = chunk(src)\nlocal m = fn()\n' -c 'qa!' 2>&1 | head -3\necho \"=== run unit + integration suites ===\"\nnvim --headless -l tests/lifecycle.lua 2>&1 | tail -2 && rm -f tests/.stop tests/.boot.sock && ./tests/integration.sh 2>&1 | tail -9; echo \"exit: $?\"; rm -f tests/.stop tests/.boot.sock",
   "timeout": 120000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
 **Output:**
 ```
 === error detail without setup ===
-ERR: /var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools.lua:19: attempt to index field 'terminals' (a nil value)=== simulate lsp handler with content (upvalue bug) ===
+ERR: <home>/vsc/nvimcp/lua/nvimcp/tools.lua:19: attempt to index field 'terminals' (a nil value)=== simulate lsp handler with content (upvalue bug) ===
 === run unit + integration suites ===
 PASS socket removed
 nvimcp tests: all passed
@@ -5641,7 +5601,7 @@ Let me verify the append behavior of buffer_edit with an end_line exceeding the 
 **Input:**
 ```json
 {
-  "command": "nvim --headless -u NONE -c 'lua\nvim.opt.rtp:append(\"/var/home/sp4aceman/vsc/nvimcp\")\nrequire(\"nvimcp\").setup({autostart=false})\nlocal b = vim.api.nvim_create_buf(false,true)\nvim.api.nvim_buf_set_lines(b,0,-1,false,{\"one\",\"two\"})\nvim.bo[b].modified = false\nlocal tools = require(\"nvimcp.tools\")\nlocal r,e = tools.call(\"buffer_edit\",{buffer_id=b,start_line=3,end_line=5,text=\"appended\"})\nprint(\"append:\", vim.inspect(r), \"err:\", tostring(e))\nprint(\"after:\", table.concat(vim.api.nvim_buf_get_lines(b,0,-1,false),\"|\"))\nlocal r2,e2 = tools.call(\"lsp_diagnostics\",{severity_min=1})\nprint(\"sev1 ok:\", r2 ~= nil)\n' -c 'qa!' 2>&1",
+  "command": "nvim --headless -u NONE -c 'lua\nvim.opt.rtp:append(\"<home>/vsc/nvimcp\")\nrequire(\"nvimcp\").setup({autostart=false})\nlocal b = vim.api.nvim_create_buf(false,true)\nvim.api.nvim_buf_set_lines(b,0,-1,false,{\"one\",\"two\"})\nvim.bo[b].modified = false\nlocal tools = require(\"nvimcp.tools\")\nlocal r,e = tools.call(\"buffer_edit\",{buffer_id=b,start_line=3,end_line=5,text=\"appended\"})\nprint(\"append:\", vim.inspect(r), \"err:\", tostring(e))\nprint(\"after:\", table.concat(vim.api.nvim_buf_get_lines(b,0,-1,false),\"|\"))\nlocal r2,e2 = tools.call(\"lsp_diagnostics\",{severity_min=1})\nprint(\"sev1 ok:\", r2 ~= nil)\n' -c 'qa!' 2>&1",
   "timeout": 30000
 }
 ```
@@ -5679,13 +5639,13 @@ Let me quickly check the README for documented mismatches.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md"
+  "filePath": "<home>/vsc/nvimcp/README.md"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/README.md</path>
+<path><home>/vsc/nvimcp/README.md</path>
 <type>file</type>
 <content>
 1: # nvimcp
@@ -7076,7 +7036,7 @@ Read the current file and verify what is actually on the disk.
 ```json
 {
   "command": "head -10 lua/nvimcp/tools/lsp.lua && grep -n \"sanitize\\|local config\" lua/nvimcp/tools/lsp.lua | head -10",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -7104,13 +7064,13 @@ local function bufnr_for(bid)
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/sanitize.lua</path>
 <type>file</type>
 <content>
 1: local M = {}
@@ -7183,13 +7143,13 @@ local function bufnr_for(bid)
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua"
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/init.lua"
 }
 ```
 
 **Output:**
 ```
-<path>/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/init.lua</path>
+<path><home>/vsc/nvimcp/lua/nvimcp/init.lua</path>
 <type>file</type>
 <content>
 1: local config = require("nvimcp.config")
@@ -7296,7 +7256,7 @@ Simple check regarding gh tokens: the typo "g[pousr]_%w+" is missing the `h`. Th
 ```json
 {
   "command": "grep -n \"register_readonly\\|register_edit\\|function M.register\" lua/nvimcp/tools/buffer.lua; echo ===; grep -n \"buffer_edit\\|allow_edit\\|register\" lua/nvimcp/tools.lua; echo ===; grep -n \"scrub_secrets\\|M.options\" lua/nvimcp/config.lua; echo ===; grep -n \"local win\\|nvim_open_win\" plugin/nvimcp.lua; echo ===; grep -n \"status lists tool names\\|buffer_edit append\\|severity_max 1\" tests/lifecycle.lua",
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -7371,7 +7331,7 @@ All changes from the context are reflected in the files, and 4 gaps have been co
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua",
   "newString": "local sanitize = require(\"nvimcp.sanitize\")\nlocal tools = require(\"nvimcp.tools\")",
   "oldString": "local config = require(\"nvimcp.config\")\nlocal tools = require(\"nvimcp.tools\")"
 }
@@ -7387,7 +7347,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/sanitize.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/sanitize.lua",
   "newString": "\t\"gh[pousr]_%w+\",      -- GitHub tokens (ghp_ gho_ ghu_ ghs_ ghr_)",
   "oldString": "\t\"g[pousr]_%w+\",       -- GitHub tokens (ghp_ gho_ ghu_ ghs_ ghr_)"
 }
@@ -7415,7 +7375,7 @@ Now the test fixes — status assertion (alphabetical order puts `buffer_edit` f
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "local toolsline = table.concat(nvimcp.status(), \"\\n\"):match(\"tools: [^\\n]*\")\nok(\"status lists tool names\", toolsline ~= nil and toolsline:find(\"buffer_list\") ~= nil and toolsline:find(\"lsp_diagnostics\") ~= nil and toolsline:match(\"^tools: %a\") ~= nil, vim.inspect(toolsline))",
   "oldString": "ok(\"status lists tool names\", joined:match(\"tools: buffer_list\") ~= nil and joined:match(\"lsp_diagnostics\") ~= nil, vim.inspect(joined))"
 }
@@ -7450,7 +7410,7 @@ Next, append fix: add modified=false before append.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "-- append via end_line > line count\nvim.bo[scratch].modified = false\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 11, end_line = 20, text = \"appended via api\" }))",
   "oldString": "-- append via end_line > line count\nres = select(1, tools.call(\"buffer_edit\", { buffer_id = scratch, start_line = 11, end_line = 20, text = \"appended via api\" }))"
 }
@@ -7480,7 +7440,7 @@ Now I'll delete the unused `local joined` line. Then run the tests.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "-- status() shows tool names, not indices\nlocal toolsline = table.concat(nvimcp.status(), \"\\n\"):match(\"tools: [^\\n]*\")",
   "oldString": "-- status() shows tool names, not indices\nlocal joined = table.concat(nvimcp.status(), \"\\n\")\nlocal toolsline = table.concat(nvimcp.status(), \"\\n\"):match(\"tools: [^\\n]*\")"
 }
@@ -7509,7 +7469,7 @@ Alright, let's run the lifecycle test.
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | grep -vE \"^PASS\" | head -30; echo \"exit: ${PIPESTATUS[0]}\"",
   "timeout": 60000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -7694,7 +7654,7 @@ Verified from the source (diagnostic.lua:509-516): `d.severity <= min and d.seve
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/lua/nvimcp/tools/lsp.lua",
+  "filePath": "<home>/vsc/nvimcp/lua/nvimcp/tools/lsp.lua",
   "newString": "\t\t\tlocal opts = {}\n\t\t\tif args.severity_max then\n\t\t\t\t-- nvim semantics are inverted: {min=X} keeps severities numerically <= X\n\t\t\t\topts.severity = { min = args.severity_max }\n\t\t\tend",
   "oldString": "\t\t\tlocal opts = {}\n\t\t\tif args.severity_max then\n\t\t\t\topts.severity = { max = args.severity_max }\n\t\t\tend"
 }
@@ -7710,7 +7670,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/tests/lifecycle.lua",
+  "filePath": "<home>/vsc/nvimcp/tests/lifecycle.lua",
   "newString": "ok(\"buffer_edit append\", vim.api.nvim_buf_get_lines(scratch, 10, 11, false)[1] == \"appended via api\" and res.line_count == 11, vim.inspect(res))",
   "oldString": "ok(\"buffer_edit append\", vim.api.nvim_buf_get_lines(scratch, -1, -1, false)[1] == \"appended via api\" and res.line_count == 11, vim.inspect(res))"
 }
@@ -7740,7 +7700,7 @@ I'll run the lifecycle again.
 {
   "command": "nvim --headless -l tests/lifecycle.lua 2>&1 | grep -vE \"^PASS\" | head -25; echo \"exit: ${PIPESTATUS[0]}\"",
   "timeout": 60000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -7789,7 +7749,7 @@ All passed. Currently checking remaining references and running integration:
 {
   "command": "grep -rn \"scrub_secrets\\|\\.truncate(\" lua tests README.md 2>/dev/null; echo ---; rm -f tests/.stop tests/.boot.sock && ./tests/integration.sh 2>&1 | tail -9; echo \"integration exit: $?\"; rm -f tests/.stop tests/.boot.sock",
   "timeout": 120000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 
@@ -7833,7 +7793,7 @@ Both suites green. Updating the README to match the new behavior:
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md",
+  "filePath": "<home>/vsc/nvimcp/README.md",
   "newString": "\trate_limit = { calls = 10, window = 5 }, -- tool calls per window (seconds); nil disables\n\tmax_output_lines = 500,      -- cap on lines returned per tool call\n\tallow_edit = true,           -- register buffer_edit; false = tool not registered (read-only server)",
   "oldString": "\trate_limit = { calls = 10, window = 5 }, -- tool calls per window (seconds); nil disables\n\tscrub_secrets = true,        -- redact keys/tokens in tool output\n\tmax_output_lines = 500,      -- cap on lines returned per tool call\n\tallow_edit = true,           -- register buffer_edit; false = read-only server"
 }
@@ -7849,7 +7809,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md",
+  "filePath": "<home>/vsc/nvimcp/README.md",
   "newString": "- `buffer_edit` — replace a line range; refuses modified or readonly buffers\n  unless `force=true`, never touches non-modifiable buffers; `end_line` may\n  exceed the line count to append\n- `buffer_search` — literal string search (or Lua pattern with `regex=true`)\n\nLSP:\n\n- `lsp_clients` — clients attached to a buffer\n- `lsp_diagnostics` — diagnostics for a buffer or all buffers (sorted by\n  path/line); `severity_max` narrows results (1=errors only, 2=+warnings,\n  3=+info, 4=+hints default)",
   "oldString": "- `buffer_edit` — replace a line range; refuses modified buffers unless `force=true`\n- `buffer_search` — literal string search (or Lua pattern with `regex=true`)\n\nLSP:\n\n- `lsp_clients` — clients attached to a buffer\n- `lsp_diagnostics` — diagnostics for a buffer or all buffers (sorted by path/line)"
 }
@@ -7865,7 +7825,7 @@ Edit applied successfully.
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md",
+  "filePath": "<home>/vsc/nvimcp/README.md",
   "newString": "- Tool handlers are fixed Lua functions; the client sends arguments, never code.\n- All tool output is scrubbed unconditionally (AWS/GCP/GitHub/OpenAI/Slack\n  keys, bearer tokens, `password=`-style assignments, long hex/base64 blobs)\n  and capped by `max_output_lines`; there is no config toggle to disable it.\n- `allow_edit` is read when the tool registry first loads; changing it in a\n  live session takes effect only after restarting nvim (or `:NvimcpStop` won't\n  re-register — the registry is cached per nvim process).",
   "oldString": "- Tool handlers are fixed Lua functions; the client sends arguments, never code.\n- All buffer content is scrubbed (AWS/GCP keys, bearer tokens, `password=`-style\n  assignments, long hex/base64 blobs) before it leaves the session, and capped\n  by `max_output_lines`."
 }
@@ -7891,7 +7851,7 @@ Also — hmm, there's a subtle point about allow_edit=false: since register_edit
 **Input:**
 ```json
 {
-  "filePath": "/var/home/sp4aceman/vsc/nvimcp/README.md",
+  "filePath": "<home>/vsc/nvimcp/README.md",
   "newString": "- `allow_edit` is read when the tool registry first loads; changing it in a\n  live session only affects new registrations (a running server that already\n  registered `buffer_edit` still refuses calls while `allow_edit=false`).",
   "oldString": "- `allow_edit` is read when the tool registry first loads; changing it in a\n  live session takes effect only after restarting nvim (or `:NvimcpStop` won't\n  re-register — the registry is cached per nvim process)."
 }
@@ -7930,7 +7890,7 @@ Final verification pass:
 {
   "command": "grep -rn \"truncate(\\|tbl_keys(require\" lua/ | grep -v truncate_table; echo \"--- suites ---\"; nvim --headless -l tests/lifecycle.lua 2>&1 | grep -cE \"^PASS\"; nvim --headless -l tests/lifecycle.lua 2>&1 | grep -E \"^FAIL|all passed\"; rm -f tests/.stop tests/.boot.sock && ./tests/integration.sh 2>&1 | grep -E \"^FAIL|PASS cross\" | tail -7; echo \"exit: $?\"; rm -f tests/.stop tests/.boot.sock",
   "timeout": 120000,
-  "workdir": "/var/home/sp4aceman/vsc/nvimcp"
+  "workdir": "<home>/vsc/nvimcp"
 }
 ```
 

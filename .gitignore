@@ -1,7 +1,9 @@
 .luarc.json
 *.log
+.DS_Store
 tests/.stop
 tests/.boot.sock
 tests/.boot.pid
+tests/.e2e-sub.*/
 __pycache__/
 .mypy_cache/
