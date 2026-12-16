@@ -320,3 +320,32 @@ nvim --headless -l tests/terminal.lua      # term_* tools e2e (skips unless nvim
 which starts an isolated fixture nvim and sets `NVIMCP_E2E_FIXTURE_TOKEN`.
 Running it standalone requires that fixture guard token plus a matching
 fixture session; it refuses to run against an unverified session.
+
+### Containerized tests (Docker / Apple container)
+
+`compose.yaml` and `tests/container.sh` run the same gates in a pinned,
+non-root, networkless environment. Prerequisites: `docker` with Compose
+(`docker compose version`; Apple's `container` runtime works the same way
+when wired to the Docker CLI), plus network access for the one-time image
+build.
+
+```sh
+./tests/container.sh build             # build image [--no-cache]
+./tests/container.sh                   # run full test suite (alias: run)
+./tests/container.sh run [command [args...]]  # run a command in the sandbox
+./tests/container.sh shell             # interactive bash shell in the sandbox
+./tests/container.sh config            # print resolved Compose configuration
+```
+
+Security posture: the container runs as non-root UID/GID `1000:1000`
+(`tester`), with a read-only root filesystem and the repository bind-mounted
+read-only at `/workspace`; only `/tmp` is writable (tmpfs with
+`nosuid,nodev,noexec`, 512 MiB), backing `HOME`, the XDG directories,
+`TMPDIR`, and `XDG_RUNTIME_DIR`. All capabilities are dropped,
+`no-new-privileges` is set, runtime networking is disabled
+(`network_mode: none`), no ports or named volumes are exposed, and
+process/memory limits are set. Only `build` uses the network, to fetch the
+pinned base image, Neovim, and nvimterminals; the tests themselves never
+touch the network. Terminal tests use the pinned nvimterminals checkout at
+`/opt/nvimterminals` (`NVIMTERMINALS_PATH=/opt/nvimterminals`), not a host
+checkout.

@@ -1,0 +1,50 @@
+# Secure, hermetic test environment for nvimcp.
+#
+# Security posture:
+#   - Runtime identity is pinned to the image's non-root `tester` user
+#     (UID/GID 1000:1000); the image must not default to root either.
+#   - The repository is bind-mounted read-only at /workspace and the container
+#     root filesystem is read-only; the only writable path is a small tmpfs
+#     at /tmp (with nosuid/nodev/noexec) for HOME, XDG dirs, TMPDIR, and
+#     runtime state.
+#   - All Linux capabilities are dropped and privilege escalation via setuid /
+#     file capabilities is blocked (no-new-privileges).
+#   - Runtime networking is disabled (network_mode: none): the test suite is
+#     local-only (nvim + socket + stdio proxy). Only `docker compose build`
+#     needs network access, to fetch the pinned base image, Neovim, and the
+#     pinned nvimterminals checkout; tests themselves must never reach out.
+#   - No ports are published, no named volumes are declared, and containers
+#     are never restarted.
+services:
+  nvimcp-tests:
+    build:
+      context: ./docker
+      dockerfile: Containerfile
+    image: ${NVIMCP_TEST_IMAGE:-nvimcp-test:local}
+    # Enforce non-root at runtime even if the image's USER were changed.
+    user: "1000:1000"
+    init: true
+    restart: "no"
+    read_only: true
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 2g
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=512m,mode=1777
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:ro
+    environment:
+      HOME: /tmp/home
+      TMPDIR: /tmp
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_DATA_HOME: /tmp/data
+      XDG_STATE_HOME: /tmp/state
+      XDG_CACHE_HOME: /tmp/cache
+      XDG_RUNTIME_DIR: /tmp/run
+      NVIMTERMINALS_PATH: /opt/nvimterminals
+    command: ["/usr/local/bin/nvimcp-test"]
