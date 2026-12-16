@@ -23,7 +23,7 @@ Usage: ./tests/container.sh [command] [args...]
 Commands:
   run [command [args...]]   Run the test suite in the container (default).
                             With no command, runs the image's default test
-                            runner (/usr/local/bin/nvimcp-test). A command
+                            runner (/usr/local/bin/nvimcp-run-tests). A command
                             after the service name (optionally after --)
                             is executed by the container entrypoint.
   build [--no-cache]        Build the test image (needs network access to

@@ -47,4 +47,4 @@ services:
       XDG_CACHE_HOME: /tmp/cache
       XDG_RUNTIME_DIR: /tmp/run
       NVIMTERMINALS_PATH: /opt/nvimterminals
-    command: ["/usr/local/bin/nvimcp-test"]
+    command: ["/usr/local/bin/nvimcp-run-tests"]
