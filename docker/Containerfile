@@ -1,0 +1,206 @@
+# syntax=docker/dockerfile:1
+#
+# nvimcp secure test image.
+#
+# Security / reproducibility assumptions:
+#   - The base image is pinned by multi-arch index digest. All stages use the
+#     same pinned Debian slim image; apt package versions are whatever that
+#     snapshot's Debian repos serve (rebuild with --no-cache to pick up fixes).
+#   - Neovim is fetched from the official GitHub release URL, pinned by version
+#     and verified by SHA-256 per architecture (checksums below were verified
+#     against the GitHub Releases API asset digest and by downloading the
+#     tarballs). GitHub does not publish a separate shasum.txt asset for
+#     v0.12.6.
+#   - nvimterminals is fetched by its full commit SHA and the checked-out HEAD
+#     is verified against that SHA before copying runtime files.
+#   - Compilers, curl, git, and pip live only in build stages. The runtime
+#     image contains Python 3 (stdlib only for the proxy), Neovim, the pinned
+#     external plugin, bash/coreutils, and a pinned dev-only mypy venv.
+#   - No build args carry secrets; no runtime process runs as root.
+#
+# How to update pins:
+#   1. Base image:
+#        docker buildx imagetools inspect debian:trixie-slim
+#      Copy the top-level multi-arch index Digest into DEBIAN_IMAGE below.
+#   2. Neovim:
+#        curl -fsSL https://api.github.com/repos/neovim/neovim/releases/tags/vX.Y.Z
+#      For each Linux asset (nvim-linux-arm64.tar.gz / nvim-linux-x86_64.tar.gz)
+#      use the asset's "digest" ("sha256:...") and confirm by downloading the
+#      tarball and running `shasum -a 256`. Update NEOVIM_VERSION and the
+#      per-arch checksums in the builder RUN below.
+#   3. nvimterminals:
+#      Pick a reviewed commit SHA and update NVIMTERMINALS_COMMIT; the build
+#      fetches exactly that commit and fails if HEAD differs.
+#   4. mypy:
+#      Update MYPY_VERSION to a pinned PyPI release (and the matching pinned
+#      transitive versions in the pip install line); install uses wheels only.
+
+ARG DEBIAN_IMAGE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ARG NEOVIM_VERSION=0.12.6
+ARG NVIMTERMINALS_COMMIT=c69257f661459679a93c1fdd9f27b99e05f24ef8
+ARG MYPY_VERSION=2.5.0
+
+# ---------------------------------------------------------------------------
+# Stage 1: fetch and verify Neovim + pinned nvimterminals plugin.
+# ---------------------------------------------------------------------------
+FROM ${DEBIAN_IMAGE} AS builder
+
+ARG TARGETARCH
+ARG NEOVIM_VERSION
+ARG NVIMTERMINALS_COMMIT
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+RUN set -euo pipefail; \
+    case "${TARGETARCH}" in \
+      amd64) \
+        nvim_arch=x86_64; \
+        nvim_sha256=474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87 ;; \
+      arm64) \
+        nvim_arch=arm64; \
+        nvim_sha256=8f1f64a0bdb97247034038c3823c6cbad5bdf9ecd5751b85494b71c3ee04c815 ;; \
+      *) \
+        echo "unsupported TARGETARCH for Neovim release: '${TARGETARCH}' (supported: amd64, arm64)" >&2; \
+        exit 1 ;; \
+    esac; \
+    url="https://github.com/neovim/neovim/releases/download/v${NEOVIM_VERSION}/nvim-linux-${nvim_arch}.tar.gz"; \
+    curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error \
+      --retry 3 --retry-delay 2 --output /tmp/nvim.tar.gz "${url}"; \
+    printf '%s  %s\n' "${nvim_sha256}" /tmp/nvim.tar.gz | sha256sum -c -; \
+    mkdir -p /opt/nvim; \
+    tar -xzf /tmp/nvim.tar.gz -C /opt/nvim --strip-components=1; \
+    rm -f /tmp/nvim.tar.gz; \
+    test -x /opt/nvim/bin/nvim; \
+    /opt/nvim/bin/nvim --version | head -n 1
+
+RUN set -euo pipefail; \
+    git init /tmp/nvimterminals-src; \
+    cd /tmp/nvimterminals-src; \
+    git remote add origin https://github.com/sp4aCemAn/nvimterminals.git; \
+    git fetch --depth 1 origin "${NVIMTERMINALS_COMMIT}"; \
+    git checkout --detach FETCH_HEAD; \
+    actual="$(git rev-parse HEAD)"; \
+    if [ "${actual}" != "${NVIMTERMINALS_COMMIT}" ]; then \
+      echo "nvimterminals commit mismatch: expected ${NVIMTERMINALS_COMMIT}, got ${actual}" >&2; \
+      exit 1; \
+    fi; \
+    if [ -e .gitmodules ]; then \
+      echo "nvimterminals unexpectedly has submodules; refusing to continue" >&2; \
+      exit 1; \
+    fi; \
+    mkdir -p /opt/nvimterminals; \
+    cp -a lua plugin syntax LICENSE /opt/nvimterminals/; \
+    test -f /opt/nvimterminals/lua/nvimterminals/init.lua; \
+    rm -rf /tmp/nvimterminals-src
+
+# ---------------------------------------------------------------------------
+# Stage 2: pinned dev-only mypy virtualenv.
+# ---------------------------------------------------------------------------
+FROM ${DEBIAN_IMAGE} AS mypy-builder
+
+ARG MYPY_VERSION
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      python3 \
+      python3-venv \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+RUN python3 -m venv /opt/mypy-venv \
+ && /opt/mypy-venv/bin/pip install --no-cache-dir --only-binary=:all: \
+      "mypy==${MYPY_VERSION}" \
+      "typing_extensions==4.16.0" \
+      "mypy_extensions==1.2.0" \
+      "pathspec==1.1.1" \
+      "librt==0.17.0" \
+      "ast-serialize==0.13.1" \
+ # Drop the installer from the dev-only venv copied into the runtime image.
+ && rm -rf /opt/mypy-venv/lib/python*/site-packages/pip \
+           /opt/mypy-venv/lib/python*/site-packages/pip-*.dist-info \
+           /opt/mypy-venv/bin/pip* \
+ && find /opt/mypy-venv -type d -name '__pycache__' -prune -exec rm -rf {} + \
+ && /opt/mypy-venv/bin/python -m mypy --version
+
+# ---------------------------------------------------------------------------
+# Stage 3: minimal non-root runtime.
+# ---------------------------------------------------------------------------
+FROM ${DEBIAN_IMAGE} AS runtime
+
+ARG NEOVIM_VERSION
+ARG NVIMTERMINALS_COMMIT
+ARG MYPY_VERSION
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# bash/coreutils/grep are already in the pinned base but listed explicitly as
+# the test/runtime command requirements; python3 supplies the stdlib for the
+# proxy and tests. Neovim's release binary needs only libc/libm/libgcc_s.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash \
+      coreutils \
+      grep \
+      python3 \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+# Explicit unprivileged runtime user. Home lives on tmpfs at /tmp/home and is
+# created/validated by the entrypoint at container start.
+RUN groupadd --gid 1000 tester \
+ && useradd --uid 1000 --gid 1000 --no-create-home --home-dir /tmp/home --shell /bin/bash tester \
+ && test "$(id -u tester)" = 1000 \
+ && test "$(id -g tester)" = 1000
+
+COPY --from=builder /opt/nvim /opt/nvim
+COPY --from=builder /opt/nvimterminals /opt/nvimterminals
+COPY --from=mypy-builder /opt/mypy-venv /opt/mypy-venv
+COPY entrypoint.sh /usr/local/bin/nvimcp-entrypoint
+COPY run-tests.sh /usr/local/bin/nvimcp-run-tests
+
+RUN chmod 0755 /usr/local/bin/nvimcp-entrypoint /usr/local/bin/nvimcp-run-tests \
+ && chown -R root:root /opt/nvim /opt/nvimterminals /opt/mypy-venv \
+ && chmod -R a+rX,go-w /opt/nvim /opt/nvimterminals /opt/mypy-venv \
+ && mkdir -p /workspace \
+ && chmod 0755 /workspace \
+ # Defense in depth: strip setuid/setgid bits from every file in the image;
+ # nothing in this test image needs privilege escalation.
+ && find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -exec chmod a-s {} + \
+ && test -z "$(find / -xdev \( -perm -4000 -o -perm -2000 \) -type f -print -quit)"
+
+ENV PATH=/opt/nvim/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    NVIMTERMINALS_PATH=/opt/nvimterminals \
+    HOME=/tmp/home \
+    TMPDIR=/tmp \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+LABEL org.opencontainers.image.title="nvimcp test image" \
+      org.opencontainers.image.description="Non-root Neovim + Python stdlib test image for nvimcp" \
+      org.opencontainers.image.source="https://github.com/sp4aCemAn/nvimcp" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.base.name="docker.io/library/debian:trixie-slim" \
+      dev.nvimcp.neovim.version="${NEOVIM_VERSION}" \
+      dev.nvimcp.nvimterminals.commit="${NVIMTERMINALS_COMMIT}" \
+      dev.nvimcp.mypy.version="${MYPY_VERSION}"
+
+WORKDIR /workspace
+USER 1000:1000
+
+ENTRYPOINT ["/usr/local/bin/nvimcp-entrypoint"]
+CMD ["/usr/local/bin/nvimcp-run-tests"]
