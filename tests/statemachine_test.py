@@ -221,6 +221,17 @@ def patched_socket(s):
 
 
 @contextmanager
+def patched_sockets(socks):
+	it = iter(socks)
+	orig = bridge_mod.socket.socket
+	bridge_mod.socket.socket = lambda *a, **k: next(it)
+	try:
+		yield
+	finally:
+		bridge_mod.socket.socket = orig
+
+
+@contextmanager
 def patched_mp_encode(fn):
 	orig = bridge_mod.mp_encode
 	bridge_mod.mp_encode = fn
@@ -302,6 +313,196 @@ def no_session(p, msg="no nvimcp sessions found in /fake-default"):
 	def boom():
 		raise NoSessionError(msg)
 	p.finder.discover = boom
+
+
+def t_heuristic_binding_superseded_by_exact():
+	with env() as (p, clock, sink):
+		old_sock = FakeSocket()
+		new_sock = FakeSocket()
+		calls = []
+		old = {"socket": "/old.sock", "pid": 111, "cwd": "/repo", "_match": "related"}
+		new = {"socket": "/new.sock", "pid": 222, "cwd": "/repo/sub", "_match": "exact"}
+
+		def discover():
+			calls.append(1)
+			return old if len(calls) == 1 else new
+
+		p.finder.discover = discover
+		with patched_sockets([old_sock, new_sock]):
+			p._connect()
+			feed(p, old_sock, [1, 1, None, True])
+			client(p, 1, "tools/list")
+			ok("heuristic binding switched to exact-cwd session",
+				old_sock.closed and p.bridge.sock is new_sock and not p.bridge.connected,
+				(old_sock.closed, p.bridge.sock is new_sock, p.bridge.connected))
+			ok("current request parked during exact health probe",
+				p.parked == [(1, "list_tools", {})] and not responses(sink),
+				(p.parked, responses(sink)))
+			ok("no tool frame sent to old heuristic session",
+				len(old_sock.sent) == 1, old_sock.sent)
+			hello, _off = mp_decode_one(new_sock.sent[0])
+			ok("exact session receives health probe first",
+				hello == [0, 2, "nvim_exec_lua", [HEALTH_LUA, []]], hello)
+			feed(p, new_sock, [1, 2, None, True])
+			ok("parked request replayed on exact session",
+				p.bridge.connected and not p.parked and len(new_sock.sent) == 2,
+				(p.bridge.connected, p.parked, len(new_sock.sent)))
+			replayed, _off = mp_decode_one(new_sock.sent[1])
+			ok("replayed list_tools targets exact session",
+				replayed == [0, 3, "nvim_exec_lua", [NVIMCP_RPC_LUA, ["list_tools", {}]]],
+				replayed)
+
+
+def t_exact_binding_not_rediscovered():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		calls = []
+
+		def discover():
+			calls.append(1)
+			return {"socket": "/exact.sock", "pid": 1, "_match": "exact"}
+
+		p.finder.discover = discover
+		with patched_socket(s):
+			p._connect()
+		feed(p, s, [1, 1, None, True])
+		client(p, 1, "tools/list")
+		client(p, 2, "tools/list")
+		ok("exact binding does not re-discover per call",
+			len(calls) == 1 and len(s.sent) == 3 and p.bridge.connected,
+			(calls, len(s.sent), p.bridge.connected))
+
+
+def t_heuristic_supersede_waits_for_idle():
+	with env() as (p, clock, sink):
+		old_sock = FakeSocket()
+		new_sock = FakeSocket()
+		old = {"socket": "/old.sock", "pid": 111, "_match": "sole"}
+		new = {"socket": "/new.sock", "pid": 222, "_match": "exact"}
+		state = {"target": old}
+		calls = []
+
+		def discover():
+			calls.append(1)
+			return state["target"]
+
+		p.finder.discover = discover
+		with patched_sockets([old_sock, new_sock]):
+			p._connect()
+			feed(p, old_sock, [1, 1, None, True])
+			client(p, 1, "tools/list")
+			ok("heuristic call with no better session stays on current bind",
+				len(calls) == 2 and p.bridge.sock is old_sock and len(old_sock.sent) == 2,
+				(calls, p.bridge.sock is old_sock, len(old_sock.sent)))
+			state["target"] = new
+			client(p, 2, "tools/list")
+			ok("in-flight request prevents switching mid-stream",
+				len(calls) == 2 and p.bridge.sock is old_sock and len(old_sock.sent) == 3,
+				(calls, p.bridge.sock is old_sock, len(old_sock.sent)))
+			ok("second heuristic request queued on old session",
+				not new_sock.sent and not p.parked,
+				(new_sock.sent, p.parked))
+			feed(p, old_sock, [1, 2, None, {"tools": []}], [1, 3, None, {"tools": []}])
+			ok("old session responses complete before switch",
+				len(responses(sink)) == 2 and p.bridge.sock is old_sock,
+				(responses(sink), p.bridge.sock is old_sock))
+			client(p, 3, "tools/list")
+			ok("idle heuristic binding switches on next call",
+				old_sock.closed and p.bridge.sock is new_sock and len(new_sock.sent) == 1
+				and p.parked == [(3, "list_tools", {})],
+				(old_sock.closed, p.bridge.sock is new_sock, len(new_sock.sent), p.parked))
+			feed(p, new_sock, [1, 4, None, True])
+			feed(p, new_sock, [1, 5, None, {"tools": []}])
+			ok("switched request completes on exact session",
+				by_id(sink, 3) is not None and len(responses(sink)) == 3,
+				responses(sink))
+
+
+def t_heuristic_supersede_keeps_binding_on_bad_rediscovery():
+	with env() as (p, clock, sink):
+		s = FakeSocket()
+		old = {"socket": "/old.sock", "pid": 111, "_match": "fallback"}
+		state = {"mode": "ambiguous"}
+		p.finder.discover = lambda: old
+		with patched_socket(s):
+			p._connect()
+		feed(p, s, [1, 1, None, True])
+
+		def rediscover():
+			if state["mode"] == "ambiguous":
+				raise NoSessionError("several nvimcp sessions equally related")
+			return {"socket": "/closer.sock", "pid": 333, "_match": "related"}
+
+		p.finder.discover = rediscover
+		client(p, 1, "tools/list")
+		ok("ambiguous rediscovery keeps healthy heuristic binding",
+			p.bridge.sock is s and p.bridge.connected and len(s.sent) == 2
+			and not responses(sink),
+			(p.bridge.sock is s, len(s.sent), responses(sink)))
+		state["mode"] = "closer-related"
+		client(p, 2, "tools/list")
+		ok("non-exact rediscovery does not replace heuristic binding",
+			p.bridge.sock is s and len(s.sent) == 3, len(s.sent))
+		feed(p, s, [1, 2, None, {"tools": []}], [1, 3, None, {"tools": []}])
+		ok("both calls complete on preserved binding",
+			by_id(sink, 1) is not None and by_id(sink, 2) is not None, responses(sink))
+
+
+def t_explicit_bindings_not_superseded():
+	for match in ("socket", "pid", "ancestry", "nvim", "exact", None):
+		with env() as (p, clock, sink):
+			s = FakeSocket()
+			calls = []
+			target = {"socket": "/held.sock", "pid": 111}
+			if match is not None:
+				target["_match"] = match
+
+			def discover(t=target, c=calls):
+				c.append(1)
+				if len(c) == 1:
+					return t
+				return {"socket": "/new.sock", "pid": 222, "_match": "exact"}
+
+			p.finder.discover = discover
+			with patched_socket(s):
+				p._connect()
+			feed(p, s, [1, 1, None, True])
+			client(p, 1, "tools/list")
+			ok("binding %r is not superseded by exact-cwd session" % (match,),
+				len(calls) == 1 and p.bridge.sock is s and len(s.sent) == 2,
+				(calls, p.bridge.sock is s, len(s.sent)))
+
+
+def t_supersede_connect_failure_parks_and_retries():
+	with env() as (p, clock, sink):
+		old_sock = FakeSocket()
+		bad_sock = FakeSocket()
+		bad_sock.connect_error = OSError("refused")
+		new_sock = FakeSocket()
+		old = {"socket": "/old.sock", "pid": 111, "_match": "related"}
+		new = {"socket": "/new.sock", "pid": 222, "_match": "exact"}
+		state = {"target": old}
+		p.finder.discover = lambda: state["target"]
+		with patched_sockets([old_sock, bad_sock, new_sock]):
+			p._connect()
+			feed(p, old_sock, [1, 1, None, True])
+			state["target"] = new
+			client(p, 1, "tools/list")
+			ok("failed exact connect closes old binding and parks request",
+				old_sock.closed and p.bridge.sock is None and len(p.parked) == 1
+				and p.connect_started == clock.now
+				and "cannot connect to nvim socket" in (p.last_connect_err or ""),
+				(old_sock.closed, p.bridge.sock, p.parked, p.connect_started, p.last_connect_err))
+			ok("no error emitted while wait window armed", not responses(sink), responses(sink))
+			clock.advance(CONNECT_RETRY)
+			p._pump_connect()
+			ok("pump retries and connects exact session",
+				p.bridge.sock is new_sock and len(new_sock.sent) == 1,
+				(p.bridge.sock is new_sock, len(new_sock.sent)))
+			feed(p, new_sock, [1, 2, None, True])
+			ok("parked request replayed after retry success",
+				p.bridge.connected and not p.parked and len(new_sock.sent) == 2,
+				(p.bridge.connected, p.parked, len(new_sock.sent)))
 
 
 def t_initialize_local():
@@ -1337,6 +1538,12 @@ def main():
 		t_pump_health_send_failure_fails_parked_and_resets,
 		t_replay_write_failure_fails_current_and_remaining_parked,
 		t_stale_selector_events_guarded,
+		t_heuristic_binding_superseded_by_exact,
+		t_exact_binding_not_rediscovered,
+		t_heuristic_supersede_waits_for_idle,
+		t_heuristic_supersede_keeps_binding_on_bad_rediscovery,
+		t_explicit_bindings_not_superseded,
+		t_supersede_connect_failure_parks_and_retries,
 		t_eof_drains_inflight_connected_response,
 		t_malformed_deep_nested_frame_dies_cleanly,
 		t_malformed_unhashable_msgid_dies_cleanly,

@@ -8,7 +8,7 @@ import time
 from typing import Any, Dict, List, NoReturn, Optional, Tuple
 
 from .bridge import NvimBridge
-from .discovery import SessionFinder
+from .discovery import SessionFinder, SessionEntry
 from .errors import NO_SESSION, ProxyError
 from .mcp import StdioEndpoint
 
@@ -16,6 +16,11 @@ DEFAULT_TIMEOUT: float = 30.0
 DEFAULT_WAIT: float = 10.0
 SELECT_TICK: float = 0.5
 CONNECT_RETRY: float = 0.5
+
+# Bindings that were chosen by fallback heuristics rather than explicit
+# ownership (socket/pid/ancestry/$NVIM) or an exact client-cwd match. Only
+# these may be superseded once a healthier exact-cwd session registers.
+HEURISTIC_MATCHES = frozenset(("related", "fallback", "sole"))
 
 ParkedRequest = Tuple[Any, str, Dict[str, Any]]
 
@@ -36,6 +41,7 @@ class NvimcpProxy:
             self._nvim_died, self._nvim_ready,
         )
         self.parked: List[ParkedRequest] = []
+        self.target: Optional[SessionEntry] = None
         self.connect_started: Optional[float] = None
         self.next_connect_retry: float = 0.0
         self.last_connect_err: Optional[str] = None
@@ -114,6 +120,7 @@ class NvimcpProxy:
         self.last_connect_err = None
 
     def _nvim_died(self, reason: str, code: int) -> None:
+        self.target = None
         for mcp_id, _what, _params in self.parked:
             self.mcp.send_error(mcp_id, code, reason)
         self.parked = []
@@ -161,6 +168,8 @@ class NvimcpProxy:
                 self._connect()
                 self._park(mcp_id, what, params)
                 return
+            if self._try_supersede(mcp_id, what, params):
+                return
             self.bridge.send_tool(mcp_id, what, params)
         except ProxyError as e:
             if self.wait > 0:
@@ -172,6 +181,35 @@ class NvimcpProxy:
                     self.connect_started = time.monotonic()
             else:
                 self.mcp.send_error(mcp_id, e.code, str(e))
+
+    def _try_supersede(self, mcp_id: Any, what: str, params: Dict[str, Any]) -> bool:
+        """Replace a heuristic binding (ancestor/fallback/sole) when a session
+        matching the client cwd has registered. Runs on a client call only
+        while idle, so in-flight requests, queued writes and parked replays
+        are never torn down mid-stream."""
+        target = self.target
+        if target is None or target.get("_match") not in HEURISTIC_MATCHES:
+            return False
+        if self.bridge.pending or self.bridge.tx or self.parked:
+            return False
+        try:
+            candidate = self.finder.discover()
+        except ProxyError:
+            # Keep the healthy heuristic binding when rediscovery is
+            # ambiguous or temporarily unavailable.
+            return False
+        if candidate.get("_match") != "exact" or candidate.get("socket") == target.get("socket"):
+            return False
+        self._log(
+            "switching from %s session pid %s to exact-cwd session pid %s"
+            % (target.get("_match"), target.get("pid"), candidate.get("pid"))
+        )
+        self.bridge.close()
+        self.target = None
+        self.bridge.connect(candidate)
+        self.target = candidate
+        self._park(mcp_id, what, params)
+        return True
 
     def _park(self, mcp_id: Any, what: str, params: Dict[str, Any]) -> None:
         if not any(pe[0] == mcp_id for pe in self.parked):
@@ -205,6 +243,7 @@ class NvimcpProxy:
     def _connect(self) -> None:
         target = self.finder.discover()
         self.bridge.connect(target)
+        self.target = target
 
 
 def main() -> NoReturn:
@@ -212,14 +251,16 @@ def main() -> NoReturn:
         prog="nvimcp-proxy",
         description="Bridge an MCP client on stdio to a live Neovim session running nvimcp.",
         epilog=(
-            "session selection: --socket wins; else --pid from the sessions file; else the session "
-            "whose nvim cwd matches this process cwd; else the only session"
+            "session selection: --socket wins; else --pid from the sessions file; else "
+            "terminal ancestry or $NVIM naming a registered session; else the session whose "
+            "nvim cwd matches this process cwd; else the closest ancestor session; else "
+            "fallback_recent opt-in or the only session"
         ),
     )
     p.add_argument("--socket", help="connect to this nvimcp unix socket directly")
     p.add_argument("--pid", type=int, help="pick this nvim pid from the session registry")
     p.add_argument("--sessions-file", help="session registry file or directory (default: $XDG_RUNTIME_DIR/nvimcp; on macOS all <TMPDIR>/nvim.<user>/<random>/nvimcp candidates are scanned; reads legacy sessions.json and sessions/<pid>.json shards)")
-    p.add_argument("--skip-ancestry", action="store_true", help="disable terminal-ancestry session matching (testing hook; ancestry matching is otherwise always on)")
+    p.add_argument("--skip-ancestry", action="store_true", help="disable terminal-ancestry/$NVIM session matching (testing hook; owner matching is otherwise always on)")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-nvim-rpc timeout in seconds (default 30)")
     p.add_argument(
         "--wait",

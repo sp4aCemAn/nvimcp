@@ -55,12 +55,18 @@ By default the server starts automatically (`autostart = true`).
 automatically: `--socket` wins; else `--pid` picks from the session registry; else
 **terminal ancestry** — an agent launched inside one of this session's
 terminals (any process descendant of that nvim) belongs to that session, even
-if the agent's shell cd'ed to a different directory; else the session whose
-nvim cwd matches the directory the client was launched
-from, or the closest ancestor/descendant of it (nvim at the repo root, client
-in a subdir); else, with several live sessions left, it connects only to a
-session whose nvimcp config set `fallback_recent = true` (warned; strict
-refusal otherwise), or to the sole live session when that's the only one.
+if the agent's shell cd'ed to a different directory; else `$NVIM` when it names
+a live registered nvim session (the address carries the nvim pid); else the
+session whose nvim cwd matches the directory the client was launched from, or
+the closest **ancestor** of it (nvim at the repo root, client in a subdir — a
+session in a child directory is never treated as related); ambiguous ties
+(several exact or equally related sessions) are refused rather than guessed, so
+pin with `--pid`/`--socket`. With no related session left, with several live
+sessions it connects only to a session whose nvimcp config set
+`fallback_recent = true` (warned; strict refusal otherwise), or to the sole
+live session when that's the only one. A heuristic binding (ancestor, fallback,
+or sole session) is replaced on a later tool call once idle if an exact-cwd
+session registers for the client directory.
 Entries left behind by crashed
 nvim sessions are detected by pid and ignored. The registry is sharded per
 session: every nvim session publishes exactly one file,
@@ -159,7 +165,7 @@ require("nvimcp").setup({})
 	socket_dir = nil,            -- default: $XDG_RUNTIME_DIR-equivalent (stdpath("run"))/nvimcp
 	write_sessions = true,       -- maintain session registry shards (sessions/<pid>.json) for client discovery
 	fallback_recent = false,     -- agents opened anywhere may reach THIS session when no
-	                             -- cwd/ancestor/terminal-ancestry match exists (see
+	                             -- cwd/ancestor/terminal-ancestry/$NVIM match exists (see
 	                             -- Connecting MCP clients)
 	rate_limit = { calls = 60, window = 5 }, -- allowed tool calls per window (seconds),
 	                             -- per nvim session across all attached agents; denied calls

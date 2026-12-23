@@ -3,6 +3,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,10 @@ from typing import Any, Callable, Dict, List, Optional
 from .errors import NoSessionError
 
 SessionEntry = Dict[str, Any]
+
+# nvim's own RPC address carries its pid in the final component, e.g.
+# /run/user/1000/nvim.12345/0 (Linux) or .../nvim.<pid>.0 (macOS).
+_NVIM_ADDR_PID_RE = re.compile(r"(?:^|[/\\])nvim\.(\d+)(?=[./\\]|$)")
 
 
 class SessionFinder:
@@ -146,14 +151,26 @@ class SessionFinder:
         return True
 
     def _related(self, session_cwd: Optional[str], cli_cwd: Optional[str]) -> bool:
+        """Only an exact cwd or an nvim cwd that is an ANCESTOR of the client
+        cwd is related (nvim at repo root, client in a subdir). A child
+        directory of the client is never related: a client started in a
+        parent directory must not bind to an unrelated project session."""
         if not session_cwd or not cli_cwd:
             return False
         s = os.path.realpath(session_cwd)
         c = os.path.realpath(cli_cwd)
         if s == c:
             return True
-        common = os.path.commonpath([s, c])
-        return common == s or common == c
+        try:
+            common = os.path.commonpath([s, c])
+        except ValueError:
+            return False
+        return common == s
+
+    def _same_cwd(self, session_cwd: Optional[str], cli_cwd: str) -> bool:
+        if not session_cwd or not cli_cwd:
+            return False
+        return os.path.realpath(session_cwd) == os.path.realpath(cli_cwd)
 
     def _rank(self, entry: SessionEntry, cli_cwd: str) -> int:
         s = entry.get("cwd")
@@ -163,8 +180,11 @@ class SessionFinder:
         c = os.path.realpath(cli_cwd)
         if s == c:
             return 0
-        common = os.path.commonpath([s, c])
-        if common not in (s, c):
+        try:
+            common = os.path.commonpath([s, c])
+        except ValueError:
+            return 99
+        if common != s:
             return 99
 
         def depth(p: str) -> int:
@@ -172,9 +192,28 @@ class SessionFinder:
 
         return depth(s) + depth(c)
 
+    def _nvim_env_pid(self) -> Optional[int]:
+        """Pid named by $NVIM (nvim's RPC address), when recognizable."""
+        addr = os.environ.get("NVIM")
+        if not addr:
+            return None
+        m = _NVIM_ADDR_PID_RE.search(addr)
+        if not m:
+            return None
+        try:
+            pid = int(m.group(1))
+        except (TypeError, ValueError):
+            return None
+        return pid if pid > 0 else None
+
+    @staticmethod
+    def _with_match(entry: SessionEntry, match: str) -> SessionEntry:
+        entry["_match"] = match
+        return entry
+
     def discover(self) -> SessionEntry:
         if self.socket_arg:
-            return {"socket": self.socket_arg, "pid": None}
+            return self._with_match({"socket": self.socket_arg, "pid": None}, "socket")
         paths = self._sessions_files()
         if (
             not paths
@@ -212,34 +251,46 @@ class SessionFinder:
         if self.pid_arg is not None:
             for e in entries:
                 if e.get("pid") == self.pid_arg:
-                    return e
+                    return self._with_match(e, "pid")
             extra = "; available: %s" % self._describe(entries) if entries else ""
             raise NoSessionError("no nvimcp session with pid %s%s" % (self.pid_arg, extra))
         # Terminal ancestry: an agent launched inside an nvim terminal (any
         # child of an nvimcp session's process tree) belongs to that session,
-        # regardless of the shell's cwd.
+        # regardless of the shell's cwd. $NVIM (the hosting nvim's RPC
+        # address) is a lower-priority explicit owner hint next to ancestry;
+        # both also count as explicit bindings when the env is recognizable.
         if not self.skip_ancestry:
             for apid in self._ancestor_pids():
                 for e in entries:
                     if e.get("pid") == apid:
                         self._log("matched session pid %s via terminal ancestry" % apid)
-                        return e
+                        return self._with_match(e, "ancestry")
+            nvim_pid = self._nvim_env_pid()
+            if nvim_pid is not None:
+                for e in entries:
+                    if e.get("pid") == nvim_pid:
+                        self._log("matched session pid %s via $NVIM" % nvim_pid)
+                        return self._with_match(e, "nvim")
         cwd = os.getcwd()
-        cwd_hits = [e for e in entries if e.get("cwd") == cwd]
+        cwd_hits = [e for e in entries if self._same_cwd(e.get("cwd"), cwd)]
         if len(cwd_hits) == 1:
-            return cwd_hits[0]
+            return self._with_match(cwd_hits[0], "exact")
         if len(cwd_hits) > 1:
-            self._warn("multiple sessions in this directory; picking pid %s" % cwd_hits[0].get("pid"))
-            return cwd_hits[0]
+            raise NoSessionError(
+                "multiple nvimcp sessions in %s; pass --pid or --socket to pin: %s"
+                % (cwd, self._describe(cwd_hits))
+            )
         related = [e for e in entries if self._related(e.get("cwd"), cwd)]
         related.sort(key=lambda e: self._rank(e, cwd))
         if related:
-            if len(related) > 1 and self._rank(related[0], cwd) == self._rank(related[1], cwd):
-                self._warn(
-                    "several sessions related to %s; picking pid %s (pass --pid or --socket to pin)"
-                    % (cwd, related[0].get("pid"))
+            top_rank = self._rank(related[0], cwd)
+            top = [e for e in related if self._rank(e, cwd) == top_rank]
+            if len(top) > 1:
+                raise NoSessionError(
+                    "several nvimcp sessions equally related to %s; pass --pid or --socket to pin: %s"
+                    % (cwd, self._describe(top))
                 )
-            return related[0]
+            return self._with_match(top[0], "related")
         if not entries:
             raise NoSessionError(
                 "no nvimcp sessions found in %s; start nvim and run :NvimcpStart" % (", ".join(paths) or "default locations")
@@ -266,5 +317,5 @@ class SessionFinder:
                 "no nvimcp session related to %s; connecting to opted-in session pid %s (%s)"
                 % (cwd, newest.get("pid"), newest.get("cwd"))
             )
-            return newest
-        return entries[0]
+            return self._with_match(newest, "fallback")
+        return self._with_match(entries[0], "sole")
