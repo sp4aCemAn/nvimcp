@@ -42,9 +42,10 @@ INSTRUCTIONS = (
     "LSP tools: lsp_diagnostics, lsp_definition, lsp_references, lsp_hover. "
     "Terminal tools (only when enabled): term_list, term_read, term_send.\n"
     "Conventions: omitted buffer_id = current buffer; buffer lines are 1-based; LSP line 1-based, character 0-based; "
-    "outputs are secret-scrubbed and capped; excluded paths (default .env) are hidden and denied.\n"
-    "Code mode: call tools as tools.nvimcp.<tool_name>({...}), e.g. tools.nvimcp.buffer_list({}), "
-    "not tools.nvimcp.list_files; if unsure which tools exist, search namespace nvimcp first."
+    "outputs are secret-scrubbed (capped where applicable); excluded paths (default .env) are hidden and denied where supported.\n"
+    "Code mode: in clients that namespace MCP tools (e.g. OpenCode), call tools.nvimcp.<tool_name>({...}), "
+    "e.g. tools.nvimcp.buffer_list({}), not tools.nvimcp.list_files; other clients call bare names from tools/list. "
+    "If unsure which tools exist, list or search them before guessing."
 )
 
 RequestMeta = Dict[str, Any]

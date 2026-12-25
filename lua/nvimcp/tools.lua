@@ -104,7 +104,7 @@ function M.call(name, args)
 		for _, entry in ipairs(M.list()) do
 			names[#names + 1] = entry.name
 		end
-		local label = tostring(name)
+		local label = tostring(name):sub(1, 200)
 		local msg = "unknown tool: " .. label
 		local suggestion = suggest_tool(label, names)
 		if suggestion then
