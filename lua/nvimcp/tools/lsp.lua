@@ -1,4 +1,5 @@
 local sanitize = require("nvimcp.sanitize")
+local config = require("nvimcp.config")
 local tools = require("nvimcp.tools")
 
 local M = {}
@@ -6,11 +7,26 @@ local M = {}
 local REQ_TIMEOUT = 2000
 local MAX_LOCATIONS = 100
 local MAX_DIAGNOSTICS = 200
+local EXCLUDED_ERR = "access denied: path is excluded by nvimcp (exclude)"
+
+local function excluded_path(path)
+	if not path or path == "" then
+		return false
+	end
+	return sanitize.is_excluded(path, config.options.exclude or {})
+end
+
+local function excluded_buf(bid)
+	return excluded_path(vim.api.nvim_buf_get_name(bid))
+end
 
 local function bufnr_for(bid)
 	bid = bid or vim.api.nvim_get_current_buf()
 	if not vim.api.nvim_buf_is_valid(bid) then
 		error("buffer_id does not exist: " .. tostring(bid))
+	end
+	if excluded_buf(bid) then
+		error(EXCLUDED_ERR, 0)
 	end
 	return bid
 end
@@ -52,6 +68,9 @@ local function request_sync(bid, method, params)
 end
 
 local function line_at(path, zero_line)
+	if excluded_path(path) then
+		return ""
+	end
 	local path_bufnr = vim.fn.bufnr(path)
 	if path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then
 		return vim.api.nvim_buf_get_lines(path_bufnr, zero_line, zero_line + 1, false)[1] or ""
@@ -73,6 +92,9 @@ local function location_item(item)
 		return nil
 	end
 	local path = vim.uri_to_fname(uri)
+	if excluded_path(path) then
+		return nil
+	end
 	return {
 		path = path,
 		line = range.start.line + 1,
@@ -134,13 +156,24 @@ local function register_lsp_clients()
 			local out = {}
 			for _, c in ipairs(vim.lsp.get_clients(opts)) do
 				local cfg = c.config or {}
+				local attached = {}
+				for _, bid in ipairs(vim.tbl_keys(c.attached_buffers or {})) do
+					if not excluded_buf(bid) then
+						table.insert(attached, bid)
+					end
+				end
+				if not (args and args.buffer_id) and next(c.attached_buffers or {}) ~= nil and #attached == 0 then
+					goto continue
+				end
+				table.sort(attached)
 				table.insert(out, {
 					id = c.id,
 					name = c.name,
 					root_dir = cfg.root_dir,
 					filetypes = cfg.filetypes,
-					attached_buffers = vim.tbl_keys(c.attached_buffers or {}),
+					attached_buffers = attached,
 				})
+				::continue::
 			end
 			return { clients = out, count = #out }
 		end,
@@ -167,14 +200,28 @@ local function register_lsp_diagnostics()
 				-- nvim semantics are inverted: {min=X} keeps severities numerically <= X
 				opts.severity = { min = args.severity_max }
 			end
-			local bufs = args.buffer_id and { bufnr_for(args.buffer_id) } or vim.api.nvim_list_bufs()
+			local bufs
+			if args.buffer_id then
+				bufs = { bufnr_for(args.buffer_id) }
+			else
+				bufs = {}
+				for _, bid in ipairs(vim.api.nvim_list_bufs()) do
+					if not excluded_buf(bid) then
+						table.insert(bufs, bid)
+					end
+				end
+			end
 			local out = {}
 			for _, bid in ipairs(bufs) do
 				if bid == 0 or vim.api.nvim_buf_is_valid(bid) then
 					for _, d in ipairs(vim.diagnostic.get(bid, opts)) do
+						local path = vim.api.nvim_buf_get_name(d.bufnr)
+						if excluded_path(path) then
+							goto continue
+						end
 						table.insert(out, {
 							buffer_id = d.bufnr,
-							path = vim.api.nvim_buf_get_name(d.bufnr),
+							path = path,
 							line = d.lnum + 1,
 							col = d.col + 1,
 							severity = vim.diagnostic.severity[d.severity] or d.severity,
@@ -182,6 +229,7 @@ local function register_lsp_diagnostics()
 							source = d.source,
 							code = d.code,
 						})
+						::continue::
 					end
 				end
 			end

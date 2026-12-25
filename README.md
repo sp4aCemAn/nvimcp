@@ -173,6 +173,7 @@ require("nvimcp").setup({})
 	max_output_lines = 500,      -- cap on line output from buffer_read/term_read/term_send
 	allow_edit = true,           -- register buffer_edit on first registry load; false = read-only server (restart to change)
 	disable = {},                -- tool names to unregister, e.g. { "buffer_edit" }
+	exclude = { ".env" },        -- filenames/paths/globs hidden and denied by all tools (see Security)
 	terminals = {                -- opt-in — policy lives in nvimterminals
 		enabled = false,
 		approve = true,
@@ -186,11 +187,28 @@ Proof-vault mode (read-only, for untrusted codebases; start nvim with this):
 { allow_edit = false }
 ```
 
+Path exclusions (`exclude`) are additive: the built-in `.env` entry always
+stays, and your entries are appended and deduped (invalid entries are warned
+about and ignored). For example:
+
+```lua
+require("nvimcp").setup({
+	exclude = { ".env", ".env.*", "*.pem", "secrets.json", "private/**" },
+})
+```
+
+Entries match against a buffer's basename and full normalized path. Globs
+support `*`, `**`, `?`, and `[...]`; exact strings match either the basename or
+the full path; symlinks are checked via their realpath. Excluded buffers are
+hidden from `buffer_list` and denied by the other buffer tools, and excluded
+locations/diagnostics are filtered out of LSP outputs (see Security).
+
 ## Tools
 
 Buffers:
 
-- `buffer_list` — loaded buffers (id, path, filetype, modified, buftype)
+- `buffer_list` — loaded buffers (id, path, filetype, modified, buftype);
+  buffers matching `exclude` are omitted
 - `buffer_info` — detailed info for a buffer incl. cursor and diagnostics counts
 - `buffer_read` — read lines (ranged); line content always scrubbed and capped by `max_output_lines`
 - `buffer_edit` — replace a line range; refuses modified or readonly buffers
@@ -198,6 +216,9 @@ Buffers:
   exceed the line count to append
 - `buffer_search` — literal string search (or Lua pattern with `regex=true`);
   caps at 200 matches, `truncated=true` means there may be more
+
+Excluded buffers are denied by `buffer_info`, `buffer_read`, `buffer_search`,
+and `buffer_edit` (see Security).
 
 LSP:
 
@@ -266,8 +287,21 @@ agent-control API):
   expressions — `require('nvimcp.server').rpc(...)` for tool calls and a
   health probe (`require('nvimcp.server').socket_path() ~= nil`); client
   data only ever crosses as tool arguments, never as code.
-- Secret scrubbing is always on for content-bearing text fields (no config
-  toggle): `buffer_read`/`buffer_search`/`term_read`/`term_send` line content,
+- Path exclusions (`exclude`, default `{ ".env" }`) are additive: `exclude`
+  entries are appended to the built-in `.env`, deduped, and invalid entries
+  are warned about and ignored. Matching applies to the basename and full
+  normalized path; globs support `*`, `**`, `?`, and `[...]`; exact strings
+  match either the basename or the full path; symlinks are checked via their
+  realpath. Excluded buffers are hidden from `buffer_list` and denied by
+  `buffer_info`/`buffer_read`/`buffer_search`/`buffer_edit`; LSP outputs skip
+  excluded buffers and filter excluded result locations and diagnostics.
+  Limitations: this is a path/name-based boundary, not a filesystem sandbox;
+  terminal tools can still show excluded content if a shell command prints it
+  (only secret-pattern scrubbing applies), and content copied into a
+  differently named buffer cannot be detected by path.
+- Secret scrubbing is always on for content-bearing text fields, separately
+  from path exclusions (no config toggle):
+  `buffer_read`/`buffer_search`/`term_read`/`term_send` line content,
   LSP diagnostic messages, definition/reference source lines, and hover text
   pass through `sanitize.scrub`. Terminal output is scrubbed before
   condensing, so both `condensed=true` and `condensed=false` paths are

@@ -162,6 +162,93 @@ check_truncate("truncate max zero", source, 0, {}, 3, true)
 check_truncate("truncate max negative", source, -1, {}, 3, true)
 check_truncate("truncate empty zero", {}, 0, {}, 0, false)
 
+-- is_excluded: path matcher truth table and glob semantics.
+local function ex(name, path, pats, want)
+	eq(name, sanitize.is_excluded(path, pats), want)
+end
+
+ex("exclude bare .env", ".env", { ".env" }, true)
+ex("exclude absolute .env", "/repo/.env", { ".env" }, true)
+ex("exclude windows .env", "C:\\repo\\.env", { ".env" }, true)
+ex("exclude trailing slash .env", "/repo/.env/", { ".env" }, true)
+ex("exclude .env.local not with .env", "/repo/.env.local", { ".env" }, false)
+ex("exclude .env.local with .env.*", "/repo/.env.local", { ".env", ".env.*" }, true)
+ex("exclude env lookalike", "/repo/env", { ".env" }, false)
+ex("exclude .envrc lookalike", "/repo/.envrc", { ".env" }, false)
+ex("exclude my.env lookalike", "/repo/my.env", { ".env" }, false)
+ex("exclude secrets.json basename", "secrets.json", { "secrets.json" }, true)
+ex("exclude secrets.json absolute", "/a/secrets.json", { "secrets.json" }, true)
+ex("exclude notsecrets.json lookalike", "/a/notsecrets.json", { "secrets.json" }, false)
+ex("exclude secrets.json.bak lookalike", "/a/secrets.json.bak", { "secrets.json" }, false)
+ex("exclude *.pem basename", "/a/key.pem", { "*.pem" }, true)
+ex("exclude *.pem txt lookalike", "/a/key.pem.txt", { "*.pem" }, false)
+ex("exclude *.pem nested slash not matched by *", "/a/b/key.pem", { "*.pem" }, true)
+ex("exclude private/** nested", "/home/u/private/a/b.txt", { "private/**" }, true)
+ex("exclude private/** exact child", "/home/u/private/a", { "private/**" }, true)
+ex("exclude private/** public lookalike", "/home/u/public/a", { "private/**" }, false)
+ex("exclude private/** notprivate lookalike", "/home/u/notprivate/a", { "private/**" }, false)
+ex("exclude private/** relative path", "private/a/b.txt", { "private/**" }, true)
+ex("exclude private/* single segment", "/home/u/private/a.txt", { "private/*" }, true)
+ex("exclude private/* nested false", "/home/u/private/a/b.txt", { "private/*" }, false)
+ex("exclude absolute glob", "/home/u/.ssh/id_rsa", { "/home/u/.ssh/*" }, true)
+ex("exclude absolute glob wrong dir", "/home/u/.config/id_rsa", { "/home/u/.ssh/*" }, false)
+ex("exclude absolute glob **", "/home/u/.ssh/dir/id_rsa", { "/home/u/.ssh/**" }, true)
+ex("exclude absolute glob exact false for *", "/home/u/.ssh/dir/id_rsa", { "/home/u/.ssh/*" }, false)
+ex("exclude windows-pattern separator", "C:\\repo\\secret\\a.txt", { "secret\\**" }, true)
+ex("exclude question glob requires one char", "/a/key.pem", { "key?.pem" }, false)
+ex("exclude question glob does not match slash", "/x/dir/key/.pem", { "dir/key?.pem" }, false)
+ex("exclude class glob", "/a/key1.pem", { "key[0-9].pem" }, true)
+ex("exclude class glob mismatch", "/a/keyx.pem", { "key[0-9].pem" }, false)
+ex("exclude negated class glob", "/a/keyx.pem", { "key[!0-9].pem" }, true)
+ex("exclude lua magic literal plus", "/a/a+b.txt", { "a+b.txt" }, true)
+ex("exclude lua magic literal parens", "/a/(x).txt", { "*.txt" }, true)
+ex("exclude lua magic literal percent", "/a/100%.txt", { "100%.txt" }, true)
+ex("exclude lua magic percent in glob", "/a/100%x.txt", { "100%*.txt" }, true)
+ex("exclude lua magic literal hyphen", "/a/a-b.txt", { "a-b.txt" }, true)
+ex("exclude lua magic hyphen in glob", "/a/a-b.txt", { "a-*.txt" }, true)
+ex("exclude lua escape dot in glob", "/a/xay", { "x.*" }, false)
+ex("exclude lua escape dot in glob match", "/a/x.y", { "x.*" }, true)
+ex("exclude empty path", "", { ".env" }, false)
+ex("exclude nil path", nil, { ".env" }, false)
+ex("exclude nil patterns", "/repo/.env", nil, false)
+ex("exclude empty patterns", "/repo/.env", {}, false)
+ex("exclude empty pattern entry ignored", "/repo/.env", { "" }, false)
+ex("exclude non-string pattern entries ignored", "/repo/.env", { 42, false, ".env" }, true)
+ex("exclude non-string patterns only", "/repo/.env", { 42, false }, false)
+ex("exclude nil pattern entry ignored", "/repo/.env", { false, ".env" }, true)
+
+-- is_excluded: symlink target matching (skip if symlinks unavailable).
+do
+	local uv = vim.uv or vim.loop
+	local tmpdir = vim.fn.tempname()
+	vim.fn.mkdir(tmpdir, "p")
+	local target = tmpdir .. "/.env"
+	local link = tmpdir .. "/not-env.txt"
+	local f = io.open(target, "w")
+	if f then
+		f:write("SECRET=1\n")
+		f:close()
+	end
+	local linked, link_err = uv.fs_symlink(target, link)
+	if linked then
+		local resolved_target = uv.fs_realpath(target)
+		local by_basename = sanitize.is_excluded(link, { ".env" })
+		local by_resolved_full = resolved_target ~= nil and sanitize.is_excluded(link, { resolved_target })
+		local link_lookalike = sanitize.is_excluded(link, { "not-env.txt" }) -- raw path still matches
+		os.remove(link)
+		os.remove(target)
+		vim.fn.delete(tmpdir, "rf")
+		eq("exclude symlink to .env by basename", by_basename, true)
+		eq("exclude symlink by resolved full path", by_resolved_full, true)
+		eq("exclude symlink raw path basename", link_lookalike, true)
+	else
+		os.remove(link)
+		os.remove(target)
+		vim.fn.delete(tmpdir, "rf")
+		print("SKIP symlink exclude test: " .. tostring(link_err))
+	end
+end
+
 print(("%d failures"):format(n_fail))
 if n_fail > 0 then
 	os.exit(1)

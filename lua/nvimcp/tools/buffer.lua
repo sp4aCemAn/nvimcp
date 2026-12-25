@@ -5,11 +5,26 @@ local tools = require("nvimcp.tools")
 local M = {}
 
 local MAX_MATCHES = 200
+local EXCLUDED_ERR = "access denied: path is excluded by nvimcp (exclude)"
+
+local function excluded_path(path)
+	if not path or path == "" then
+		return false
+	end
+	return sanitize.is_excluded(path, config.options.exclude or {})
+end
+
+local function excluded_buf(bid)
+	return excluded_path(vim.api.nvim_buf_get_name(bid))
+end
 
 local function bufnr_for(bid)
 	bid = bid or vim.api.nvim_get_current_buf()
 	if not vim.api.nvim_buf_is_valid(bid) then
 		error("buffer_id does not exist: " .. tostring(bid))
+	end
+	if excluded_buf(bid) then
+		error(EXCLUDED_ERR, 0)
 	end
 	return bid
 end
@@ -51,7 +66,9 @@ local function register_buffer_list()
 		handler = function(args)
 			local out = {}
 			for _, bid in ipairs(vim.api.nvim_list_bufs()) do
-				if vim.bo[bid].buflisted or (args and args.include_unlisted) then
+				if (vim.bo[bid].buflisted or (args and args.include_unlisted))
+					and not excluded_buf(bid)
+				then
 					table.insert(out, buf_summary(bid))
 				end
 			end

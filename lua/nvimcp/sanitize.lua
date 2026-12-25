@@ -142,6 +142,189 @@ function M.scrub_lines(lines)
 	return out
 end
 
+local function normalize_path(p)
+	local normalized = p:gsub("\\", "/")
+	if normalized == "/" then
+		return normalized
+	end
+	local stripped = normalized:gsub("/+$", "")
+	if stripped == "" then
+		return "/"
+	end
+	if stripped:match("^%a:$") then
+		return stripped .. "/"
+	end
+	return stripped
+end
+
+local function basename_of(p)
+	if p == "/" or p:match("^%a:/$") then
+		return nil
+	end
+	return p:match("([^/]+)$")
+end
+
+local function escape_lua_char(c)
+	if c:match("[%^%$%(%)%%%.%[%]%*%+%-%?]") then
+		return "%" .. c
+	end
+	return c
+end
+
+-- Compile a glob into a Lua pattern body (unanchored; caller anchors).
+-- Semantics: "*" matches any run without "/", "**" matches any run including
+-- "/", "?" matches one character other than "/", and "[...]" is a character
+-- class ("[!...]" / "[^...]" negates). All other characters are literal.
+local function compile_glob(pat)
+	local out = {}
+	local i = 1
+	local n = #pat
+	while i <= n do
+		local c = pat:sub(i, i)
+		if c == "*" then
+			if pat:sub(i + 1, i + 1) == "*" then
+				while pat:sub(i, i) == "*" do
+					i = i + 1
+				end
+				out[#out + 1] = ".*"
+			else
+				out[#out + 1] = "[^/]*"
+				i = i + 1
+			end
+		elseif c == "?" then
+			out[#out + 1] = "[^/]"
+			i = i + 1
+		elseif c == "[" then
+			local j = i + 1
+			local neg = false
+			if pat:sub(j, j) == "!" or pat:sub(j, j) == "^" then
+				neg = true
+				j = j + 1
+			end
+			local start_content = j
+			if pat:sub(j, j) == "]" then
+				j = j + 1
+			end
+			local close = pat:find("]", j, true)
+			if not close then
+				out[#out + 1] = "%["
+				i = i + 1
+			else
+				local body = pat:sub(start_content, close - 1)
+				if body == "" then
+					out[#out + 1] = "%["
+					i = i + 1
+				else
+					local cls = {}
+					if neg then
+						cls[#cls + 1] = "^"
+					end
+					for k = 1, #body do
+						local ch = body:sub(k, k)
+						if ch == "%" then
+							cls[#cls + 1] = "%%"
+						elseif ch == "]" or ch == "[" or (ch == "^" and k > 1) then
+							cls[#cls + 1] = "%" .. ch
+						else
+							cls[#cls + 1] = ch
+						end
+					end
+					out[#out + 1] = "[" .. table.concat(cls) .. "]"
+					i = close + 1
+				end
+			end
+		else
+			out[#out + 1] = escape_lua_char(c)
+			i = i + 1
+		end
+	end
+	return table.concat(out)
+end
+
+local function lua_match(s, lua_pattern)
+	local ok, found = pcall(string.find, s, lua_pattern)
+	return ok and found ~= nil
+end
+
+local function match_at_boundaries(path, lua_pattern)
+	if lua_match(path, lua_pattern) then
+		return true
+	end
+	local idx = path:find("/", 1, true)
+	while idx do
+		if lua_match(path:sub(idx + 1), lua_pattern) then
+			return true
+		end
+		idx = path:find("/", idx + 1, true)
+	end
+	return false
+end
+
+-- Pure path matcher. Returns true if `path` (or its symlink-resolved target)
+-- matches any non-empty string pattern in `patterns`.
+-- Literal patterns (no *, ?, [) match basename or full normalized path.
+-- Glob patterns without "/" match the basename; absolute globs (leading "/")
+-- match the full path; relative globs containing "/" match the full path at a
+-- path-boundary suffix.
+function M.is_excluded(path, patterns)
+	if type(path) ~= "string" or path == "" then
+		return false
+	end
+	if type(patterns) ~= "table" then
+		return false
+	end
+
+	local candidates = {}
+	local raw = normalize_path(path)
+	candidates[1] = raw
+	local uv = vim.uv or vim.loop
+	if uv and uv.fs_realpath then
+		local ok, resolved = pcall(uv.fs_realpath, path)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			local normalized = normalize_path(resolved)
+			if normalized ~= raw then
+				candidates[2] = normalized
+			end
+		end
+	end
+
+	for _, pat in ipairs(patterns) do
+		if type(pat) == "string" and pat ~= "" then
+			local npat = pat:gsub("\\", "/")
+			if npat:find("[%*%?%[]") then
+				local lua_pattern = "^" .. compile_glob(npat) .. "$"
+				local has_slash = npat:find("/", 1, true) ~= nil
+				local absolute = npat:sub(1, 1) == "/"
+				for _, candidate in ipairs(candidates) do
+					if not has_slash then
+						local base = basename_of(candidate)
+						if base and lua_match(base, lua_pattern) then
+							return true
+						end
+					elseif absolute then
+						if lua_match(candidate, lua_pattern) then
+							return true
+						end
+					elseif match_at_boundaries(candidate, lua_pattern) then
+						return true
+					end
+				end
+			else
+				for _, candidate in ipairs(candidates) do
+					if npat == candidate then
+						return true
+					end
+					local base = basename_of(candidate)
+					if base and npat == base then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- Truncate an array-like table of items; never mixes notice strings into data --
 -- instead return truncated as a separate flag so callers can report it.
 function M.truncate_table(items, max)

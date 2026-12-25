@@ -434,6 +434,274 @@ require("nvimcp.config").options.terminals.enabled = false
 clear_tools_loaded()
 require("nvimcp.tools").list()
 
+-- config normalization: exclude is always a list containing the default .env,
+-- user entries are merged, invalid entries ignored, and repeated setup is clean
+local config_mod = require("nvimcp.config")
+local saved_cfg_for_exclude_tests = vim.deepcopy(config_mod.options)
+local function restore_saved_cfg()
+	config_mod.setup(saved_cfg_for_exclude_tests)
+end
+local function has_exclude(list, entry)
+	if type(list) ~= "table" then
+		return false
+	end
+	for _, v in ipairs(list) do
+		if v == entry then
+			return true
+		end
+	end
+	return false
+end
+local cfg_ok, cfg_err = pcall(function()
+	config_mod.setup({})
+	local base = config_mod.options.exclude
+	ok("config default exclude has .env", has_exclude(base, ".env"), vim.inspect(base))
+
+	config_mod.setup({ exclude = { "*.pem", "secret.txt" } })
+	local merged = config_mod.options.exclude
+	ok("config exclude merges defaults",
+		has_exclude(merged, ".env") and has_exclude(merged, "*.pem") and has_exclude(merged, "secret.txt"),
+		vim.inspect(merged))
+
+	config_mod.setup({ exclude = {} })
+	local empty = config_mod.options.exclude
+	ok("config exclude={} keeps default .env", has_exclude(empty, ".env"), vim.inspect(empty))
+
+	config_mod.setup({ exclude = { 123, "", "*.pem", "  ", "secret.txt" } })
+	local filtered = config_mod.options.exclude
+	ok("config exclude ignores invalid entries",
+		has_exclude(filtered, ".env") and has_exclude(filtered, "*.pem") and has_exclude(filtered, "secret.txt")
+			and not has_exclude(filtered, 123) and not has_exclude(filtered, "") and not has_exclude(filtered, "  "),
+		vim.inspect(filtered))
+	for _, v in ipairs(filtered) do
+		ok("config exclude entries are non-empty strings", type(v) == "string" and v ~= "" and vim.trim(v) ~= "", vim.inspect(v))
+	end
+
+	config_mod.setup({ exclude = { "*.pem" } })
+	config_mod.setup({ exclude = { "secret.txt" } })
+	local repeated = config_mod.options.exclude
+	ok("config repeated setup does not accumulate stale entries",
+		has_exclude(repeated, ".env") and has_exclude(repeated, "secret.txt") and not has_exclude(repeated, "*.pem"),
+		vim.inspect(repeated))
+end)
+if not cfg_ok then
+	fail("config exclude normalization", cfg_err)
+end
+-- finally-style restore (also ensures saved options are intact even if above failed)
+restore_saved_cfg()
+
+-- path exclusion enforcement across buffer_* and lsp_* tools
+local EXCLUDED_MSG = "access denied: path is excluded by nvimcp (exclude)"
+local excl_dir = temp_root .. "/exclude-tests"
+local excl_section_ok, excl_section_err = pcall(function()
+	local mkd = vim.uv.fs_mkdir(excl_dir, 448)
+	if mkd ~= true and vim.fn.isdirectory(excl_dir) ~= 1 then
+		error("could not create exclude test dir: " .. tostring(mkd))
+	end
+	local env_path = excl_dir .. "/.env"
+	local normal_path = excl_dir .. "/normal.txt"
+	local pem_path = excl_dir .. "/secret.pem"
+	assert(vim.fn.writefile({ "API_KEY=env-secret-value", "ENV_NEEDLE line" }, env_path) == 0)
+	assert(vim.fn.writefile({ "normal line one", "normal needle line" }, normal_path) == 0)
+	assert(vim.fn.writefile({ "pem-secret-material", "pem needle" }, pem_path) == 0)
+
+	config_mod.setup({ exclude = { "*.pem", "secret.txt" } })
+
+	local env_buf = vim.fn.bufadd(env_path)
+	vim.fn.bufload(env_buf)
+	vim.bo[env_buf].buflisted = true
+	local normal_buf = vim.fn.bufadd(normal_path)
+	vim.fn.bufload(normal_buf)
+	vim.bo[normal_buf].buflisted = true
+	local pem_buf = vim.fn.bufadd(pem_path)
+	vim.fn.bufload(pem_buf)
+	vim.bo[pem_buf].buflisted = true
+	local diag_ns = vim.api.nvim_create_namespace("nvimcp_exclude_test_ns")
+
+	local cleanup_excl = {}
+	local function cleanup_bufs()
+		pcall(vim.diagnostic.reset, diag_ns, env_buf)
+		pcall(vim.diagnostic.reset, diag_ns, normal_buf)
+		for _, bid in ipairs(cleanup_excl) do
+			pcall(vim.api.nvim_buf_delete, bid, { force = true })
+		end
+	end
+	cleanup_excl = { env_buf, normal_buf, pem_buf }
+
+	local section_ok, section_err = pcall(function()
+		-- list omits excluded .env and *.pem, both listed and include_unlisted
+		vim.api.nvim_set_current_buf(normal_buf)
+		local l1 = select(1, tools.call("buffer_list", {}))
+		local function ids_of(res)
+			local set = {}
+			for _, b in ipairs(res.buffers) do
+				set[b.id] = b
+			end
+			return set
+		end
+		local set1 = ids_of(l1)
+		ok("buffer_list omits .env", set1[env_buf] == nil, vim.inspect(l1))
+		ok("buffer_list omits custom excluded *.pem", set1[pem_buf] == nil, vim.inspect(l1))
+		ok("buffer_list includes normal buffer", set1[normal_buf] ~= nil, vim.inspect(l1))
+		ok("buffer_list count matches filtered list", l1.count == #l1.buffers, vim.inspect({ count = l1.count, n = #l1.buffers }))
+		for _, b in ipairs(l1.buffers) do
+			ok("buffer_list leaks no excluded path", type(b.name) == "string" and not b.name:match("%.env$") and not b.name:match("%.pem$"), vim.inspect(b))
+		end
+		local l2 = select(1, tools.call("buffer_list", { include_unlisted = true }))
+		local set2 = ids_of(l2)
+		ok("buffer_list include_unlisted omits .env", set2[env_buf] == nil)
+		ok("buffer_list include_unlisted omits *.pem", set2[pem_buf] == nil)
+		ok("buffer_list include_unlisted includes normal", set2[normal_buf] ~= nil)
+		ok("buffer_list include_unlisted count filtered", l2.count == #l2.buffers)
+
+		-- explicit buffer_id denials
+		local _, err
+		_, err = tools.call("buffer_info", { buffer_id = env_buf })
+		ok("buffer_info denies excluded explicit id", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_read", { buffer_id = env_buf })
+		ok("buffer_read denies excluded explicit id", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_search", { buffer_id = env_buf, query = "ENV_NEEDLE" })
+		ok("buffer_search denies excluded explicit id", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+
+		-- exclusion check precedes modifiable/modified/readonly in buffer_edit
+		vim.bo[env_buf].modifiable = false
+		vim.bo[env_buf].modified = true
+		vim.bo[env_buf].readonly = true
+		_, err = tools.call("buffer_edit", { buffer_id = env_buf, start_line = 1, end_line = 1, text = "HACKED", force = true })
+		ok("buffer_edit denies excluded before other guards", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_edit", { buffer_id = env_buf, start_line = 1, end_line = 1, text = "HACKED" })
+		ok("buffer_edit denies excluded without force", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		local env_lines = vim.api.nvim_buf_get_lines(env_buf, 0, -1, false)
+		ok("buffer_edit leaves excluded buffer untouched", env_lines[1] == "API_KEY=env-secret-value", vim.inspect(env_lines))
+		vim.bo[env_buf].modifiable = true
+		vim.bo[env_buf].modified = false
+		vim.bo[env_buf].readonly = false
+
+		-- omitted buffer_id resolves to current buffer and is denied when excluded
+		vim.api.nvim_set_current_buf(env_buf)
+		_, err = tools.call("buffer_info", {})
+		ok("buffer_info denies excluded current buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_read", {})
+		ok("buffer_read denies excluded current buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_search", { query = "ENV_NEEDLE" })
+		ok("buffer_search denies excluded current buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("buffer_edit", { start_line = 1, end_line = 1, text = "HACKED" })
+		ok("buffer_edit denies excluded current buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		ok("excluded current buffer untouched", vim.api.nvim_buf_get_lines(env_buf, 0, 1, false)[1] == "API_KEY=env-secret-value")
+
+		-- lsp tools deny excluded target buffer / explicit id
+		_, err = tools.call("lsp_clients", { buffer_id = env_buf })
+		ok("lsp_clients denies excluded explicit id", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("lsp_diagnostics", { buffer_id = env_buf })
+		ok("lsp_diagnostics denies excluded explicit id", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("lsp_definition", { buffer_id = env_buf })
+		ok("lsp_definition denies excluded target buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("lsp_references", { buffer_id = env_buf })
+		ok("lsp_references denies excluded target buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+		_, err = tools.call("lsp_hover", { buffer_id = env_buf })
+		ok("lsp_hover denies excluded target buffer", err ~= nil and err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(err))
+
+		-- stubbed LSP locations pointing at excluded paths are dropped
+		vim.lsp.buf_request_sync = function()
+			return { { result = {
+				{ uri = "file://" .. env_path, range = { start = { line = 0, character = 0 } } },
+				{ uri = "file://" .. normal_path, range = { start = { line = 0, character = 0 } } },
+			} } }
+		end
+		local defs, derr = tools.call("lsp_definition", { buffer_id = normal_buf })
+		restore_req()
+		ok("lsp_definition drops excluded locations",
+			derr == nil and defs.count == 1 and defs.definitions[1].path == normal_path,
+			vim.inspect({ defs, derr }))
+		for _, loc in ipairs((defs or {}).definitions or {}) do
+			ok("lsp_definition leaks no excluded path/text", not loc.path:match("%.env$") and not tostring(loc.text):match("env%-secret%-value"), vim.inspect(loc))
+		end
+
+		vim.lsp.buf_request_sync = function()
+			return { { result = {
+				{ uri = "file://" .. env_path, range = { start = { line = 0, character = 0 } } },
+				{ uri = "file://" .. normal_path, range = { start = { line = 0, character = 0 } } },
+			} } }
+		end
+		local refs2, rerr2 = tools.call("lsp_references", { buffer_id = normal_buf })
+		restore_req()
+		ok("lsp_references drops excluded locations",
+			rerr2 == nil and refs2.count == 1 and refs2.references[1].path == normal_path,
+			vim.inspect({ refs2, rerr2 }))
+
+		-- diagnostics: excluded buffer's diagnostics omitted from all-buffers output
+		vim.api.nvim_set_current_buf(normal_buf)
+		vim.diagnostic.set(diag_ns, env_buf, {
+			{ lnum = 0, col = 0, message = "ENV_SECRET_DIAG leak", severity = vim.diagnostic.severity.ERROR },
+		}, {})
+		vim.diagnostic.set(diag_ns, normal_buf, {
+			{ lnum = 0, col = 0, message = "NORMAL_DIAG_VISIBLE", severity = vim.diagnostic.severity.WARN },
+		}, {})
+		local alld = select(1, tools.call("lsp_diagnostics", {}))
+		local saw_env, saw_normal = false, false
+		for _, d in ipairs(alld.diagnostics) do
+			if tostring(d.path):match("%.env$") or tostring(d.message):match("ENV_SECRET_DIAG") then
+				saw_env = true
+			end
+			if tostring(d.message):match("NORMAL_DIAG_VISIBLE") then
+				saw_normal = true
+			end
+		end
+		ok("lsp_diagnostics all-buffers omits excluded diagnostics", not saw_env, vim.inspect(alld))
+		ok("lsp_diagnostics all-buffers keeps normal diagnostics", saw_normal, vim.inspect(alld))
+
+		-- normal buffer still fully usable for list/read/edit/search
+		local nres
+		nres, err = tools.call("buffer_info", { buffer_id = normal_buf })
+		ok("buffer_info normal buffer works", err == nil and nres ~= nil and nres.id == normal_buf, tostring(err))
+		nres, err = tools.call("buffer_read", { buffer_id = normal_buf })
+		ok("buffer_read normal buffer works", err == nil and nres ~= nil and nres.lines[1] == "normal line one", tostring(err))
+		nres, err = tools.call("buffer_search", { buffer_id = normal_buf, query = "normal needle" })
+		ok("buffer_search normal buffer works", err == nil and nres ~= nil and nres.count == 1, tostring(err))
+		vim.bo[normal_buf].modified = false
+		nres, err = tools.call("buffer_edit", { buffer_id = normal_buf, start_line = 2, end_line = 2, text = "edited needle line" })
+		ok("buffer_edit normal buffer works",
+			err == nil and vim.api.nvim_buf_get_lines(normal_buf, 1, 2, false)[1] == "edited needle line",
+			tostring(err))
+
+		-- updating config.options.exclude immediately hides/denies and restoring allows access
+		config_mod.options.exclude = { "*.pem", "secret.txt" } -- no longer excludes .env
+		local l3 = select(1, tools.call("buffer_list", {}))
+		local env_listed = false
+		for _, b in ipairs(l3.buffers) do
+			if b.id == env_buf then env_listed = true end
+		end
+		ok("removing .env exclude makes buffer listable", env_listed, vim.inspect(l3))
+		vim.api.nvim_set_current_buf(env_buf)
+		local envread, envread_err = tools.call("buffer_read", {})
+		ok("removing .env exclude allows normal access",
+			envread_err == nil and envread ~= nil and envread.lines ~= nil
+				and tostring(envread.lines[1]):match("API_KEY") ~= nil,
+			tostring(envread_err) .. " " .. vim.inspect(envread))
+		vim.api.nvim_set_current_buf(normal_buf)
+
+		config_mod.options.exclude = { ".env", "*.pem", "secret.txt" }
+		local l4 = select(1, tools.call("buffer_list", {}))
+		local pem_listed = false
+		for _, b in ipairs(l4.buffers) do
+			if b.id == pem_buf then pem_listed = true end
+		end
+		ok("adding *.pem excludes immediately", not pem_listed and pem_buf ~= nil, vim.inspect(l4))
+		local _, perr = tools.call("buffer_read", { buffer_id = pem_buf })
+		ok("adding *.pem denies immediately", perr ~= nil and perr:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(perr))
+	end)
+	cleanup_bufs()
+	if not section_ok then
+		error(section_err)
+	end
+end)
+restore_saved_cfg()
+if not excl_section_ok then
+	fail("path exclusion section", excl_section_err)
+end
+clear_tools_loaded()
+require("nvimcp.tools").list()
+
 -- stale sessions shards (dead socket) are pruned on next start; own shard
 -- survives the stop/start cycle (per-pid files: no shared read-modify-write)
 local shard = server.sessions_path()
