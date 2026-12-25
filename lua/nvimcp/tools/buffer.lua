@@ -53,13 +53,14 @@ end
 local function register_buffer_list()
 	tools.register({
 		name = "buffer_list",
-		description = "List all loaded buffers with basic info (id, path, filetype, modified state, buftype). Terminal buffers are flagged with terminal=true.",
+		description = "List files currently open in Neovim as buffers (open editor buffers — not a filesystem directory listing; there is no list_files tool). Call this first to get buffer_id values for buffer_info, buffer_read, buffer_edit, and buffer_search. Returns id, path (name), filetype, modified, line_count, is_current; terminal buffers have terminal=true. Excluded paths (config exclude) are omitted.",
 		inputSchema = {
 			type = "object",
 			properties = {
 				include_unlisted = {
 					type = "boolean",
-					description = "Include unlisted buffers (default false)",
+					description = "Include unlisted buffers too (default false)",
+					default = false,
 				},
 			},
 		},
@@ -80,11 +81,11 @@ end
 local function register_buffer_info()
 	tools.register({
 		name = "buffer_info",
-		description = "Detailed info about one buffer (current buffer by default): cursor position, window, filetype, diagnostics summary.",
+		description = "Get detailed info about one buffer: cursor position, window, filetype, flags and diagnostic counts. Use it to inspect a buffer before editing or to check modified/readonly state. Omitted buffer_id means the current buffer; call buffer_list first if unsure of the id. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
 			},
 		},
 		handler = function(args)
@@ -115,14 +116,14 @@ end
 local function register_buffer_read()
 	tools.register({
 		name = "buffer_read",
-		description = "Read lines from a buffer (current by default). Output is always scrubbed for secrets and capped by the server's max_output_lines setting.",
+		description = "Read lines from a buffer (current buffer by default) using 1-based inclusive line numbers. Output is always scrubbed for secrets and capped by the server's max_output_lines setting (truncated=true when capped). Call buffer_list first if unsure of buffer_id. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				start_line = { type = "integer", description = "1-based start line, defaults to 1" },
-				end_line = { type = "integer", description = "1-based end line, defaults to last line" },
-				max_lines = { type = "integer", description = "Max lines returned (server caps at max_output_lines)" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				start_line = { type = "integer", description = "1-based first line to return (default 1)", minimum = 1, default = 1 },
+				end_line = { type = "integer", description = "1-based last line to return (inclusive; defaults to the last line)", minimum = 1 },
+				max_lines = { type = "integer", description = "Max lines returned (server caps at max_output_lines)", minimum = 1 },
 			},
 		},
 		handler = function(args)
@@ -149,15 +150,15 @@ end
 function M.register_edit()
 	tools.register({
 		name = "buffer_edit",
-		description = "Replace a range of lines in a buffer. Refuses modified buffers unless force=true, and refused outright for readonly buffers unless force=true (non-modifiable buffers are never editable). Text is a string split on newlines. end_line may exceed the current line count to append.",
+		description = "Replace a range of lines in a buffer (current buffer by default) using 1-based inclusive start_line/end_line. Refuses non-modifiable buffers; refuses modified or readonly buffers unless force=true. Text is a string split on newlines; empty string deletes the range. end_line may exceed the current line count to append. Call buffer_list first if unsure of buffer_id. Excluded paths are denied before any other check.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				start_line = { type = "integer", description = "1-based first line to replace" },
-				end_line = { type = "integer", description = "1-based last line to replace (inclusive); may exceed line count to append" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				start_line = { type = "integer", description = "1-based first line to replace", minimum = 1 },
+				end_line = { type = "integer", description = "1-based last line to replace (inclusive); may exceed line count to append", minimum = 1 },
 				text = { type = "string", description = "Replacement text; empty string deletes the range" },
-				force = { type = "boolean", description = "Allow editing a modified or readonly buffer (default false)" },
+				force = { type = "boolean", description = "Allow editing a modified or readonly buffer (default false)", default = false },
 			},
 			required = { "start_line", "end_line", "text" },
 		},
@@ -207,13 +208,13 @@ end
 local function register_buffer_search()
 	tools.register({
 		name = "buffer_search",
-		description = "Search lines in a buffer. By default matches a literal string; set regex=true to use a Lua pattern (not regex). Returns up to 200 matches; truncated=true means there may be more.",
+		description = "Search lines in a buffer (current buffer by default). Matches a literal string by default; set regex=true to use a Lua pattern (not a regex engine). Returns up to 200 matches with 1-based line_number, scrubbed text, and truncated=true when there may be more. Call buffer_list first if unsure of buffer_id. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				query = { type = "string", description = "String to look for" },
-				regex = { type = "boolean", description = "Treat query as a Lua pattern" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				query = { type = "string", description = "String to look for (literal unless regex=true)" },
+				regex = { type = "boolean", description = "Treat query as a Lua pattern instead of a literal string", default = false },
 			},
 			required = { "query" },
 		},

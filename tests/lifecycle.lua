@@ -205,6 +205,44 @@ for _, expected in ipairs({ "buffer_list", "buffer_info", "buffer_read", "buffer
 	ok("tool present: " .. expected, found)
 end
 
+-- MCP description/schema metadata: every tool and property is searchable for models
+local schema_ok, schema_err = pcall(function()
+	for _, t in ipairs(listed) do
+		ok("tool description non-empty: " .. t.name, type(t.description) == "string" and #t.description > 0, vim.inspect(t.description))
+		local props = t.inputSchema and t.inputSchema.properties
+		if type(props) == "table" then
+			for pname, prop in pairs(props) do
+				ok(("property description: %s.%s"):format(t.name, pname),
+					type(prop) == "table" and type(prop.description) == "string" and #prop.description > 0,
+					vim.inspect(prop))
+			end
+		end
+	end
+	local function tool_by_name(name)
+		for _, t in ipairs(listed) do
+			if t.name == name then return t end
+		end
+	end
+	local bl = tool_by_name("buffer_list")
+	ok("buffer_list include_unlisted default false",
+		bl ~= nil and bl.inputSchema.properties.include_unlisted.default == false,
+		vim.inspect(bl and bl.inputSchema))
+	local diag = tool_by_name("lsp_diagnostics")
+	local sev = diag and diag.inputSchema.properties.severity_max
+	local enum_ok = type(sev) == "table" and type(sev.enum) == "table" and #sev.enum == 4
+	if enum_ok then
+		for i, v in ipairs({ 1, 2, 3, 4 }) do
+			if sev.enum[i] ~= v then enum_ok = false end
+		end
+	end
+	ok("lsp_diagnostics severity_max enum/default",
+		enum_ok and sev.default == 4 and sev.type == "integer",
+		vim.inspect(sev))
+end)
+if not schema_ok then
+	fail("schema metadata section", schema_err)
+end
+
 local scratch = vim.api.nvim_create_buf(true, false)
 vim.api.nvim_buf_set_lines(scratch, 0, -1, false, {
 	"local api_key = 'AKIAABCDEFGHIJKLMNOP'",

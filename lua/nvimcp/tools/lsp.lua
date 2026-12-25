@@ -141,11 +141,11 @@ end
 local function register_lsp_clients()
 	tools.register({
 		name = "lsp_clients",
-		description = "List LSP clients attached to a buffer (or all active clients).",
+		description = "List LSP clients attached to a buffer, or all active clients when buffer_id is omitted. Use it to see which language servers are active and which buffer ids they serve; call lsp_diagnostics/definition/references/hover for results. Excluded paths are denied and omitted from attached_buffers.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list) whose attached clients to list; omit to list all clients", minimum = 1 },
 			},
 		},
 		handler = function(args)
@@ -183,14 +183,16 @@ end
 local function register_lsp_diagnostics()
 	tools.register({
 		name = "lsp_diagnostics",
-		description = "Get diagnostics (from LSP and other sources) for a buffer (or all buffers) via vim.diagnostic. severity_max: 1=errors only, 2=errors+warnings, 3=+info, 4=+hints (default).",
+		description = "Get diagnostics (from LSP and other sources) for a buffer or all buffers via vim.diagnostic. Omitted buffer_id means all buffers (1-based line/col in output). severity_max filters: 1=errors only, 2=errors+warnings, 3=+info, 4=+hints (default 4). Excluded paths are denied or skipped and their diagnostics are omitted; capped at 200 diagnostics with truncated=true.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to all buffers" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list) to inspect; omit for all buffers", minimum = 1 },
 				severity_max = {
 					type = "integer",
-					description = "Include diagnostics down to this severity (1 error, 2 warning, 3 info, 4 hint; default 4)",
+					description = "Include diagnostics down to this severity: 1 error, 2 warning, 3 info, 4 hint (default 4)",
+					enum = { 1, 2, 3, 4 },
+					default = 4,
 				},
 			},
 		},
@@ -255,13 +257,13 @@ end
 local function register_lsp_definition()
 	tools.register({
 		name = "lsp_definition",
-		description = "Go to definition of the symbol under a buffer position, via the active LSP.",
+		description = "Go to definition of the symbol under a position via the active LSP client attached to the buffer. Omitted buffer_id means the current buffer; line is 1-based (defaults to cursor line), character is 0-based (defaults to cursor column, 0 when line is given). Results include 1-based line and 0-based character, scrubbed source text, capped at 100 locations (truncated=true). Excluded paths are denied and excluded result locations are dropped.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				line = { type = "integer", description = "1-based line, defaults to cursor line" },
-				character = { type = "integer", description = "0-based column, defaults to cursor column (0 when line is given)" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				line = { type = "integer", description = "1-based line number; defaults to cursor line", minimum = 1 },
+				character = { type = "integer", description = "0-based column; defaults to cursor column (0 when line is given)", minimum = 0 },
 			},
 		},
 		handler = function(args)
@@ -289,14 +291,14 @@ end
 local function register_lsp_references()
 	tools.register({
 		name = "lsp_references",
-		description = "List references to the symbol under a buffer position, via the active LSP.",
+		description = "List references to the symbol under a position via the active LSP client attached to the buffer. Omitted buffer_id means the current buffer; line is 1-based (defaults to cursor line), character is 0-based (defaults to cursor column, 0 when line is given). include_declaration adds the declaration itself (default false). Results include 1-based line and 0-based character, scrubbed source text, capped at 100 locations (truncated=true). Excluded paths are denied and excluded result locations are dropped.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				line = { type = "integer", description = "1-based line, defaults to cursor line" },
-				character = { type = "integer", description = "0-based column, defaults to cursor column (0 when line is given)" },
-				include_declaration = { type = "boolean", description = "Include the declaration itself (default false)" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				line = { type = "integer", description = "1-based line number; defaults to cursor line", minimum = 1 },
+				character = { type = "integer", description = "0-based column; defaults to cursor column (0 when line is given)", minimum = 0 },
+				include_declaration = { type = "boolean", description = "Include the declaration itself (default false)", default = false },
 			},
 		},
 		handler = function(args)
@@ -325,13 +327,13 @@ end
 local function register_lsp_hover()
 	tools.register({
 		name = "lsp_hover",
-		description = "Hover info (docs/type signature) for the symbol under a buffer position, via the active LSP.",
+		description = "Get hover info (docs/type signature) for the symbol under a position via the active LSP client attached to the buffer. Omitted buffer_id means the current buffer; line is 1-based (defaults to cursor line), character is 0-based (defaults to cursor column, 0 when line is given). Output is scrubbed; found=false when the client has no hover info. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {
-				buffer_id = { type = "integer", description = "Buffer id, defaults to current" },
-				line = { type = "integer", description = "1-based line, defaults to cursor line" },
-				character = { type = "integer", description = "0-based column, defaults to cursor column (0 when line is given)" },
+				buffer_id = { type = "integer", description = "Buffer id (from buffer_list); defaults to the current buffer", minimum = 1 },
+				line = { type = "integer", description = "1-based line number; defaults to cursor line", minimum = 1 },
+				character = { type = "integer", description = "0-based column; defaults to cursor column (0 when line is given)", minimum = 0 },
 			},
 		},
 		handler = function(args)

@@ -519,7 +519,19 @@ def t_initialize_local():
 		ok("initialize echoes protocol version", init["result"]["protocolVersion"] == "2025-06-18", init)
 		ok("initialize serverInfo", init["result"]["serverInfo"] == {"name": "nvimcp", "version": "0.2.0"}, init)
 		ok("initialize capabilities", init["result"]["capabilities"] == {"tools": {"listChanged": False}}, init)
-		ok("instructions present", bool(init["result"].get("instructions")), init)
+		expected_instructions = (
+			"nvimcp connects to a live Neovim editor session (open buffers, LSP, terminals), NOT a filesystem API: "
+			"there is no list_files or filesystem listing; use normal file tools for files on disk.\n"
+			"Workflow: call buffer_list first to get buffer_ids, then buffer_info/buffer_read/buffer_search, and buffer_edit to edit.\n"
+			"LSP tools: lsp_diagnostics, lsp_definition, lsp_references, lsp_hover. "
+			"Terminal tools (only when enabled): term_list, term_read, term_send.\n"
+			"Conventions: omitted buffer_id = current buffer; buffer lines are 1-based; LSP line 1-based, character 0-based; "
+			"outputs are secret-scrubbed and capped; excluded paths (default .env) are hidden and denied.\n"
+			"Code mode: call tools as tools.nvimcp.<tool_name>({...}), e.g. tools.nvimcp.buffer_list({}), "
+			"not tools.nvimcp.list_files; if unsure which tools exist, search namespace nvimcp first."
+		)
+		ok("instructions present and pinned",
+			init["result"].get("instructions") == expected_instructions, init)
 
 
 def t_initialize_defaults():
