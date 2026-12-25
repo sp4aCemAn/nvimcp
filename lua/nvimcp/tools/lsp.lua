@@ -13,10 +13,13 @@ local function excluded_path(path)
 	if not path or path == "" then
 		return false
 	end
-	return sanitize.is_excluded(path, config.options.exclude or {})
+	return sanitize.is_excluded(path, config.exclude_patterns())
 end
 
 local function excluded_buf(bid)
+	if not vim.api.nvim_buf_is_valid(bid) then
+		return false
+	end
 	return excluded_path(vim.api.nvim_buf_get_name(bid))
 end
 
@@ -67,12 +70,33 @@ local function request_sync(bid, method, params)
 	return flat
 end
 
+local function same_path(a, b)
+	if type(a) ~= "string" or type(b) ~= "string" or a == "" or b == "" then
+		return false
+	end
+	if vim.fs.normalize(a) == vim.fs.normalize(b) then
+		return true
+	end
+	local ua = vim.uv.fs_realpath(a)
+	local ub = vim.uv.fs_realpath(b)
+	return ua ~= nil and ub ~= nil and ua == ub
+end
+
 local function line_at(path, zero_line)
 	if excluded_path(path) then
 		return ""
 	end
-	local path_bufnr = vim.fn.bufnr(path)
-	if path_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(path_bufnr) then
+	local path_bufnr = nil
+	for _, bid in ipairs(vim.api.nvim_list_bufs()) do
+		if same_path(vim.api.nvim_buf_get_name(bid), path) then
+			path_bufnr = bid
+			break
+		end
+	end
+	if path_bufnr ~= nil and vim.api.nvim_buf_is_loaded(path_bufnr) then
+		if excluded_buf(path_bufnr) then
+			return ""
+		end
 		return vim.api.nvim_buf_get_lines(path_bufnr, zero_line, zero_line + 1, false)[1] or ""
 	end
 	local ok, lines = pcall(vim.fn.readfile, path, "", zero_line + 1)
@@ -158,7 +182,7 @@ local function register_lsp_clients()
 				local cfg = c.config or {}
 				local attached = {}
 				for _, bid in ipairs(vim.tbl_keys(c.attached_buffers or {})) do
-					if not excluded_buf(bid) then
+					if vim.api.nvim_buf_is_valid(bid) and not excluded_buf(bid) then
 						table.insert(attached, bid)
 					end
 				end

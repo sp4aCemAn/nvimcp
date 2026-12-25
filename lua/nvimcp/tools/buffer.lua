@@ -11,7 +11,7 @@ local function excluded_path(path)
 	if not path or path == "" then
 		return false
 	end
-	return sanitize.is_excluded(path, config.options.exclude or {})
+	return sanitize.is_excluded(path, config.exclude_patterns())
 end
 
 local function excluded_buf(bid)
@@ -150,7 +150,7 @@ end
 function M.register_edit()
 	tools.register({
 		name = "buffer_edit",
-		description = "Replace a range of lines in a buffer (current buffer by default) using 1-based inclusive start_line/end_line. Refuses non-modifiable buffers; refuses modified or readonly buffers unless force=true. Text is a string split on newlines; empty string deletes the range. end_line may exceed the current line count to append. Call buffer_list first if unsure of buffer_id. Excluded paths are denied before any other check.",
+		description = "Replace a range of lines in a buffer (current buffer by default) using 1-based inclusive start_line/end_line. Refuses non-modifiable buffers; refuses modified or readonly buffers unless force=true. Text is a string split on newlines; empty string deletes the range. end_line may exceed the current line count to append. Call buffer_list first if unsure of buffer_id. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {

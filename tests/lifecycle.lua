@@ -521,6 +521,11 @@ local cfg_ok, cfg_err = pcall(function()
 	ok("config repeated setup does not accumulate stale entries",
 		has_exclude(repeated, ".env") and has_exclude(repeated, "secret.txt") and not has_exclude(repeated, "*.pem"),
 		vim.inspect(repeated))
+
+	config_mod.setup({ exclude = " single.txt " })
+	ok("config single-string exclude is accepted and trimmed",
+		has_exclude(config_mod.options.exclude, ".env") and has_exclude(config_mod.options.exclude, "single.txt"),
+		vim.inspect(config_mod.options.exclude))
 end)
 if not cfg_ok then
 	fail("config exclude normalization", cfg_err)
@@ -667,6 +672,19 @@ local excl_section_ok, excl_section_err = pcall(function()
 			rerr2 == nil and refs2.count == 1 and refs2.references[1].path == normal_path,
 			vim.inspect({ refs2, rerr2 }))
 
+		-- wildcard URI must not resolve .env through vim.fn.bufnr pattern matching
+		vim.lsp.buf_request_sync = function()
+			return { { result = {
+				{ uri = vim.uri_from_fname(excl_dir .. "/*"), range = { start = { line = 0, character = 0 } } },
+			} } }
+		end
+		local wild, werr = tools.call("lsp_definition", { buffer_id = normal_buf })
+		restore_req()
+		local wild_text = wild and wild.definitions and wild.definitions[1] and tostring(wild.definitions[1].text) or ""
+		ok("lsp_definition wildcard path leaks no excluded source line",
+			werr == nil and not wild_text:match("API_KEY") and not wild_text:match("ENV_NEEDLE"),
+			vim.inspect({ wild = wild, err = werr }))
+
 		-- diagnostics: excluded buffer's diagnostics omitted from all-buffers output
 		vim.api.nvim_set_current_buf(normal_buf)
 		vim.diagnostic.set(diag_ns, env_buf, {
@@ -702,29 +720,39 @@ local excl_section_ok, excl_section_err = pcall(function()
 			err == nil and vim.api.nvim_buf_get_lines(normal_buf, 1, 2, false)[1] == "edited needle line",
 			tostring(err))
 
-		-- updating config.options.exclude immediately hides/denies and restoring allows access
-		config_mod.options.exclude = { "*.pem", "secret.txt" } -- no longer excludes .env
+		-- direct option edits can add patterns but never remove the built-in .env baseline
+		config_mod.options.exclude = { "*.pem", "secret.txt" }
 		local l3 = select(1, tools.call("buffer_list", {}))
 		local env_listed = false
 		for _, b in ipairs(l3.buffers) do
 			if b.id == env_buf then env_listed = true end
 		end
-		ok("removing .env exclude makes buffer listable", env_listed, vim.inspect(l3))
+		ok("baseline .env stays excluded after direct option edit", not env_listed, vim.inspect(l3))
 		vim.api.nvim_set_current_buf(env_buf)
-		local envread, envread_err = tools.call("buffer_read", {})
-		ok("removing .env exclude allows normal access",
-			envread_err == nil and envread ~= nil and envread.lines ~= nil
-				and tostring(envread.lines[1]):match("API_KEY") ~= nil,
-			tostring(envread_err) .. " " .. vim.inspect(envread))
+		local _, envread_err = tools.call("buffer_read", {})
+		ok("baseline .env stays denied after direct option edit",
+			envread_err ~= nil and envread_err:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(envread_err))
 		vim.api.nvim_set_current_buf(normal_buf)
 
-		config_mod.options.exclude = { ".env", "*.pem", "secret.txt" }
+		config_mod.options.exclude = { "secret.txt" }
 		local l4 = select(1, tools.call("buffer_list", {}))
 		local pem_listed = false
 		for _, b in ipairs(l4.buffers) do
 			if b.id == pem_buf then pem_listed = true end
 		end
-		ok("adding *.pem excludes immediately", not pem_listed and pem_buf ~= nil, vim.inspect(l4))
+		ok("removing *.pem pattern allows it immediately", pem_listed, vim.inspect(l4))
+		local prem, premerr = tools.call("buffer_read", { buffer_id = pem_buf })
+		ok("removing *.pem pattern allows read immediately",
+			premerr == nil and prem ~= nil and prem.lines ~= nil and tostring(prem.lines[1]):match("pem%-secret") ~= nil,
+			tostring(premerr) .. " " .. vim.inspect(prem))
+
+		config_mod.options.exclude = { ".env", "*.pem", "secret.txt" }
+		local l5 = select(1, tools.call("buffer_list", {}))
+		local pem_listed2 = false
+		for _, b in ipairs(l5.buffers) do
+			if b.id == pem_buf then pem_listed2 = true end
+		end
+		ok("adding *.pem excludes immediately", not pem_listed2 and pem_buf ~= nil, vim.inspect(l5))
 		local _, perr = tools.call("buffer_read", { buffer_id = pem_buf })
 		ok("adding *.pem denies immediately", perr ~= nil and perr:find(EXCLUDED_MSG, 1, true) ~= nil, tostring(perr))
 	end)

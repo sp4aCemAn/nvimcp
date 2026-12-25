@@ -216,6 +216,21 @@ ex("exclude empty pattern entry ignored", "/repo/.env", { "" }, false)
 ex("exclude non-string pattern entries ignored", "/repo/.env", { 42, false, ".env" }, true)
 ex("exclude non-string patterns only", "/repo/.env", { 42, false }, false)
 ex("exclude nil pattern entry ignored", "/repo/.env", { false, ".env" }, true)
+ex("exclude relative literal path with slash", "/repo/secrets/key.txt", { "secrets/key.txt" }, true)
+ex("exclude relative literal path suffix", "/secrets/key.txt", { "secrets/key.txt" }, true)
+ex("exclude relative literal path lookalike", "/repo/notsecrets/key.txt", { "secrets/key.txt" }, false)
+ex("exclude ** zero directory segments", "a/b", { "a/**/b" }, true)
+ex("exclude leading ** matches bare relative name", "foo", { "**/foo" }, true)
+ex("exclude trailing slash normalizes to basename", "/a/secrets", { "secrets/" }, true)
+ex("exclude tilde pattern expands", vim.fn.expand("~") .. "/.ssh/id_rsa", { "~/.ssh/id_rsa" }, true)
+local ci = vim.fn.has("mac") == 1 or vim.fn.has("win32") == 1
+ex("exclude case-insensitive on case-insensitive platforms", "/repo/.ENV", { ".env" }, ci)
+do
+	local t0 = vim.uv.hrtime()
+	local hit = sanitize.is_excluded("/" .. string.rep("a", 200), { "a*a*a*a*a*a*a*a*a*b" })
+	local elapsed_ms = (vim.uv.hrtime() - t0) / 1e6
+	ok("exclude adversarial glob stays fast and misses", hit == false and elapsed_ms < 500, elapsed_ms)
+end
 
 -- is_excluded: symlink target matching (skip if symlinks unavailable).
 do

@@ -142,17 +142,28 @@ function M.scrub_lines(lines)
 	return out
 end
 
+local IS_CASE_INSENSITIVE = vim.fn.has("mac") == 1 or vim.fn.has("win32") == 1
+local MAX_GLOB_LEN = 512
+local MAX_BRACE_GROUPS = 4
+local GLOB_CACHE_LIMIT = 256
+local glob_cache = {}
+local glob_cache_n = 0
+
 local function normalize_path(p)
-	local normalized = p:gsub("\\", "/")
-	if normalized == "/" then
-		return normalized
+	local s = p:gsub("\\", "/")
+	local ok, normalized = pcall(vim.fs.normalize, s)
+	if ok and type(normalized) == "string" and normalized ~= "" then
+		s = normalized
 	end
-	local stripped = normalized:gsub("/+$", "")
+	if IS_CASE_INSENSITIVE then
+		s = s:lower()
+	end
+	if s == "/" or s:match("^%a:/$") then
+		return s
+	end
+	local stripped = s:gsub("/+$", "")
 	if stripped == "" then
 		return "/"
-	end
-	if stripped:match("^%a:$") then
-		return stripped .. "/"
 	end
 	return stripped
 end
@@ -164,95 +175,50 @@ local function basename_of(p)
 	return p:match("([^/]+)$")
 end
 
-local function escape_lua_char(c)
-	if c:match("[%^%$%(%)%%%.%[%]%*%+%-%?]") then
-		return "%" .. c
-	end
-	return c
+local function has_glob_meta(pat)
+	return pat:find("[%*%?%[]") ~= nil
 end
 
--- Compile a glob into a Lua pattern body (unanchored; caller anchors).
--- Semantics: "*" matches any run without "/", "**" matches any run including
--- "/", "?" matches one character other than "/", and "[...]" is a character
--- class ("[!...]" / "[^...]" negates). All other characters are literal.
 local function compile_glob(pat)
-	local out = {}
-	local i = 1
-	local n = #pat
-	while i <= n do
-		local c = pat:sub(i, i)
-		if c == "*" then
-			if pat:sub(i + 1, i + 1) == "*" then
-				while pat:sub(i, i) == "*" do
-					i = i + 1
-				end
-				out[#out + 1] = ".*"
-			else
-				out[#out + 1] = "[^/]*"
-				i = i + 1
-			end
-		elseif c == "?" then
-			out[#out + 1] = "[^/]"
-			i = i + 1
-		elseif c == "[" then
-			local j = i + 1
-			local neg = false
-			if pat:sub(j, j) == "!" or pat:sub(j, j) == "^" then
-				neg = true
-				j = j + 1
-			end
-			local start_content = j
-			if pat:sub(j, j) == "]" then
-				j = j + 1
-			end
-			local close = pat:find("]", j, true)
-			if not close then
-				out[#out + 1] = "%["
-				i = i + 1
-			else
-				local body = pat:sub(start_content, close - 1)
-				if body == "" then
-					out[#out + 1] = "%["
-					i = i + 1
-				else
-					local cls = {}
-					if neg then
-						cls[#cls + 1] = "^"
-					end
-					for k = 1, #body do
-						local ch = body:sub(k, k)
-						if ch == "%" then
-							cls[#cls + 1] = "%%"
-						elseif ch == "]" or ch == "[" or (ch == "^" and k > 1) then
-							cls[#cls + 1] = "%" .. ch
-						else
-							cls[#cls + 1] = ch
-						end
-					end
-					out[#out + 1] = "[" .. table.concat(cls) .. "]"
-					i = close + 1
-				end
-			end
-		else
-			out[#out + 1] = escape_lua_char(c)
-			i = i + 1
+	if pat == "" or #pat > MAX_GLOB_LEN or pat:find("%z") then
+		return nil
+	end
+	local cached = glob_cache[pat]
+	if cached ~= nil then
+		return cached ~= false and cached or nil
+	end
+	local compiled = false
+	local _, braces = pat:gsub("{", "")
+	if braces <= MAX_BRACE_GROUPS and vim.glob and vim.glob.to_lpeg then
+		local ok, p = pcall(vim.glob.to_lpeg, pat)
+		if ok and p then
+			compiled = p
 		end
 	end
-	return table.concat(out)
+	if glob_cache_n >= GLOB_CACHE_LIMIT then
+		glob_cache = {}
+		glob_cache_n = 0
+	end
+	glob_cache_n = glob_cache_n + 1
+	glob_cache[pat] = compiled
+	return compiled or nil
 end
 
-local function lua_match(s, lua_pattern)
-	local ok, found = pcall(string.find, s, lua_pattern)
-	return ok and found ~= nil
+local function pattern_match(pat, s)
+	if not has_glob_meta(pat) then
+		return s == pat
+	end
+	local compiled = compile_glob(pat)
+	return compiled ~= nil and compiled:match(s) ~= nil
 end
 
-local function match_at_boundaries(path, lua_pattern)
-	if lua_match(path, lua_pattern) then
+local function match_at_boundaries(path, pat)
+	if pattern_match(pat, path) then
 		return true
 	end
 	local idx = path:find("/", 1, true)
 	while idx do
-		if lua_match(path:sub(idx + 1), lua_pattern) then
+		if pattern_match(pat, path:sub(idx + 1)) then
 			return true
 		end
 		idx = path:find("/", idx + 1, true)
@@ -260,12 +226,50 @@ local function match_at_boundaries(path, lua_pattern)
 	return false
 end
 
+local function add_pattern(out, seen, pat)
+	local npat = normalize_path(pat)
+	if npat == "" or seen[npat] then
+		return
+	end
+	seen[npat] = true
+	out[#out + 1] = npat
+end
+
+local function resolve_pattern_variants(out, seen, npat)
+	if not (npat:sub(1, 1) == "/" or npat:match("^%a:/")) then
+		return
+	end
+	local uv = vim.uv or vim.loop
+	if not (uv and uv.fs_realpath) then
+		return
+	end
+	if not has_glob_meta(npat) then
+		local ok, resolved = pcall(uv.fs_realpath, npat)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			add_pattern(out, seen, resolved)
+		end
+		return
+	end
+	local first = npat:find("[%*%?%[{]")
+	local prefix = first and npat:sub(1, first - 1) or npat
+	local slash = prefix:match("^.*()/")
+	if slash and slash > 1 then
+		local dir = prefix:sub(1, slash - 1)
+		local suffix = npat:sub(slash)
+		local ok, resolved = pcall(uv.fs_realpath, dir)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			add_pattern(out, seen, resolved .. suffix)
+		end
+	end
+end
+
 -- Pure path matcher. Returns true if `path` (or its symlink-resolved target)
 -- matches any non-empty string pattern in `patterns`.
--- Literal patterns (no *, ?, [) match basename or full normalized path.
--- Glob patterns without "/" match the basename; absolute globs (leading "/")
--- match the full path; relative globs containing "/" match the full path at a
--- path-boundary suffix.
+-- Patterns are normalized (separators, ~, trailing slash); matching is
+-- case-insensitive on macOS/Windows. Literal patterns (no *, ?, [) match
+-- basename or full/boundary path; globs use Neovim's vim.glob.to_lpeg (with
+-- length/brace guards) against basenames, full absolute paths, or relative
+-- path suffixes. Symlinked paths are also checked via fs_realpath.
 function M.is_excluded(path, patterns)
 	if type(path) ~= "string" or path == "" then
 		return false
@@ -288,37 +292,32 @@ function M.is_excluded(path, patterns)
 		end
 	end
 
+	local pats, seen = {}, {}
 	for _, pat in ipairs(patterns) do
-		if type(pat) == "string" and pat ~= "" then
-			local npat = pat:gsub("\\", "/")
-			if npat:find("[%*%?%[]") then
-				local lua_pattern = "^" .. compile_glob(npat) .. "$"
-				local has_slash = npat:find("/", 1, true) ~= nil
-				local absolute = npat:sub(1, 1) == "/"
-				for _, candidate in ipairs(candidates) do
-					if not has_slash then
-						local base = basename_of(candidate)
-						if base and lua_match(base, lua_pattern) then
-							return true
-						end
-					elseif absolute then
-						if lua_match(candidate, lua_pattern) then
-							return true
-						end
-					elseif match_at_boundaries(candidate, lua_pattern) then
-						return true
-					end
+		if type(pat) == "string" and not pat:match("^%s*$") then
+			local before = #pats
+			add_pattern(pats, seen, pat)
+			if #pats > before then
+				resolve_pattern_variants(pats, seen, pats[#pats])
+			end
+		end
+	end
+
+	for _, pat in ipairs(pats) do
+		local absolute = pat:sub(1, 1) == "/" or pat:match("^%a:/") ~= nil
+		local has_slash = pat:find("/", 1, true) ~= nil
+		for _, candidate in ipairs(candidates) do
+			if not has_slash then
+				local base = basename_of(candidate)
+				if base and pattern_match(pat, base) then
+					return true
 				end
-			else
-				for _, candidate in ipairs(candidates) do
-					if npat == candidate then
-						return true
-					end
-					local base = basename_of(candidate)
-					if base and npat == base then
-						return true
-					end
+			elseif absolute then
+				if pattern_match(pat, candidate) then
+					return true
 				end
+			elseif match_at_boundaries(candidate, pat) then
+				return true
 			end
 		end
 	end

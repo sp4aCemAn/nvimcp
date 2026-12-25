@@ -207,8 +207,10 @@ require("nvimcp").setup({
 ```
 
 Entries match against a buffer's basename and full normalized path. Globs
-support `*`, `**`, `?`, and `[...]`; exact strings match either the basename or
-the full path; symlinks are checked via their realpath. Excluded buffers are
+support `*`, `**`, `?`, `[...]`, and `{a,b}` via Neovim's glob matcher; exact
+strings match the basename, full path, or a `/` path suffix (`secrets/key.txt`);
+`~` and trailing slashes are normalized; matching is case-insensitive on
+macOS/Windows; symlinks are checked via their realpath. Excluded buffers are
 hidden from `buffer_list` and denied by the other buffer tools, and excluded
 locations/diagnostics are filtered out of LSP outputs (see Security).
 
@@ -299,9 +301,9 @@ agent-control API):
 - Path exclusions (`exclude`, default `{ ".env" }`) are additive: `exclude`
   entries are appended to the built-in `.env`, deduped, and invalid entries
   are warned about and ignored. Matching applies to the basename and full
-  normalized path; globs support `*`, `**`, `?`, and `[...]`; exact strings
-  match either the basename or the full path; symlinks are checked via their
-  realpath. Excluded buffers are hidden from `buffer_list` and denied by
+  normalized path; globs support `*`, `**`, `?`, `[...]`, and `{a,b}`; exact
+  strings match the basename, full path, or `/` path suffix; symlinks are
+  checked via their realpath. Excluded buffers are hidden from `buffer_list` and denied by
   `buffer_info`/`buffer_read`/`buffer_search`/`buffer_edit`; LSP outputs skip
   excluded buffers and filter excluded result locations and diagnostics.
   Limitations: this is a path/name-based boundary, not a filesystem sandbox;

@@ -50,24 +50,57 @@ function M.setup(opts)
 	-- so repeated setup() calls do not accumulate entries.
 	local exclude = { ".env" }
 	local seen = { [".env"] = true }
-	if opts.exclude ~= nil then
-		if type(opts.exclude) ~= "table" or not is_array(opts.exclude) then
+	local raw = opts.exclude
+	if type(raw) == "string" then
+		raw = { raw }
+	end
+	if raw ~= nil then
+		if type(raw) ~= "table" or not is_array(raw) then
 			warn("exclude must be an array of strings; keeping default { '.env' }")
 		else
-			for _, entry in ipairs(opts.exclude) do
+			for _, entry in ipairs(raw) do
 				if type(entry) ~= "string" then
 					warn("ignoring non-string exclude entry")
-				elseif entry:match("^%s*$") then
-					warn("ignoring empty/whitespace exclude entry")
-				elseif not seen[entry] then
-					seen[entry] = true
-					exclude[#exclude + 1] = entry
+				else
+					local trimmed = vim.trim(entry)
+					if trimmed == "" then
+						warn("ignoring empty/whitespace exclude entry")
+					elseif not seen[trimmed] then
+						seen[trimmed] = true
+						exclude[#exclude + 1] = trimmed
+					end
 				end
 			end
 		end
 	end
 	M.options.exclude = exclude
 	return M.options
+end
+
+-- Effective exclusion patterns for tool handlers. Re-merges the immutable
+-- built-in baseline so direct option edits can add patterns but never remove
+-- the default .env boundary.
+function M.exclude_patterns()
+	local out, seen = {}, {}
+	local function add(value)
+		if type(value) ~= "string" then
+			return
+		end
+		local trimmed = vim.trim(value)
+		if trimmed == "" or seen[trimmed] then
+			return
+		end
+		seen[trimmed] = true
+		out[#out + 1] = trimmed
+	end
+	add(".env")
+	local list = M.options and M.options.exclude
+	if type(list) == "table" then
+		for _, entry in ipairs(list) do
+			add(entry)
+		end
+	end
+	return out
 end
 
 function M.get(key)
