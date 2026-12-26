@@ -396,6 +396,29 @@ def t_exact_binding_superseded_by_newer_exact():
 				(p.bridge.connected, p.parked, len(new_sock.sent)))
 
 
+def t_exact_binding_superseded_by_ancestry():
+	with env() as (p, clock, sink):
+		old_sock = FakeSocket()
+		new_sock = FakeSocket()
+		old = {"socket": "/old.sock", "pid": 111, "_match": "exact", "registered_at": 999, "_mtime": 9.0}
+		new = {"socket": "/anc.sock", "pid": 333, "_match": "ancestry", "registered_at": 1, "_mtime": 1.0}
+		state = {"target": old}
+		p.finder.discover = lambda: state["target"]
+		with patched_sockets([old_sock, new_sock]):
+			p._connect()
+			feed(p, old_sock, [1, 1, None, True])
+			state["target"] = new
+			client(p, 1, "tools/list")
+			ok("pid ancestry supersedes exact cwd binding regardless of recency",
+				old_sock.closed and p.bridge.sock is new_sock and len(p.parked) == 1
+				and len(new_sock.sent) == 1,
+				(old_sock.closed, p.bridge.sock is new_sock, p.parked, len(new_sock.sent)))
+			feed(p, new_sock, [1, 2, None, True])
+			ok("request replayed on ancestry session",
+				p.bridge.connected and not p.parked and len(new_sock.sent) == 2,
+				(p.bridge.connected, p.parked, len(new_sock.sent)))
+
+
 def t_heuristic_supersede_waits_for_idle():
 	with env() as (p, clock, sink):
 		old_sock = FakeSocket()
@@ -1579,6 +1602,7 @@ def main():
 		t_heuristic_binding_superseded_by_exact,
 		t_exact_binding_kept_when_same,
 		t_exact_binding_superseded_by_newer_exact,
+		t_exact_binding_superseded_by_ancestry,
 		t_heuristic_supersede_waits_for_idle,
 		t_heuristic_supersede_keeps_binding_on_bad_rediscovery,
 		t_explicit_bindings_not_superseded,

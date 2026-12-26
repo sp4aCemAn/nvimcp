@@ -184,10 +184,11 @@ class NvimcpProxy:
 
     def _try_supersede(self, mcp_id: Any, what: str, params: Dict[str, Any]) -> bool:
         """Replace a heuristic binding (ancestor/fallback/sole) when a session
-        matching the client cwd has registered, or an older exact-cwd binding
-        when a newer exact-cwd session registered. Runs on a client call only
-        while idle, so in-flight requests, queued writes and parked replays
-        are never torn down mid-stream."""
+        matching the client cwd has registered, an older exact-cwd binding
+        when a newer exact-cwd session registered, or a cwd/heuristic binding
+        when pid-ancestry/$NVIM ownership becomes available. Runs on a client
+        call only while idle, so in-flight requests, queued writes and parked
+        replays are never torn down mid-stream."""
         target = self.target
         if target is None:
             return False
@@ -202,9 +203,10 @@ class NvimcpProxy:
             # Keep the healthy heuristic binding when rediscovery is
             # ambiguous or temporarily unavailable.
             return False
-        if candidate.get("_match") != "exact" or candidate.get("socket") == target.get("socket"):
+        candidate_match = candidate.get("_match")
+        if candidate_match not in ("exact", "ancestry", "nvim") or candidate.get("socket") == target.get("socket"):
             return False
-        if target_match == "exact" and session_recency(candidate) <= session_recency(target):
+        if target_match == "exact" and candidate_match == "exact" and session_recency(candidate) <= session_recency(target):
             return False
         self._log(
             "switching from %s session pid %s to exact-cwd session pid %s"
