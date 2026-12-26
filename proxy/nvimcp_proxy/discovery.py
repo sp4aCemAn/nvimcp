@@ -7,11 +7,20 @@ import re
 import subprocess
 import sys
 import tempfile
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .errors import NoSessionError
 
 SessionEntry = Dict[str, Any]
+
+
+def session_recency(entry: SessionEntry) -> Tuple[float, float]:
+    """(registered_at, shard mtime) used to order same-cwd registrations."""
+    reg = entry.get("registered_at")
+    mtime = entry.get("_mtime")
+    reg_v = float(reg) if isinstance(reg, (int, float)) and not isinstance(reg, bool) else 0.0
+    mtime_v = float(mtime) if isinstance(mtime, (int, float)) and not isinstance(mtime, bool) else 0.0
+    return (reg_v, mtime_v)
 
 # nvim's own RPC address carries its pid in the final component, e.g.
 # /run/user/1000/nvim.12345/0 (Linux) or .../nvim.<pid>.0 (macOS).
@@ -276,10 +285,18 @@ class SessionFinder:
         if len(cwd_hits) == 1:
             return self._with_match(cwd_hits[0], "exact")
         if len(cwd_hits) > 1:
-            raise NoSessionError(
-                "multiple nvimcp sessions in %s; pass --pid or --socket to pin: %s"
-                % (cwd, self._describe(cwd_hits))
+            ranked = sorted(cwd_hits, key=session_recency, reverse=True)
+            if session_recency(ranked[0]) == session_recency(ranked[1]):
+                raise NoSessionError(
+                    "multiple nvimcp sessions in %s with equal registration time; "
+                    "pass --pid or --socket to pin: %s"
+                    % (cwd, self._describe(cwd_hits))
+                )
+            self._log(
+                "multiple exact sessions in %s; choosing newest registered pid %s"
+                % (cwd, ranked[0].get("pid"))
             )
+            return self._with_match(ranked[0], "exact")
         related = [e for e in entries if self._related(e.get("cwd"), cwd)]
         related.sort(key=lambda e: self._rank(e, cwd))
         if related:

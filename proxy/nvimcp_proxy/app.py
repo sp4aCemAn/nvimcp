@@ -8,7 +8,7 @@ import time
 from typing import Any, Dict, List, NoReturn, Optional, Tuple
 
 from .bridge import NvimBridge
-from .discovery import SessionFinder, SessionEntry
+from .discovery import SessionFinder, SessionEntry, session_recency
 from .errors import NO_SESSION, ProxyError
 from .mcp import StdioEndpoint
 
@@ -184,11 +184,15 @@ class NvimcpProxy:
 
     def _try_supersede(self, mcp_id: Any, what: str, params: Dict[str, Any]) -> bool:
         """Replace a heuristic binding (ancestor/fallback/sole) when a session
-        matching the client cwd has registered. Runs on a client call only
+        matching the client cwd has registered, or an older exact-cwd binding
+        when a newer exact-cwd session registered. Runs on a client call only
         while idle, so in-flight requests, queued writes and parked replays
         are never torn down mid-stream."""
         target = self.target
-        if target is None or target.get("_match") not in HEURISTIC_MATCHES:
+        if target is None:
+            return False
+        target_match = target.get("_match")
+        if target_match not in HEURISTIC_MATCHES and target_match != "exact":
             return False
         if self.bridge.pending or self.bridge.tx or self.parked:
             return False
@@ -200,9 +204,11 @@ class NvimcpProxy:
             return False
         if candidate.get("_match") != "exact" or candidate.get("socket") == target.get("socket"):
             return False
+        if target_match == "exact" and session_recency(candidate) <= session_recency(target):
+            return False
         self._log(
             "switching from %s session pid %s to exact-cwd session pid %s"
-            % (target.get("_match"), target.get("pid"), candidate.get("pid"))
+            % (target_match, target.get("pid"), candidate.get("pid"))
         )
         self.bridge.close()
         self.target = None

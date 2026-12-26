@@ -212,6 +212,18 @@ def main():
 				sub,
 				[entry(my_pid, sub, "/sub-a.sock"), entry(my_pid, sub, "/sub-b.sock")],
 				("multiple nvimcp sessions in", "pin"))
+			got = run_discover(sub, [
+				entry(my_pid, sub, "/sub-a.sock", registered_at=10),
+				entry(my_pid, sub, "/sub-b.sock", registered_at=20),
+			])
+			ok("discover: newest registered exact cwd session wins",
+				got.get("socket") == "/sub-b.sock" and got.get("_match") == "exact", got)
+			expect_refusal(
+				"discover: equal-recency exact cwd sessions still refuse",
+				sub,
+				[entry(my_pid, sub, "/sub-a.sock", registered_at=20),
+				 entry(my_pid, sub, "/sub-b.sock", registered_at=20)],
+				("equal registration time", "pin"))
 
 			# late exact registration: refused while only descendants exist,
 			# then exact returns once its shard/entry is registered.
