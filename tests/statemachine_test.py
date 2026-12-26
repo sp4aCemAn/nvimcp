@@ -353,7 +353,7 @@ def t_heuristic_binding_superseded_by_exact():
 				replayed)
 
 
-def t_exact_binding_not_rediscovered():
+def t_exact_binding_kept_when_same():
 	with env() as (p, clock, sink):
 		s = FakeSocket()
 		calls = []
@@ -368,9 +368,32 @@ def t_exact_binding_not_rediscovered():
 		feed(p, s, [1, 1, None, True])
 		client(p, 1, "tools/list")
 		client(p, 2, "tools/list")
-		ok("exact binding does not re-discover per call",
-			len(calls) == 1 and len(s.sent) == 3 and p.bridge.connected,
+		ok("exact binding stays on same socket across calls",
+			len(calls) == 2 and len(s.sent) == 3 and p.bridge.connected,
 			(calls, len(s.sent), p.bridge.connected))
+
+
+def t_exact_binding_superseded_by_newer_exact():
+	with env() as (p, clock, sink):
+		old_sock = FakeSocket()
+		new_sock = FakeSocket()
+		old = {"socket": "/old.sock", "pid": 111, "_match": "exact", "registered_at": 10, "_mtime": 1.0}
+		new = {"socket": "/new.sock", "pid": 222, "_match": "exact", "registered_at": 20, "_mtime": 2.0}
+		state = {"target": old}
+		p.finder.discover = lambda: state["target"]
+		with patched_sockets([old_sock, new_sock]):
+			p._connect()
+			feed(p, old_sock, [1, 1, None, True])
+			state["target"] = new
+			client(p, 1, "tools/list")
+			ok("newer exact session closes old exact binding",
+				old_sock.closed and p.bridge.sock is new_sock and len(p.parked) == 1
+				and len(new_sock.sent) == 1,
+				(old_sock.closed, p.bridge.sock is new_sock, p.parked, len(new_sock.sent)))
+			feed(p, new_sock, [1, 2, None, True])
+			ok("request replayed on newer exact session",
+				p.bridge.connected and not p.parked and len(new_sock.sent) == 2,
+				(p.bridge.connected, p.parked, len(new_sock.sent)))
 
 
 def t_heuristic_supersede_waits_for_idle():
@@ -449,7 +472,7 @@ def t_heuristic_supersede_keeps_binding_on_bad_rediscovery():
 
 
 def t_explicit_bindings_not_superseded():
-	for match in ("socket", "pid", "ancestry", "nvim", "exact", None):
+	for match in ("socket", "pid", "ancestry", "nvim", None):
 		with env() as (p, clock, sink):
 			s = FakeSocket()
 			calls = []
@@ -1554,7 +1577,8 @@ def main():
 		t_replay_write_failure_fails_current_and_remaining_parked,
 		t_stale_selector_events_guarded,
 		t_heuristic_binding_superseded_by_exact,
-		t_exact_binding_not_rediscovered,
+		t_exact_binding_kept_when_same,
+		t_exact_binding_superseded_by_newer_exact,
 		t_heuristic_supersede_waits_for_idle,
 		t_heuristic_supersede_keeps_binding_on_bad_rediscovery,
 		t_explicit_bindings_not_superseded,

@@ -59,14 +59,17 @@ if the agent's shell cd'ed to a different directory; else `$NVIM` when it names
 a live registered nvim session (the address carries the nvim pid); else the
 session whose nvim cwd matches the directory the client was launched from, or
 the closest **ancestor** of it (nvim at the repo root, client in a subdir — a
-session in a child directory is never treated as related); ambiguous ties
-(several exact or equally related sessions) are refused rather than guessed, so
-pin with `--pid`/`--socket`. With no related session left, with several live
-sessions it connects only to a session whose nvimcp config set
-`fallback_recent = true` (warned; strict refusal otherwise), or to the sole
-live session when that's the only one. A heuristic binding (ancestor, fallback,
-or sole session) is replaced on a later tool call once idle if an exact-cwd
-session registers for the client directory.
+session in a child directory is never treated as related); when several live
+sessions share the exact client cwd the most recently registered one is
+chosen, while equal-registration-time exact ties and equally related ancestor
+ties are refused rather than guessed, so pin with `--pid`/`--socket`. With no
+related session left, with several live sessions it connects only to a session
+whose nvimcp config set `fallback_recent = true` (warned; strict refusal
+otherwise), or to the sole live session when that's the only one. A heuristic
+binding (ancestor, fallback, or sole session) is replaced on a later tool call
+once idle if an exact-cwd session registers for the client directory; an
+existing exact-cwd binding is likewise replaced when a newer exact-cwd session
+registers, and otherwise kept.
 Entries left behind by crashed
 nvim sessions are detected by pid and ignored. The registry is sharded per
 session: every nvim session publishes exactly one file,
