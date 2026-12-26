@@ -183,7 +183,7 @@ require("nvimcp").setup({})
 	max_output_lines = 500,      -- cap on line output from buffer_read/term_read/term_send
 	allow_edit = true,           -- register buffer_edit on first registry load; false = read-only server (restart to change)
 	disable = {},                -- tool names to unregister, e.g. { "buffer_edit" }
-	exclude = { ".env" },        -- filenames/paths/globs hidden and denied by all tools (see Security)
+	exclude = { ".env" },        -- filenames/paths/globs hidden and denied by buffer/LSP tools (see Security)
 	terminals = {                -- opt-in — policy lives in nvimterminals
 		enabled = false,
 		approve = true,
@@ -219,7 +219,7 @@ locations/diagnostics are filtered out of LSP outputs (see Security).
 
 Buffers:
 
-- `buffer_list` — loaded buffers (id, path, filetype, modified, buftype);
+- `buffer_list` — loaded buffers (id, name, filetype, modified, buftype);
   buffers matching `exclude` are omitted
 - `buffer_info` — detailed info for a buffer incl. cursor and diagnostics counts
 - `buffer_read` — read lines (ranged); line content always scrubbed and capped by `max_output_lines`

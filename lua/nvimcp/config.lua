@@ -46,8 +46,8 @@ function M.setup(opts)
 	M.options = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts)
 
 	-- Built-in ".env" is always excluded; valid user entries are appended in
-	-- order. Compute explicitly rather than relying on deep-merge list semantics
-	-- so repeated setup() calls do not accumulate entries.
+	-- order and deduped. Compute explicitly so the list is additive regardless
+	-- of vim.tbl_deep_extend list-merge behavior.
 	local exclude = { ".env" }
 	local seen = { [".env"] = true }
 	local raw = opts.exclude
@@ -95,6 +95,9 @@ function M.exclude_patterns()
 	end
 	add(".env")
 	local list = M.options and M.options.exclude
+	if type(list) == "string" then
+		list = { list }
+	end
 	if type(list) == "table" then
 		for _, entry in ipairs(list) do
 			add(entry)

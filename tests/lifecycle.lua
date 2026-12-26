@@ -535,6 +535,10 @@ local cfg_ok, cfg_err = pcall(function()
 	ok("config single-string exclude is accepted and trimmed",
 		has_exclude(config_mod.options.exclude, ".env") and has_exclude(config_mod.options.exclude, "single.txt"),
 		vim.inspect(config_mod.options.exclude))
+	config_mod.options.exclude = "live.txt"
+	local live_pats = config_mod.exclude_patterns()
+	ok("effective exclude accepts direct string option",
+		has_exclude(live_pats, ".env") and has_exclude(live_pats, "live.txt"), vim.inspect(live_pats))
 end)
 if not cfg_ok then
 	fail("config exclude normalization", cfg_err)
