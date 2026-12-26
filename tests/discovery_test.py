@@ -218,6 +218,16 @@ def main():
 			])
 			ok("discover: newest registered exact cwd session wins",
 				got.get("socket") == "/sub-b.sock" and got.get("_match") == "exact", got)
+			write_sessions([
+				entry(other_pid, sub, "/exact-newer.sock", registered_at=99),
+				entry(my_pid, other, "/ancestry.sock", registered_at=1),
+			])
+			os.chdir(sub)
+			anc_finder = finder()
+			anc_finder._ancestor_pids = lambda: [my_pid]
+			got = anc_finder.discover()
+			ok("discover: pid ancestry beats exact cwd",
+				got.get("socket") == "/ancestry.sock" and got.get("_match") == "ancestry", got)
 			expect_refusal(
 				"discover: equal-recency exact cwd sessions still refuse",
 				sub,

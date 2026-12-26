@@ -69,7 +69,9 @@ otherwise), or to the sole live session when that's the only one. A heuristic
 binding (ancestor, fallback, or sole session) is replaced on a later tool call
 once idle if an exact-cwd session registers for the client directory; an
 existing exact-cwd binding is likewise replaced when a newer exact-cwd session
-registers, and otherwise kept.
+registers, and otherwise kept. Pid ancestry and `$NVIM` ownership always take
+primacy over cwd matches: a cwd/heuristic binding upgrades once an ancestry or
+`$NVIM`-owned session becomes available.
 Entries left behind by crashed
 nvim sessions are detected by pid and ignored. The registry is sharded per
 session: every nvim session publishes exactly one file,
