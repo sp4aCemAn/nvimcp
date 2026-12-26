@@ -19,7 +19,9 @@ local function excluded_buf(bid)
 end
 
 local function bufnr_for(bid)
-	bid = bid or vim.api.nvim_get_current_buf()
+	if bid == nil or bid == 0 then
+		bid = vim.api.nvim_get_current_buf()
+	end
 	if not vim.api.nvim_buf_is_valid(bid) then
 		error("buffer_id does not exist: " .. tostring(bid))
 	end
@@ -81,7 +83,7 @@ end
 local function register_buffer_info()
 	tools.register({
 		name = "buffer_info",
-		description = "Get detailed info about one buffer: cursor position, window, filetype, flags and diagnostic counts. Use it to inspect a buffer before editing or to check modified/readonly state. Omitted buffer_id means the current buffer; call buffer_list first if unsure of the id. Excluded paths are denied.",
+		description = "Get detailed info about one buffer: cursor position when displayed, filetype, flags and diagnostic counts. Use it to inspect a buffer before editing or to check modified/readonly state. Omitted buffer_id means the current buffer; call buffer_list first if unsure of the id. Excluded paths are denied.",
 		inputSchema = {
 			type = "object",
 			properties = {

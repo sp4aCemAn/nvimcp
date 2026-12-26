@@ -144,7 +144,8 @@ end
 
 local IS_CASE_INSENSITIVE = vim.fn.has("mac") == 1 or vim.fn.has("win32") == 1
 local MAX_GLOB_LEN = 512
-local MAX_BRACE_GROUPS = 4
+local MAX_BRACE_GROUPS = 1
+local MAX_BRACE_COMMAS = 7
 local GLOB_CACHE_LIMIT = 256
 local glob_cache = {}
 local glob_cache_n = 0
@@ -156,7 +157,8 @@ local function normalize_path(p)
 		s = normalized
 	end
 	if IS_CASE_INSENSITIVE then
-		s = s:lower()
+		local ok, lowered = pcall(vim.fn.tolower, s)
+		s = ok and type(lowered) == "string" and lowered or s:lower()
 	end
 	if s == "/" or s:match("^%a:/$") then
 		return s
@@ -176,7 +178,7 @@ local function basename_of(p)
 end
 
 local function has_glob_meta(pat)
-	return pat:find("[%*%?%[]") ~= nil
+	return pat:find("[%*%?%[{]") ~= nil
 end
 
 local function compile_glob(pat)
@@ -189,7 +191,8 @@ local function compile_glob(pat)
 	end
 	local compiled = false
 	local _, braces = pat:gsub("{", "")
-	if braces <= MAX_BRACE_GROUPS and vim.glob and vim.glob.to_lpeg then
+	local _, commas = pat:gsub(",", "")
+	if braces <= MAX_BRACE_GROUPS and commas <= MAX_BRACE_COMMAS and vim.glob and vim.glob.to_lpeg then
 		local ok, p = pcall(vim.glob.to_lpeg, pat)
 		if ok and p then
 			compiled = p
@@ -235,32 +238,44 @@ local function add_pattern(out, seen, pat)
 	out[#out + 1] = npat
 end
 
-local function resolve_pattern_variants(out, seen, npat)
-	if not (npat:sub(1, 1) == "/" or npat:match("^%a:/")) then
-		return
-	end
+local function resolve_absolute_variant(out, seen, abs)
 	local uv = vim.uv or vim.loop
 	if not (uv and uv.fs_realpath) then
 		return
 	end
-	if not has_glob_meta(npat) then
-		local ok, resolved = pcall(uv.fs_realpath, npat)
+	if not has_glob_meta(abs) then
+		local ok, resolved = pcall(uv.fs_realpath, abs)
 		if ok and type(resolved) == "string" and resolved ~= "" then
 			add_pattern(out, seen, resolved)
 		end
 		return
 	end
-	local first = npat:find("[%*%?%[{]")
-	local prefix = first and npat:sub(1, first - 1) or npat
+	local first = abs:find("[%*%?%[{]")
+	local prefix = first and abs:sub(1, first - 1) or abs
 	local slash = prefix:match("^.*()/")
 	if slash and slash > 1 then
 		local dir = prefix:sub(1, slash - 1)
-		local suffix = npat:sub(slash)
+		local suffix = abs:sub(slash)
 		local ok, resolved = pcall(uv.fs_realpath, dir)
 		if ok and type(resolved) == "string" and resolved ~= "" then
 			add_pattern(out, seen, resolved .. suffix)
 		end
 	end
+end
+
+local function resolve_pattern_variants(out, seen, npat)
+	if npat:sub(1, 1) == "/" or npat:match("^%a:/") then
+		resolve_absolute_variant(out, seen, npat)
+		return
+	end
+	if not npat:find("/", 1, true) then
+		return
+	end
+	local cwd = vim.fn.getcwd()
+	if type(cwd) ~= "string" or cwd == "" then
+		return
+	end
+	resolve_absolute_variant(out, seen, normalize_path(cwd .. "/" .. npat))
 end
 
 -- Pure path matcher. Returns true if `path` (or its symlink-resolved target)

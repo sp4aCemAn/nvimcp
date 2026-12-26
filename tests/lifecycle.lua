@@ -435,7 +435,7 @@ ok("unknown tool", res.error ~= nil)
 -- disable via config
 require("nvimcp.config").options.disable = { "buffer_edit" }
 res, err = tools.call("buffer_edit", {})
-ok("disabled tool blocks call", err ~= nil, "expected error")
+ok("disabled tool blocks call", err ~= nil and err:find("tool disabled by nvimcp config", 1, true) ~= nil, tostring(err))
 require("nvimcp.config").options.disable = {}
 
 -- allow_edit=false unregisters the tool entirely (requires registry reload)
@@ -504,6 +504,15 @@ local cfg_ok, cfg_err = pcall(function()
 	config_mod.setup({ exclude = {} })
 	local empty = config_mod.options.exclude
 	ok("config exclude={} keeps default .env", has_exclude(empty, ".env"), vim.inspect(empty))
+
+	config_mod.setup({ exclude = 123 })
+	ok("config invalid numeric exclude keeps baseline only",
+		has_exclude(config_mod.options.exclude, ".env") and #config_mod.options.exclude == 1,
+		vim.inspect(config_mod.options.exclude))
+	config_mod.setup({ exclude = { foo = "bar" } })
+	ok("config map-form exclude keeps baseline only",
+		has_exclude(config_mod.options.exclude, ".env") and #config_mod.options.exclude == 1,
+		vim.inspect(config_mod.options.exclude))
 
 	config_mod.setup({ exclude = { 123, "", "*.pem", "  ", "secret.txt" } })
 	local filtered = config_mod.options.exclude
@@ -656,6 +665,9 @@ local excl_section_ok, excl_section_err = pcall(function()
 		ok("lsp_definition drops excluded locations",
 			derr == nil and defs.count == 1 and defs.definitions[1].path == normal_path,
 			vim.inspect({ defs, derr }))
+		ok("lsp_definition includes allowed source line",
+			derr == nil and defs ~= nil and defs.definitions[1].text == "normal line one",
+			vim.inspect({ defs, derr }))
 		for _, loc in ipairs((defs or {}).definitions or {}) do
 			ok("lsp_definition leaks no excluded path/text", not loc.path:match("%.env$") and not tostring(loc.text):match("env%-secret%-value"), vim.inspect(loc))
 		end
@@ -671,6 +683,9 @@ local excl_section_ok, excl_section_err = pcall(function()
 		ok("lsp_references drops excluded locations",
 			rerr2 == nil and refs2.count == 1 and refs2.references[1].path == normal_path,
 			vim.inspect({ refs2, rerr2 }))
+		ok("lsp_references includes allowed source line",
+			rerr2 == nil and refs2 ~= nil and refs2.references[1].text == "normal line one",
+			vim.inspect({ refs2, rerr2 }))
 
 		-- wildcard URI must not resolve .env through vim.fn.bufnr pattern matching
 		vim.lsp.buf_request_sync = function()
@@ -680,10 +695,57 @@ local excl_section_ok, excl_section_err = pcall(function()
 		end
 		local wild, werr = tools.call("lsp_definition", { buffer_id = normal_buf })
 		restore_req()
-		local wild_text = wild and wild.definitions and wild.definitions[1] and tostring(wild.definitions[1].text) or ""
-		ok("lsp_definition wildcard path leaks no excluded source line",
-			werr == nil and not wild_text:match("API_KEY") and not wild_text:match("ENV_NEEDLE"),
+		local wild_loc = wild and wild.definitions and wild.definitions[1]
+		local wild_text = wild_loc and tostring(wild_loc.text) or ""
+		ok("lsp_definition wildcard path keeps exact path and no source text",
+			werr == nil and wild ~= nil and wild.count == 1 and wild_loc ~= nil
+				and wild_loc.path == excl_dir .. "/*" and wild_text == "",
 			vim.inspect({ wild = wild, err = werr }))
+
+		-- lsp_clients strips excluded attached buffers, stale ids, and excluded root_dir
+		local orig_get_clients = vim.lsp.get_clients
+		local clients_ok, clients_err = pcall(function()
+			vim.lsp.get_clients = function()
+				return {
+					{
+						id = 1, name = "fake1",
+						config = { root_dir = pem_path, filetypes = { "lua" } },
+						attached_buffers = { [env_buf] = true, [normal_buf] = true, [999999] = true },
+					},
+					{
+						id = 2, name = "fake2",
+						config = { root_dir = excl_dir, filetypes = { "lua" } },
+						attached_buffers = { [pem_buf] = true },
+					},
+					{
+						id = 3, name = "fake3",
+						config = { root_dir = normal_path, filetypes = { "lua" } },
+						attached_buffers = {},
+					},
+				}
+			end
+			local cres = select(1, tools.call("lsp_clients", {}))
+			local by_id = {}
+			for _, c in ipairs((cres or {}).clients or {}) do
+				by_id[c.id] = c
+			end
+			ok("lsp_clients all mode keeps attached normal client, drops all-excluded client",
+				cres ~= nil and cres.count == 2 and by_id[1] ~= nil and by_id[2] == nil and by_id[3] ~= nil,
+				vim.inspect(cres))
+			ok("lsp_clients filters excluded and stale attached buffers",
+				by_id[1] ~= nil and #by_id[1].attached_buffers == 1 and by_id[1].attached_buffers[1] == normal_buf,
+				vim.inspect(by_id[1]))
+			ok("lsp_clients omits excluded root_dir",
+				by_id[1] ~= nil and by_id[1].root_dir == nil and by_id[3] ~= nil and by_id[3].root_dir == normal_path,
+				vim.inspect(cres))
+			ok("lsp_clients inspect leaks no excluded path",
+				not vim.inspect(cres):match("secret%.pem") and not vim.inspect(cres):match("%.env"),
+				vim.inspect(cres))
+		end)
+		vim.lsp.get_clients = orig_get_clients
+		if not clients_ok then
+			error(clients_err)
+		end
 
 		-- diagnostics: excluded buffer's diagnostics omitted from all-buffers output
 		vim.api.nvim_set_current_buf(normal_buf)
@@ -710,6 +772,9 @@ local excl_section_ok, excl_section_err = pcall(function()
 		local nres
 		nres, err = tools.call("buffer_info", { buffer_id = normal_buf })
 		ok("buffer_info normal buffer works", err == nil and nres ~= nil and nres.id == normal_buf, tostring(err))
+		local zero_res, zero_err = tools.call("buffer_info", { buffer_id = 0 })
+		ok("buffer_id 0 normalizes to current buffer", zero_err == nil and zero_res ~= nil and zero_res.id == normal_buf,
+			tostring(zero_err) .. " " .. vim.inspect(zero_res))
 		nres, err = tools.call("buffer_read", { buffer_id = normal_buf })
 		ok("buffer_read normal buffer works", err == nil and nres ~= nil and nres.lines[1] == "normal line one", tostring(err))
 		nres, err = tools.call("buffer_search", { buffer_id = normal_buf, query = "normal needle" })

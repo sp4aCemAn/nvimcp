@@ -225,11 +225,18 @@ ex("exclude trailing slash normalizes to basename", "/a/secrets", { "secrets/" }
 ex("exclude tilde pattern expands", vim.fn.expand("~") .. "/.ssh/id_rsa", { "~/.ssh/id_rsa" }, true)
 local ci = vim.fn.has("mac") == 1 or vim.fn.has("win32") == 1
 ex("exclude case-insensitive on case-insensitive platforms", "/repo/.ENV", { ".env" }, ci)
+ex("exclude unicode case folding on case-insensitive platforms", "/repo/\195\137.env", { "\195\169.env" }, ci)
+ex("exclude brace-only glob", "/repo/foo.txt", { "{foo,bar}.txt" }, true)
+ex("exclude brace-only glob mismatch", "/repo/baz.txt", { "{foo,bar}.txt" }, false)
+ex("exclude brace glob with slash suffix", "/repo/secrets/b.txt", { "secrets/{a,b}.txt" }, true)
+ex("exclude oversized brace glob ignored", "/repo/a.txt", { "{" .. string.rep("a,", 20) .. "b}.txt" }, false)
 do
 	local t0 = vim.uv.hrtime()
 	local hit = sanitize.is_excluded("/" .. string.rep("a", 200), { "a*a*a*a*a*a*a*a*a*b" })
+	local control = sanitize.is_excluded("/" .. string.rep("a", 200) .. "b", { "a*a*a*a*a*a*a*a*a*b" })
 	local elapsed_ms = (vim.uv.hrtime() - t0) / 1e6
-	ok("exclude adversarial glob stays fast and misses", hit == false and elapsed_ms < 500, elapsed_ms)
+	ok("exclude adversarial glob evaluates fast with control match",
+		hit == false and control == true and elapsed_ms < 500, vim.inspect({ hit = hit, control = control, ms = elapsed_ms }))
 end
 
 -- is_excluded: symlink target matching (skip if symlinks unavailable).
@@ -252,10 +259,28 @@ do
 		local link_lookalike = sanitize.is_excluded(link, { "not-env.txt" }) -- raw path still matches
 		os.remove(link)
 		os.remove(target)
-		vim.fn.delete(tmpdir, "rf")
 		eq("exclude symlink to .env by basename", by_basename, true)
 		eq("exclude symlink by resolved full path", by_resolved_full, true)
 		eq("exclude symlink raw path basename", link_lookalike, true)
+		-- relative symlink directory pattern resolved against process cwd
+		local secretdir = tmpdir .. "/secretdir"
+		local linkdir = tmpdir .. "/linkdir"
+		local secretfile = secretdir .. "/key.txt"
+		vim.fn.mkdir(secretdir, "p")
+		local sf = io.open(secretfile, "w")
+		if sf then
+			sf:write("K=1\n")
+			sf:close()
+		end
+		local ld_ok = uv.fs_symlink(secretdir, linkdir)
+		if ld_ok then
+			local prev_cwd = vim.uv.cwd()
+			vim.api.nvim_cmd({ cmd = "cd", args = { tmpdir } }, {})
+			local rel_hit = sanitize.is_excluded(secretfile, { "linkdir/**" })
+			vim.api.nvim_cmd({ cmd = "cd", args = { prev_cwd } }, {})
+			eq("exclude relative pattern through symlinked dir", rel_hit, true)
+		end
+		vim.fn.delete(tmpdir, "rf")
 	else
 		os.remove(link)
 		os.remove(target)

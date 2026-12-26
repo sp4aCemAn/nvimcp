@@ -24,7 +24,9 @@ local function excluded_buf(bid)
 end
 
 local function bufnr_for(bid)
-	bid = bid or vim.api.nvim_get_current_buf()
+	if bid == nil or bid == 0 then
+		bid = vim.api.nvim_get_current_buf()
+	end
 	if not vim.api.nvim_buf_is_valid(bid) then
 		error("buffer_id does not exist: " .. tostring(bid))
 	end
@@ -190,10 +192,14 @@ local function register_lsp_clients()
 					goto continue
 				end
 				table.sort(attached)
+				local root_dir = cfg.root_dir
+				if excluded_path(root_dir) then
+					root_dir = nil
+				end
 				table.insert(out, {
 					id = c.id,
 					name = c.name,
-					root_dir = cfg.root_dir,
+					root_dir = root_dir,
 					filetypes = cfg.filetypes,
 					attached_buffers = attached,
 				})
