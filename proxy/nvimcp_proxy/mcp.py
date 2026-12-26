@@ -32,6 +32,24 @@ MAX_JSON_DEPTH = MAX_DEPTH * 4
 # mp_encode sees them, so leave that headroom below mp.MAX_DEPTH.
 MAX_FORWARD_DEPTH = MAX_DEPTH - 8
 
+# Client-agnostic operating notes sent in the MCP initialize result. The
+# nvimcp server is an editor-state bridge, not a filesystem API; the final
+# line targets code-mode clients that namespace every MCP server's tools.
+INSTRUCTIONS = (
+    "nvimcp connects to a live Neovim editor session (open buffers, LSP, terminals), NOT a filesystem API: "
+    "there is no list_files or filesystem listing; use normal file tools for files on disk.\n"
+    "Workflow: call buffer_list first to get buffer_ids, then buffer_info/buffer_read/buffer_search, and buffer_edit when editing is enabled.\n"
+    "LSP tools: lsp_clients, lsp_diagnostics, lsp_definition, lsp_references, lsp_hover. "
+    "Terminal tools (only when enabled and supported by nvimterminals): term_list, term_read, term_send.\n"
+    "Conventions: omitted buffer_id means the current buffer for buffer tools and lsp_definition/lsp_references/lsp_hover; "
+    "it means all buffers for lsp_diagnostics and all active clients for lsp_clients. Buffer lines are 1-based; "
+    "LSP position inputs are 1-based line and 0-based character; lsp_diagnostics output line/col are 1-based. "
+    "Content fields are secret-scrubbed and outputs capped where noted; excluded paths (default .env) are hidden and denied where supported.\n"
+    "Code mode: in clients that namespace MCP tools (e.g. OpenCode), call tools.nvimcp.<tool_name>({...}), "
+    "e.g. tools.nvimcp.buffer_list({}), not tools.nvimcp.list_files; other clients call bare names from tools/list. "
+    "If unsure which tools exist, list or search them before guessing."
+)
+
 RequestMeta = Dict[str, Any]
 
 
@@ -214,7 +232,7 @@ class StdioEndpoint:
                 "protocolVersion": pv if isinstance(pv, str) and pv else DEFAULT_PROTOCOL_VERSION,
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-                "instructions": "Live Neovim buffers and LSP state via nvimcp tools.",
+                "instructions": INSTRUCTIONS,
             })
         elif method == "ping":
             self.send_result(mcp_id, {})

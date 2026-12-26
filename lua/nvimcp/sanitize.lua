@@ -142,6 +142,203 @@ function M.scrub_lines(lines)
 	return out
 end
 
+local IS_CASE_INSENSITIVE = vim.fn.has("mac") == 1 or vim.fn.has("win32") == 1
+local MAX_GLOB_LEN = 512
+local MAX_BRACE_GROUPS = 1
+local MAX_BRACE_COMMAS = 7
+local GLOB_CACHE_LIMIT = 256
+local glob_cache = {}
+local glob_cache_n = 0
+
+local function normalize_path(p)
+	local s = p:gsub("\\", "/")
+	local ok, normalized = pcall(vim.fs.normalize, s)
+	if ok and type(normalized) == "string" and normalized ~= "" then
+		s = normalized
+	end
+	if IS_CASE_INSENSITIVE then
+		local ok, lowered = pcall(vim.fn.tolower, s)
+		s = ok and type(lowered) == "string" and lowered or s:lower()
+	end
+	if s == "/" or s:match("^%a:/$") then
+		return s
+	end
+	local stripped = s:gsub("/+$", "")
+	if stripped == "" then
+		return "/"
+	end
+	return stripped
+end
+
+local function basename_of(p)
+	if p == "/" or p:match("^%a:/$") then
+		return nil
+	end
+	return p:match("([^/]+)$")
+end
+
+local function has_glob_meta(pat)
+	return pat:find("[%*%?%[{]") ~= nil
+end
+
+local function compile_glob(pat)
+	if pat == "" or #pat > MAX_GLOB_LEN or pat:find("%z") then
+		return nil
+	end
+	local cached = glob_cache[pat]
+	if cached ~= nil then
+		return cached ~= false and cached or nil
+	end
+	local compiled = false
+	local _, braces = pat:gsub("{", "")
+	local _, commas = pat:gsub(",", "")
+	if braces <= MAX_BRACE_GROUPS and commas <= MAX_BRACE_COMMAS and vim.glob and vim.glob.to_lpeg then
+		local ok, p = pcall(vim.glob.to_lpeg, pat)
+		if ok and p then
+			compiled = p
+		end
+	end
+	if glob_cache_n >= GLOB_CACHE_LIMIT then
+		glob_cache = {}
+		glob_cache_n = 0
+	end
+	glob_cache_n = glob_cache_n + 1
+	glob_cache[pat] = compiled
+	return compiled or nil
+end
+
+local function pattern_match(pat, s)
+	if not has_glob_meta(pat) then
+		return s == pat
+	end
+	local compiled = compile_glob(pat)
+	return compiled ~= nil and compiled:match(s) ~= nil
+end
+
+local function match_at_boundaries(path, pat)
+	if pattern_match(pat, path) then
+		return true
+	end
+	local idx = path:find("/", 1, true)
+	while idx do
+		if pattern_match(pat, path:sub(idx + 1)) then
+			return true
+		end
+		idx = path:find("/", idx + 1, true)
+	end
+	return false
+end
+
+local function add_pattern(out, seen, pat)
+	local npat = normalize_path(pat)
+	if npat == "" or seen[npat] then
+		return
+	end
+	seen[npat] = true
+	out[#out + 1] = npat
+end
+
+local function resolve_absolute_variant(out, seen, abs)
+	local uv = vim.uv or vim.loop
+	if not (uv and uv.fs_realpath) then
+		return
+	end
+	if not has_glob_meta(abs) then
+		local ok, resolved = pcall(uv.fs_realpath, abs)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			add_pattern(out, seen, resolved)
+		end
+		return
+	end
+	local first = abs:find("[%*%?%[{]")
+	local prefix = first and abs:sub(1, first - 1) or abs
+	local slash = prefix:match("^.*()/")
+	if slash and slash > 1 then
+		local dir = prefix:sub(1, slash - 1)
+		local suffix = abs:sub(slash)
+		local ok, resolved = pcall(uv.fs_realpath, dir)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			add_pattern(out, seen, resolved .. suffix)
+		end
+	end
+end
+
+local function resolve_pattern_variants(out, seen, npat)
+	if npat:sub(1, 1) == "/" or npat:match("^%a:/") then
+		resolve_absolute_variant(out, seen, npat)
+		return
+	end
+	if not npat:find("/", 1, true) then
+		return
+	end
+	local cwd = vim.fn.getcwd()
+	if type(cwd) ~= "string" or cwd == "" then
+		return
+	end
+	resolve_absolute_variant(out, seen, normalize_path(cwd .. "/" .. npat))
+end
+
+-- Pure path matcher. Returns true if `path` (or its symlink-resolved target)
+-- matches any non-empty string pattern in `patterns`.
+-- Patterns are normalized (separators, ~, trailing slash); matching is
+-- case-insensitive on macOS/Windows. Literal patterns (no *, ?, [) match
+-- basename or full/boundary path; globs use Neovim's vim.glob.to_lpeg (with
+-- length/brace guards) against basenames, full absolute paths, or relative
+-- path suffixes. Symlinked paths are also checked via fs_realpath.
+function M.is_excluded(path, patterns)
+	if type(path) ~= "string" or path == "" then
+		return false
+	end
+	if type(patterns) ~= "table" then
+		return false
+	end
+
+	local candidates = {}
+	local raw = normalize_path(path)
+	candidates[1] = raw
+	local uv = vim.uv or vim.loop
+	if uv and uv.fs_realpath then
+		local ok, resolved = pcall(uv.fs_realpath, path)
+		if ok and type(resolved) == "string" and resolved ~= "" then
+			local normalized = normalize_path(resolved)
+			if normalized ~= raw then
+				candidates[2] = normalized
+			end
+		end
+	end
+
+	local pats, seen = {}, {}
+	for _, pat in ipairs(patterns) do
+		if type(pat) == "string" and not pat:match("^%s*$") then
+			local before = #pats
+			add_pattern(pats, seen, pat)
+			if #pats > before then
+				resolve_pattern_variants(pats, seen, pats[#pats])
+			end
+		end
+	end
+
+	for _, pat in ipairs(pats) do
+		local absolute = pat:sub(1, 1) == "/" or pat:match("^%a:/") ~= nil
+		local has_slash = pat:find("/", 1, true) ~= nil
+		for _, candidate in ipairs(candidates) do
+			if not has_slash then
+				local base = basename_of(candidate)
+				if base and pattern_match(pat, base) then
+					return true
+				end
+			elseif absolute then
+				if pattern_match(pat, candidate) then
+					return true
+				end
+			elseif match_at_boundaries(candidate, pat) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Truncate an array-like table of items; never mixes notice strings into data --
 -- instead return truncated as a separate flag so callers can report it.
 function M.truncate_table(items, max)

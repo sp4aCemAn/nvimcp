@@ -84,6 +84,14 @@ def main():
 		ok("initialize", init.get("result", {}).get("serverInfo", {}).get("name") == "nvimcp"
 			and isinstance(init.get("result", {}).get("capabilities", {}).get("tools"), dict), init)
 		ok("initialize echoes protocol version", init.get("result", {}).get("protocolVersion") == "2024-11-05", init)
+		instr = init.get("result", {}).get("instructions", "")
+		ok("initialize instructions describe editor-session bridge",
+			isinstance(instr, str)
+			and "buffer_list" in instr
+			and "tools.nvimcp" in instr
+			and "list_files" in instr
+			and "filesystem" in instr
+			and "excluded" in instr, instr)
 
 		proc.stdin.write((json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n").encode())
 		proc.stdin.flush()
@@ -109,6 +117,9 @@ def main():
 			shp = t.get("name")
 			ok("schema properties is object: %s" % shp, props is None or isinstance(props, dict), repr(props)[:120])
 			ok("schema required is array: %s" % shp, reqd is None or isinstance(reqd, list), repr(reqd)[:120])
+			desc = t.get("description")
+			ok("tool description non-empty: %s" % shp,
+				isinstance(desc, str) and bool(desc.strip()), repr(desc)[:120])
 
 		read1 = req("tools/call", {"name": "buffer_read", "arguments": {}})
 		text1 = read1.get("result", {}).get("content", [{}])[0].get("text", "")
@@ -129,8 +140,25 @@ def main():
 		ok("edit visible over mcp", "edited via mcp" in text2, text2)
 
 		bad = req("tools/call", {"name": "no_such_tool", "arguments": {}})
-		ok("unknown tool isError", bad.get("result", {}).get("isError") is True
-			and "unknown tool" in bad.get("result", {}).get("content", [{}])[0].get("text", ""), bad)
+		bad_text = bad.get("result", {}).get("content", [{}])[0].get("text", "")
+		ok("unknown tool isError lists available tools", bad.get("result", {}).get("isError") is True
+			and "unknown tool" in bad_text
+			and "available:" in bad_text
+			and "buffer_list" in bad_text, bad)
+		typo = req("tools/call", {"name": "list_files", "arguments": {}})
+		typo_text = typo.get("result", {}).get("content", [{}])[0].get("text", "")
+		ok("near-miss unknown tool suggests buffer_list", typo.get("result", {}).get("isError") is True
+			and "unknown tool: list_files" in typo_text
+			and "did you mean buffer_list?" in typo_text
+			and "available:" in typo_text, typo)
+		long_name = "x" * 300
+		long = req("tools/call", {"name": long_name, "arguments": {}})
+		long_text = long.get("result", {}).get("content", [{}])[0].get("text", "")
+		ok("oversized unknown tool name is capped",
+			long.get("result", {}).get("isError") is True
+			and ("unknown tool: " + ("x" * 200)) in long_text
+			and ("x" * 201) not in long_text
+			and "available:" in long_text, long_text[:240])
 
 		bogus = req("bogus/method")
 		ok("unknown method -32601", bogus.get("error", {}).get("code") == -32601, bogus)

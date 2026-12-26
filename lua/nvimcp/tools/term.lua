@@ -66,7 +66,7 @@ end
 local function register_term_list()
 	tools.register({
 		name = "term_list",
-		description = "List terminals managed by nvimterminals in this session (name, running/dead, pid, exit code, agent permission, line count). Dead terminals keep their scrollback.",
+		description = "List terminals managed by nvimterminals in this session (name, running/dead, pid, exit code, agent permission, line count). Call this first to get the terminal name for term_read/term_send. Dead terminals keep their scrollback. Note: terminal buffers have no file path, so file path exclusion does not apply to them.",
 		inputSchema = {
 			type = "object",
 			-- NOTE: properties must never be an empty table — empty Lua tables
@@ -75,6 +75,7 @@ local function register_term_list()
 				include_dead = {
 					type = "boolean",
 					description = "Include exited terminals (default false)",
+					default = false,
 				},
 			},
 		},
@@ -266,19 +267,21 @@ end
 local function register_term_read()
 	tools.register({
 		name = "term_read",
-		description = "Read lines from a terminal's scrollback (name from term_list); reads the last n lines by default, or a [start_line, start_line+n) window with start_line. Blank runs are collapsed to span markers (condensed) — pass condensed=false to read the grid raw. Output is always scrubbed for secrets and capped by the server's max_output_lines setting. Works on running and exited terminals.",
+		description = "Read lines from a terminal's scrollback (get the name from term_list). Reads the last n lines by default, or a 1-based [start_line, start_line+n) window when start_line is given. Blank runs are collapsed into span markers by default; pass condensed=false for the raw grid rows. Output is always scrubbed for secrets and capped by the server's max_output_lines setting. Works on both running and exited terminals. Read-only and subject to no command policy; terminal buffers have no file path so path exclusion does not apply.",
 		inputSchema = {
 			type = "object",
 			properties = {
 				name = { type = "string", description = "Terminal name (from term_list)" },
-				n = { type = "integer", description = "Number of lines to return (defaults to max_output_lines)" },
+				n = { type = "integer", description = "Number of lines to return (defaults to max_output_lines, capped at max_output_lines)", minimum = 1 },
 				start_line = {
 					type = "integer",
 					description = "1-based first buffer line; when given, reads start_line..start_line+n-1 instead of the last n lines",
+					minimum = 1,
 				},
 				condensed = {
 					type = "boolean",
 					description = "Collapse blank runs into span markers (default true); false returns the raw grid rows",
+					default = true,
 				},
 			},
 			required = { "name" },
@@ -315,23 +318,28 @@ end
 local function register_term_send()
 	tools.register({
 		name = "term_send",
-		description = "Send a line of input to a terminal (appends a newline if missing). Authorization is defined entirely by nvimterminals: the terminal must have agent control enabled (:TermAgent) and its command policy must allow the line (:TermPolicy). Denials are returned as tool errors with the reason string.",
+		description = "Send a line of input to a terminal (appends a newline unless data already ends with a newline or carriage return). Get the name from term_list. Authorization is enforced by nvimterminals: the terminal must have agent control enabled (:TermAgent) and its command policy must allow the line (:TermPolicy); denials return a tool error with the reason string. Waits up to wait_ms for output to settle (result.settled), then reads up to read_lines lines by default (0 skips the read); read_from is 'end' or 'start' depending on where non-blank output was found. Returned lines are scrubbed and condensed like term_read. Terminal buffers have no file path so path exclusion does not apply.",
 		inputSchema = {
 			type = "object",
 			properties = {
 				name = { type = "string", description = "Terminal name (from term_list)" },
-				data = { type = "string", description = "Line to send; a trailing newline is added unless present" },
+				data = { type = "string", description = "Line to send; a trailing newline is appended unless a newline or carriage return is present" },
 				wait_ms = {
 					type = "integer",
 					description = "Wait up to this many ms for the terminal to commit output after sending, before reading (default 250). Output may land at the TOP of a fresh shell screen; the result reports where content was found.",
+					minimum = 0,
+					default = 250,
 				},
 				read_lines = {
 					type = "integer",
-					description = "Include up to this many lines in the tool result (default 25; 0 skips the read)",
+					description = "Include up to this many lines in the tool result (default 25; 0 skips the read; capped at max_output_lines)",
+					minimum = 0,
+					default = 25,
 				},
 				condensed = {
 					type = "boolean",
 					description = "Collapse blank runs into span markers (default true); false returns the raw grid rows",
+					default = true,
 				},
 			},
 			required = { "name", "data" },
