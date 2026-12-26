@@ -157,8 +157,9 @@ Debugging: run the proxy directly with `--debug` and paste JSON lines into it.
 ### MCP interface
 
 The server's initialize instructions describe the intended workflow. In
-code-mode runtimes tools are namespaced as `tools.nvimcp.<tool_name>({...})`
-(for example `tools.nvimcp.buffer_list({})`). nvimcp exposes live editor state,
+code-mode clients that namespace MCP tools (for example OpenCode), tools are
+called as `tools.nvimcp.<tool_name>({...})` (for example
+`tools.nvimcp.buffer_list({})`). nvimcp exposes live editor state,
 not the filesystem: there is no `list_files` tool — use your normal filesystem
 tools for files on disk. Call `buffer_list` first to get a `buffer_id`. An
 unknown tool name returns an error listing the available tools.

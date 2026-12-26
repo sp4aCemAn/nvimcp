@@ -151,6 +151,14 @@ def main():
 			and "unknown tool: list_files" in typo_text
 			and "did you mean buffer_list?" in typo_text
 			and "available:" in typo_text, typo)
+		long_name = "x" * 300
+		long = req("tools/call", {"name": long_name, "arguments": {}})
+		long_text = long.get("result", {}).get("content", [{}])[0].get("text", "")
+		ok("oversized unknown tool name is capped",
+			long.get("result", {}).get("isError") is True
+			and ("unknown tool: " + ("x" * 200)) in long_text
+			and ("x" * 201) not in long_text
+			and "available:" in long_text, long_text[:240])
 
 		bogus = req("bogus/method")
 		ok("unknown method -32601", bogus.get("error", {}).get("code") == -32601, bogus)

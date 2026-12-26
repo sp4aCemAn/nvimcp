@@ -267,7 +267,7 @@ end
 local function register_term_read()
 	tools.register({
 		name = "term_read",
-		description = "Read lines from a terminal's scrollback (get the name from term_list). Reads the last n lines by default, or a 1-based [start_line, start_line+n) window when start_line is given. Blank runs are collapsed into span markers by default; pass condensed=false for the raw grid rows. Output is always scrubbed for secrets and capped by the server's max_output_lines setting (truncated=true when capped). Works on both running and exited terminals. Read-only and subject to no command policy; terminal buffers have no file path so path exclusion does not apply.",
+		description = "Read lines from a terminal's scrollback (get the name from term_list). Reads the last n lines by default, or a 1-based [start_line, start_line+n) window when start_line is given. Blank runs are collapsed into span markers by default; pass condensed=false for the raw grid rows. Output is always scrubbed for secrets and capped by the server's max_output_lines setting. Works on both running and exited terminals. Read-only and subject to no command policy; terminal buffers have no file path so path exclusion does not apply.",
 		inputSchema = {
 			type = "object",
 			properties = {
@@ -318,12 +318,12 @@ end
 local function register_term_send()
 	tools.register({
 		name = "term_send",
-		description = "Send a line of input to a terminal (appends a newline unless data already ends with one). Get the name from term_list. Authorization is enforced by nvimterminals: the terminal must have agent control enabled (:TermAgent) and its command policy must allow the line (:TermPolicy); denials return a tool error with the reason string. Waits up to wait_ms for output to settle (result.settled), then reads up to read_lines lines by default (0 skips the read); read_from is 'end' or 'start' depending on where non-blank output was found. Returned lines are scrubbed and condensed like term_read. Terminal buffers have no file path so path exclusion does not apply.",
+		description = "Send a line of input to a terminal (appends a newline unless data already ends with a newline or carriage return). Get the name from term_list. Authorization is enforced by nvimterminals: the terminal must have agent control enabled (:TermAgent) and its command policy must allow the line (:TermPolicy); denials return a tool error with the reason string. Waits up to wait_ms for output to settle (result.settled), then reads up to read_lines lines by default (0 skips the read); read_from is 'end' or 'start' depending on where non-blank output was found. Returned lines are scrubbed and condensed like term_read. Terminal buffers have no file path so path exclusion does not apply.",
 		inputSchema = {
 			type = "object",
 			properties = {
 				name = { type = "string", description = "Terminal name (from term_list)" },
-				data = { type = "string", description = "Line to send; a trailing newline is appended unless one is present" },
+				data = { type = "string", description = "Line to send; a trailing newline is appended unless a newline or carriage return is present" },
 				wait_ms = {
 					type = "integer",
 					description = "Wait up to this many ms for the terminal to commit output after sending, before reading (default 250). Output may land at the TOP of a fresh shell screen; the result reports where content was found.",
